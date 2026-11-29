@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { AuthSheet } from "@/components/site/auth-sheet";
 import type { VideoName } from "@/components/site/kit";
 import { BgVideo } from "@/components/site/motion";
+import { PORTFOLIO_URL } from "@/lib/portfolio.mjs";
 
 /**
  * THE DOOR INTO THE SYSTEM.
@@ -55,18 +56,20 @@ export function AuthScene({
         </AuthSheet>
       </div>
 
-      {/* Foot of the page: one quiet centred line, "Sea Freight System by Nino", linking to Nino's page and work. Worded
+      {/* Foot of the page: one quiet centred line, "Sea Freight System by Nino", linking to Nino's portfolio. Worded
           like ZELab's and Super Drive's sign-in pages, not "Developed by". */}
       <footer className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-1 text-[11px] text-white/65 [text-shadow:0_1px_6px_rgba(3,8,18,0.95)] sm:pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:text-xs">
         <span>Sea Freight System</span>
-        <Link
-          href="/nino"
+        <a
+          href={PORTFOLIO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="Sea Freight System by Nino: see his work"
           className="focus-ring group inline-flex min-h-8 items-center gap-1 rounded-sm transition-colors hover:text-white"
         >
           by <span className="font-semibold text-white/85 transition-colors group-hover:text-[#c6f432]">Nino</span>
           <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
-        </Link>
+        </a>
       </footer>
     </main>
   );

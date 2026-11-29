@@ -179,6 +179,13 @@ Comments explain constraints the code cannot show — why a guard exists, what
 broke without it. Match the surrounding voice. Never write "fixed", "audit", or
 reference a task.
 
+## The credit
+
+The sign-in and register pages carry one quiet line, "Sea Freight System by
+Nino". It opens https://www.casynino.com in a new tab; the address lives in
+`lib/portfolio.mjs`. The old portfolio page at `/nino` is gone, and
+`next.config.mjs` redirects `/nino` and everything under it there permanently.
+
 ## Verifying
 
 Local Postgres (`swiftcargo`), dev server on `npx next dev -p 3177`. Drive the

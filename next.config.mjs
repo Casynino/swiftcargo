@@ -1,3 +1,5 @@
+import { PORTFOLIO_URL } from "./lib/portfolio.mjs";
+
 /**
  * Headers every response carries.
  *
@@ -53,6 +55,11 @@ const nextConfig = {
     // turned /_next/image into a proxy that fetched any address on the internet
     // on request, from our server and on our bandwidth.
     remotePatterns: [],
+  },
+  async redirects() {
+    // The portfolio that used to live at /nino has its own site; old links and
+    // shared cards go there for good.
+    return [{ source: "/nino/:path*", destination: PORTFOLIO_URL, permanent: true }];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
