@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { PrintButton } from "@/components/app/print-button";
 import { formatDate } from "@/lib/format";
 import { balanceOf, outstandingOf } from "@/lib/invoice-balance";
+import { isOurAccount } from "@/lib/invoice-accounts";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 import { SmartBack } from "@/components/app/smart-back";
@@ -77,6 +78,8 @@ export default async function CombinedBillPage({
     }),
   ]);
   if (!customer) notFound();
+  /* Only Swift's own accounts are ever put in front of a customer. */
+  const payable = banks.filter(isOurAccount);
 
   /* Each bill's own balance, in its own shillings — the same figures its
      invoice and the payment desk show, not a fresh multiplication. */
@@ -203,11 +206,11 @@ export default async function CombinedBillPage({
           </section>
 
           {/* ------------------------------------------------ Where to pay */}
-          {banks.length > 0 ? (
+          {payable.length > 0 ? (
             <section className="mt-5">
               <p className="text-sm font-extrabold uppercase tracking-wide">Pay into · Lipa kupitia</p>
               <div className="mt-2 grid grid-cols-2 gap-2.5">
-                {banks.map((b) => (
+                {payable.map((b) => (
                   <div key={b.id} className="rounded-xl border border-[#d6e2ee] px-4 py-2.5">
                     <p className="flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase">
                       <span>{b.bankName}</span>

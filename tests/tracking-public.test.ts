@@ -131,7 +131,7 @@ const ACCOUNTS = [
     kind: "MOBILE_MONEY" as const,
     bankName: "Vodacom M-Pesa",
     accountName: "SWIFT CARGO TZ LIMITED",
-    accountNumber: "5581590",
+    accountNumber: "5000001",
     branch: null,
     currency: "TZS",
   },
@@ -199,7 +199,7 @@ describe("what a reference publishes", () => {
     /* The bill's own pinned rate, never today's. */
     assert.equal(result.charge?.outstandingTzs, "1146960");
     assert.equal(result.charge?.status, "UNPAID");
-    assert.equal(result.accounts[0].accountNumber, "5581590");
+    assert.equal(result.accounts[0].accountNumber, "5000001");
   });
 
   test("the lines carry the arithmetic, read off the invoice", () => {

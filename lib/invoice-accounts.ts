@@ -13,6 +13,15 @@ export type InvoiceAccount = {
 };
 
 /**
+ * Numbers that are never printed for a customer: Target Express's mobile-money
+ * lipa numbers, once entered here as Swift's. A bill already issued carries its
+ * own copy of the accounts, so retiring the account alone would leave customers
+ * still told to pay another company.
+ */
+const NOT_OURS = new Set(["5581590", "7122055"]);
+export const isOurAccount = (account: { accountNumber: string }) => !NOT_OURS.has(account.accountNumber);
+
+/**
  * Where a customer can send money, as it stands now. The office cash tin is
  * where the desk keeps notes, not an account anybody transfers to.
  */
@@ -31,7 +40,7 @@ export async function collectionAccountsNow(
       currency: true,
     },
   });
-  return rows.map((row) => ({
+  return rows.filter(isOurAccount).map((row) => ({
     kind: row.kind === "MOBILE_MONEY" ? "MOBILE_MONEY" : "BANK",
     bankName: row.bankName,
     accountName: row.accountName,
@@ -61,8 +70,9 @@ export async function paymentSnapshotNow(
  * stand today, which is what they have always printed.
  */
 export async function accountsForInvoice(snapshot: unknown): Promise<InvoiceAccount[]> {
-  if (Array.isArray(snapshot) && snapshot.length > 0) {
-    return snapshot as InvoiceAccount[];
+  if (Array.isArray(snapshot)) {
+    const kept = (snapshot as InvoiceAccount[]).filter(isOurAccount);
+    if (kept.length > 0) return kept;
   }
   return collectionAccountsNow();
 }
