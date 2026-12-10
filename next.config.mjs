@@ -48,7 +48,8 @@ const nextConfig = {
     // time (app/(public)/track/opengraph-image.tsx). Same reason as above: a
     // path built from process.cwd() is invisible to the tracer, and without
     // this every link pasted into WhatsApp previews without the logo.
-    "/track/**": ["./public/brand/icon.png"],
+    // The combined bill is served from under /track too, and wears the full mark.
+    "/track/**": ["./public/brand/icon.png", "./public/brand/swift-cargo.png"],
   },
   images: {
     // Every <Image> in the app is a local file or a data URL. A wildcard here

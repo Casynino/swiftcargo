@@ -265,7 +265,20 @@ export function renderInvoicePdf(input: InvoicePdfInput): Uint8Array {
 
   put("INVOICE", RIGHT, 34, { size: 7.5, style: "bold", align: "right", colour: [159, 216, 245] });
   put("BILI", RIGHT, 43, { size: 6, align: "right", colour: [170, 186, 204] });
-  put(input.reference, RIGHT, 62, { size: 17, style: "bold", align: "right", colour: WHITE });
+  /* A combined bill is named by every consignment on it, and a long list ran across the mark and the company's
+     name. The table lists each one, so a name too wide for its corner is the first and a count of the rest; the
+     room is what lies right of the company's lines, or right of the QR where there is one. */
+  const room = input.qr ? 150 : RIGHT - (textX + 242);
+  const widthAt = (text: string, size: number) => {
+    font(size, "bold");
+    return doc.getTextWidth(winAnsi(text));
+  };
+  const parts = input.reference.split(" + ");
+  const title =
+    parts.length > 1 && widthAt(input.reference, 17) > room ? `${parts[0]} + ${parts.length - 1} more` : input.reference;
+  let titleSize = 17;
+  while (titleSize > 9 && widthAt(title, titleSize) > room) titleSize -= 0.5;
+  put(title, RIGHT, 62, { size: titleSize, style: "bold", align: "right", colour: WHITE });
   const tone = TONES[input.stamp.tone];
   const stampText = input.stamp.label.toUpperCase();
   font(6.8, "bold");
@@ -641,7 +654,7 @@ export function renderInvoicePdf(input: InvoicePdfInput): Uint8Array {
   if (pages > 1) {
     for (let p = 1; p <= pages; p++) {
       doc.setPage(p);
-      put(`${input.reference} · page ${p} of ${pages}`, RIGHT, PAGE_H - 18, { size: 7, align: "right", colour: MUTED });
+      put(`${title} · page ${p} of ${pages}`, RIGHT, PAGE_H - 18, { size: 7, align: "right", colour: MUTED });
     }
   }
 
