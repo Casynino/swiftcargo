@@ -300,7 +300,8 @@ function swahiliDate(date: Date): string {
  * invoices, so a message sent after the payment lands still tells the truth.
  */
 export function composeMergedMessage(group: MergedGroup): string {
-  const name = group.customerName.split(" ")[0] ?? group.customerName;
+  /* The whole name: the first word of "THE WIT SHOP" is no way to greet anybody. */
+  const name = group.customerName;
   const lines = group.lines.map((l) =>
     l.outstandingTzs !== null
       ? `• ${l.reference} — ${l.description}: TZS ${money(l.outstandingTzs)}`

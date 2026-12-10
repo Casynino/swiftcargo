@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Banknote, ReceiptText, Search, Users, Wallet } from "lucide-react";
 
 import { FinanceTabs } from "@/components/app/finance-tabs";
+import { MergedNotifyButton } from "@/components/app/merged-notify-button";
 import { PageHeader } from "@/components/app/page-header";
 import { WhatsAppButton } from "@/components/app/whatsapp-button";
 import { Button } from "@/components/ui/button";
@@ -271,17 +272,27 @@ export default async function MergePaymentPage({
 
                       <td className="p-3">
                         <div className="flex items-center justify-end gap-1.5">
-                          {/* Logged against the oldest open bill: a contact
-                              has to be about a bill or a consignment, and
-                              that is the one the money reaches first. */}
-                          <WhatsAppButton
-                            iconOnly
-                            invoiceId={customer.open[0]?.id}
-                            phone={whatsappNumber(customer.phone)}
-                            kind="payment.reminder"
-                            label={t(locale, "Remind them on WhatsApp")}
-                            message={`Habari ${customer.name}, una bili ${customer.bills} zinazodaiwa Swift Cargo, jumla ${customer.owed.primary}. Unaweza kuzilipa zote kwa malipo moja.`}
-                          />
+                          {/* With two bills or more, the same notice the merge
+                              screen sends: every consignment, the total, and
+                              the links to track and download them together.
+                              One bill alone is a plain reminder, logged against
+                              it. */}
+                          {customer.bills > 1 && whatsappNumber(customer.phone) ? (
+                            <MergedNotifyButton
+                              iconOnly
+                              label={t(locale, "Send the combined bill on WhatsApp")}
+                              invoiceIds={customer.open.map((invoice) => invoice.id)}
+                            />
+                          ) : (
+                            <WhatsAppButton
+                              iconOnly
+                              invoiceId={customer.open[0]?.id}
+                              phone={whatsappNumber(customer.phone)}
+                              kind="payment.reminder"
+                              label={t(locale, "Remind them on WhatsApp")}
+                              message={`Habari ${customer.name}, una bili ${customer.bills} zinazodaiwa Swift Cargo, jumla ${customer.owed.primary}. Unaweza kuzilipa zote kwa malipo moja.`}
+                            />
+                          )}
                           <Link
                             href={href}
                             title={t(locale, "Merge Payment")}

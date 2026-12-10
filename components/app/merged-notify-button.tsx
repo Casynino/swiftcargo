@@ -5,6 +5,7 @@ import { MessageCircle } from "lucide-react";
 
 import { getMergedNotifyMessage } from "@/lib/actions/merged-payment";
 import { logCustomerContact } from "@/lib/actions/messages";
+import { whatsappLink } from "@/lib/whatsapp-link";
 
 /**
  * "NOTIFY ON WHATSAPP", FOR WHATEVER IS CURRENTLY TICKED.
@@ -16,7 +17,16 @@ import { logCustomerContact } from "@/lib/actions/messages";
  * (still inside the click, so no popup blocker touches it) and points that tab
  * at WhatsApp once the message comes back.
  */
-export function MergedNotifyButton({ invoiceIds }: { invoiceIds: string[] }) {
+export function MergedNotifyButton({
+  invoiceIds,
+  iconOnly = false,
+  label = "Notify on WhatsApp",
+}: {
+  invoiceIds: string[];
+  /** A square in a row of squares, when it sits in a table's action column. */
+  iconOnly?: boolean;
+  label?: string;
+}) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -36,7 +46,7 @@ export function MergedNotifyButton({ invoiceIds }: { invoiceIds: string[] }) {
         return;
       }
       if (win) {
-        win.location.href = `https://wa.me/${result.phone}?text=${encodeURIComponent(result.message)}`;
+        win.location.href = whatsappLink(result.phone, result.message);
       }
       const body = new FormData();
       body.set("invoiceId", result.invoiceId);
@@ -53,10 +63,22 @@ export function MergedNotifyButton({ invoiceIds }: { invoiceIds: string[] }) {
         type="button"
         onClick={onClick}
         disabled={pending}
-        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold hover:bg-secondary disabled:opacity-50"
+        title={error ?? label}
+        aria-label={iconOnly ? label : undefined}
+        className={
+          iconOnly
+            ? "focus-ring inline-flex size-9 items-center justify-center rounded-md border border-success/40 text-success transition-colors hover:bg-success/10 disabled:opacity-50"
+            : "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold hover:bg-secondary disabled:opacity-50"
+        }
       >
-        <MessageCircle className="size-3.5" />
-        {pending ? "Preparing…" : "Notify on WhatsApp"}
+        {iconOnly ? (
+          <MessageCircle className={pending ? "size-4 animate-pulse" : "size-4"} />
+        ) : (
+          <>
+            <MessageCircle className="size-3.5" />
+            {pending ? "Preparing…" : label}
+          </>
+        )}
       </button>
       {error ? <span className="text-[11px] text-destructive">{error}</span> : null}
     </span>

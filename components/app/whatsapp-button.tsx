@@ -5,6 +5,7 @@ import { MessageCircle } from "lucide-react";
 
 import { SubmitButton } from "@/components/app/submit-button";
 import { logCustomerContact, type ActionState } from "@/lib/actions/messages";
+import { whatsappLink } from "@/lib/whatsapp-link";
 
 /**
  * ONE PRESS: LOG IT, THEN OPEN WHATSAPP WITH IT TYPED.
@@ -52,7 +53,7 @@ export function WhatsAppButton({
         /* Opened from the click itself, not from the action's result: a popup
            blocker kills a window opened after an await. */
         window.open(
-          `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+          whatsappLink(phone, message),
           "_blank",
           "noopener"
         );

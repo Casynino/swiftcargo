@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { useT } from "@/components/app/locale-provider";
 import { Tx } from "@/components/app/tx";
+import { whatsappLink } from "@/lib/whatsapp-link";
 export type MessageOption = {
   kind: string;
   label: string;
@@ -74,7 +75,7 @@ export function NotifyCustomer({
   const openWhatsApp = () => {
     if (!phone) return;
     window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(body)}`,
+      whatsappLink(phone, body),
       "_blank",
       "noopener,noreferrer"
     );
@@ -266,7 +267,7 @@ export function SendInvoice({
         <div className="flex flex-wrap items-center gap-2">
           {phone && channel === "WHATSAPP" ? (
             <Button asChild variant="outline">
-              <a href={`https://wa.me/${phone}?text=${encodeURIComponent(body)}`} target="_blank" rel="noopener noreferrer">
+              <a href={whatsappLink(phone, body)} target="_blank" rel="noopener noreferrer">
                 <MessageCircle />
                 {tx("Open in WhatsApp")}
               </a>

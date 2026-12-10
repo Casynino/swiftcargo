@@ -1,5 +1,6 @@
 "use server";
 
+import { whatsappNumber } from "@/lib/messages";
 import { canAny } from "@/lib/rbac";
 import { requireStaff } from "@/lib/session";
 import { composeMergedMessage, mergedGroupByInvoiceIds } from "@/lib/merged-payment";
@@ -31,7 +32,7 @@ export async function getMergedNotifyMessage(
   return {
     ok: true,
     message: composeMergedMessage(group),
-    phone: group.customerPhone,
+    phone: whatsappNumber(group.customerPhone),
     invoiceId: group.lines[0]!.invoiceId,
   };
 }
