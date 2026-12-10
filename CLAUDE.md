@@ -120,6 +120,12 @@ print that copy (`lib/invoice-accounts.ts`). Only drafts and bills issued before
 the copy existed print today's accounts. Editing an account never redraws a bill
 a customer is holding.
 
+**NMB is held back for now.** By the owner's decision (10 December 2026) the
+two NMB accounts are printed on no bill, issued ones included; customers are
+given CRDB. The list is in `lib/invoice-accounts.ts`; empty it to bring NMB
+back. The same file keeps Target Express's two lipa numbers off every Swift
+bill for good.
+
 **VAT is on `CompanySetting`, not in code.** A tax rate changes by law, not by
 deploy.
 

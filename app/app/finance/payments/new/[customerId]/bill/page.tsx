@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { PrintButton } from "@/components/app/print-button";
 import { formatDate } from "@/lib/format";
 import { balanceOf, outstandingOf } from "@/lib/invoice-balance";
-import { isOurAccount } from "@/lib/invoice-accounts";
+import { isPayableAccount } from "@/lib/invoice-accounts";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 import { SmartBack } from "@/components/app/smart-back";
@@ -78,8 +78,8 @@ export default async function CombinedBillPage({
     }),
   ]);
   if (!customer) notFound();
-  /* Only Swift's own accounts are ever put in front of a customer. */
-  const payable = banks.filter(isOurAccount);
+  /* Only the accounts a customer is told to pay into. */
+  const payable = banks.filter(isPayableAccount);
 
   /* Each bill's own balance, in its own shillings — the same figures its
      invoice and the payment desk show, not a fresh multiplication. */

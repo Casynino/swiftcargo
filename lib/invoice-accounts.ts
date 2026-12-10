@@ -19,7 +19,18 @@ export type InvoiceAccount = {
  * still told to pay another company.
  */
 const NOT_OURS = new Set(["5581590", "7122055"]);
-export const isOurAccount = (account: { accountNumber: string }) => !NOT_OURS.has(account.accountNumber);
+
+/**
+ * Held back for now, by the owner's decision of 10 December 2026: the two NMB
+ * accounts (TZS and USD) are not put in front of customers, and CRDB is. The
+ * accounts themselves stay, so money that still arrives there from a bill
+ * already sent can be recorded. To offer NMB again, empty this list.
+ */
+const HELD_BACK = new Set(["20110091072", "20110091073"]);
+
+/** Whether a customer is told they may pay into this account. */
+export const isPayableAccount = (account: { accountNumber: string }) =>
+  !NOT_OURS.has(account.accountNumber) && !HELD_BACK.has(account.accountNumber);
 
 /**
  * Where a customer can send money, as it stands now. The office cash tin is
@@ -40,7 +51,7 @@ export async function collectionAccountsNow(
       currency: true,
     },
   });
-  return rows.filter(isOurAccount).map((row) => ({
+  return rows.filter(isPayableAccount).map((row) => ({
     kind: row.kind === "MOBILE_MONEY" ? "MOBILE_MONEY" : "BANK",
     bankName: row.bankName,
     accountName: row.accountName,
@@ -71,7 +82,7 @@ export async function paymentSnapshotNow(
  */
 export async function accountsForInvoice(snapshot: unknown): Promise<InvoiceAccount[]> {
   if (Array.isArray(snapshot)) {
-    const kept = (snapshot as InvoiceAccount[]).filter(isOurAccount);
+    const kept = (snapshot as InvoiceAccount[]).filter(isPayableAccount);
     if (kept.length > 0) return kept;
   }
   return collectionAccountsNow();
