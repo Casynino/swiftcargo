@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import { accountsForInvoice } from "@/lib/invoice-accounts";
-import { invoiceLogo } from "@/lib/invoice-pdf-data";
+import { invoiceLogo, termsAndStorage } from "@/lib/invoice-pdf-data";
 import type { InvoicePdfInput, PdfTone } from "@/lib/invoice-pdf";
 import { formatCurrency, formatRate } from "@/lib/currency";
 import { formatCbm, formatDate, formatDateTime } from "@/lib/format";
@@ -188,8 +188,7 @@ export async function loadMergedInvoicePdf(invoiceIds: string[]) {
       sub: null,
       credit: null,
     },
-    terms: [],
-    storage: null,
+    ...termsAndStorage(company),
     issuedLine: `Generated ${formatDateTime(new Date())}`,
     reference: invoices.map((i) => i.cargo.reference).join(" + "),
   };

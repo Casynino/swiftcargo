@@ -70,10 +70,6 @@ export async function loadInvoicePdf(key: string) {
 
   const container = invoice.cargo.containerLines[0]?.container ?? null;
   const shipment = container?.shipment ?? null;
-  const terms = (company?.invoiceTerms ?? "")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
   const balance = balanceOf(invoice);
   const inTzs = balance.outstandingTzs !== null;
   const paidSomething = (balance.paidTzs ?? balance.paid).greaterThan(0);
@@ -96,17 +92,7 @@ export async function loadInvoicePdf(key: string) {
     .map((line) => line.trim())
     .filter(Boolean);
 
-  /* The policy printed is the one the storage clock charges by. */
-  const freeDays = company?.freeStorageDays ?? 7;
-  const perDay = Number(company?.storagePerDay ?? 0);
-  const storageCurrency = company?.storageCurrency ?? "USD";
-  const perDayLabel = `${storageCurrency} ${perDay % 1 === 0 ? perDay : perDay.toFixed(2)}`;
   const vat = vatLines(invoice);
-  /* What the price covers is the company's own terms line ("The invoice
-     total includes customs, shipping and clearance fees…"), edited in
-     settings — not a second copy of it written here. */
-  const shownTerms = perDay > 0 ? terms.filter((line) => !/storage fee/i.test(line)) : terms;
-
   const companyName = company?.name ?? "Swift Cargo";
 
   const input: InvoicePdfInput = {
@@ -198,7 +184,48 @@ export async function loadInvoicePdf(key: string) {
         }
       : null,
 
-    terms: shownTerms,
+    ...termsAndStorage(company),
+    issuedLine: invoice.issuedAt
+      ? `Issued by ${invoice.issuedBy?.name ?? companyName} · ${formatDateTime(invoice.issuedAt)}`
+      : null,
+    reference: invoice.number,
+  };
+
+  return {
+    status: invoice.status,
+    input,
+    fileName: invoiceFileName(invoice.customer.fullName, invoice.cargo.reference),
+  };
+}
+
+/**
+ * The terms and the storage policy at the foot of a bill, from the company's
+ * settings. One writing of them, so a combined bill promises what each bill in
+ * it promises.
+ */
+export function termsAndStorage(
+  company: {
+    invoiceTerms: string | null;
+    freeStorageDays: number;
+    storagePerDay: Prisma.Decimal | null;
+    storageCurrency: string;
+  } | null
+): Pick<InvoicePdfInput, "terms" | "storage"> {
+  const terms = (company?.invoiceTerms ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  /* The policy printed is the one the storage clock charges by. */
+  const freeDays = company?.freeStorageDays ?? 7;
+  const perDay = Number(company?.storagePerDay ?? 0);
+  const storageCurrency = company?.storageCurrency ?? "USD";
+  const perDayLabel = `${storageCurrency} ${perDay % 1 === 0 ? perDay : perDay.toFixed(2)}`;
+
+  return {
+    /* What the price covers is the company's own terms line ("The invoice
+       total includes customs, shipping and clearance fees…"), edited in
+       settings — not a second copy of it written here. */
+    terms: perDay > 0 ? terms.filter((line) => !/storage fee/i.test(line)) : terms,
     storage:
       perDay > 0
         ? {
@@ -212,16 +239,6 @@ export async function loadInvoicePdf(key: string) {
             },
           }
         : null,
-    issuedLine: invoice.issuedAt
-      ? `Issued by ${invoice.issuedBy?.name ?? companyName} · ${formatDateTime(invoice.issuedAt)}`
-      : null,
-    reference: invoice.number,
-  };
-
-  return {
-    status: invoice.status,
-    input,
-    fileName: invoiceFileName(invoice.customer.fullName, invoice.cargo.reference),
   };
 }
 
