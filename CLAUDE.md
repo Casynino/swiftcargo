@@ -210,6 +210,9 @@ Nino". It opens https://www.casynino.com in a new tab; the address lives in
 
 ## Verifying
 
+`npm test` runs the test files one at a time: they share the local database, and
+run side by side one borrows a user another is about to delete.
+
 Local Postgres (`swiftcargo`), dev server on `npx next dev -p 3177`. Drive the
 real forms in a browser rather than trusting that it compiles. Seeded staff are
 `<desk>@swiftcargo.co.tz` with `SEED_ADMIN_PASSWORD` from `.env`:
