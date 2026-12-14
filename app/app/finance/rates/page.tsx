@@ -22,7 +22,7 @@ import {
   RateCardActions,
 } from "@/components/app/rate-actions";
 import { Badge } from "@/components/ui/badge";
-import { formatDate, formatDateTime, formatRelative } from "@/lib/format";
+import { BUSINESS_TZ, formatDate, formatDateTime, formatRelative } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { can } from "@/lib/rbac";
 import { requirePermission } from "@/lib/session";
@@ -39,6 +39,30 @@ const usd = (n: number) =>
 const tzs = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(n);
 
+const zhDate = new Intl.DateTimeFormat("zh-CN", { timeZone: BUSINESS_TZ, year: "numeric", month: "numeric", day: "numeric" });
+const zhDateTime = new Intl.DateTimeFormat("zh-CN", { timeZone: BUSINESS_TZ, year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+/**
+ * A history line is stored in English, as every record is; this says its set
+ * words in Chinese for the reader and leaves what a person typed as typed.
+ */
+function zhHistory(summary: string, T: (text: string) => string) {
+  return summary
+    .replace(/^Edited /, "修改：")
+    .replace(/^Published /, "发布：")
+    .replace(/^Removed /, "删除：")
+    .replace(/^Withdrew /, "撤销：")
+    .replace(/\b(LCL|FCL)\b/, (service) => T(service))
+    .replace(/ \/ ([^:(]+?)(?=:| \(| at )/, (_, name: string) => ` / ${T(name)}`)
+    .replace(/ at (USD [\d.]+) per (cbm|kg)/i, (_, price: string, per: string) => `，单价 ${price} / ${per.toLowerCase() === "kg" ? T("kg") : T("CBM")}`)
+    .replace(/charged by /g, "计价方式 ")
+    .replace(/minimum CBM /g, "最低立方 ")
+    .replace(/minimum kg /g, "最低公斤 ")
+    .replace(/now public/g, "现在公开")
+    .replace(/no longer public/g, "不再公开")
+    .replace(/every cargo type/g, "所有货物类型");
+}
+
 /**
  * THE RATE BOOK — WHAT SWIFT CARGO CHARGES, AND THE RATE IT CHARGES IT AT.
  *
@@ -51,11 +75,29 @@ const tzs = (n: number) =>
  * every figure the money pages then report, and it is opened on purpose.
  */
 export default async function RateBookPage() {
-  await primeLocale();
+  const zh = (await primeLocale()) === "zh";
   const user = await requirePermission("rate.view");
   const mayPublish = can(user.role, "rate.manage");
   const mayAgree = can(user.role, "customerRate.manage");
   const maySetFx = can(user.role, "fx.manage");
+
+  /* Guangzhou reads this page in Chinese: the goods by their Chinese names,
+     the dates written the Chinese way, and the history's own words too. */
+  const goods = (name: string | null) => (name ? T(name) : T("General rate"));
+  const say = (text: string, ...figures: (string | number)[]) => {
+    let i = 0;
+    return T(text).replace(/\{n\}/g, () => String(figures[i++] ?? ""));
+  };
+  const date = (value: Date) => (zh ? zhDate.format(value) : formatDate(value));
+  const dateTime = (value: Date) => (zh ? zhDateTime.format(value) : formatDateTime(value));
+  const ago = (value: Date) => {
+    const said = formatRelative(value);
+    if (!zh) return said;
+    if (said === "just now") return "刚刚";
+    const short = said.match(/^(\d+)([mhd]) ago$/);
+    return short ? `${short[1]} ${{ m: "分钟", h: "小时", d: "天" }[short[2] as "m" | "h" | "d"]}前` : date(value);
+  };
+  const unit = (basis: keyof typeof PER) => T(PER[basis]);
 
   const [rates, customerRates, customers, fxHistory, usedTypes, history] = await Promise.all([
     prisma.shippingRate.findMany({ orderBy: [{ active: "desc" }, { effectiveFrom: "desc" }] }),
@@ -141,12 +183,14 @@ export default async function RateBookPage() {
     <div className="space-y-6">
       <PageHeader
         title={T("Rate book")}
+        /* Guangzhou reads this page and cannot open Finance, its usual way back. */
+        back={can(user.role, "finance.view") ? undefined : { href: "/app/dashboard", label: "Home" }}
         description={T("Every figure Swift Cargo quotes comes from this page — the rate for each kind of goods, customers' agreed rates and today's exchange rate. A new rate also changes unpaid bills for cargo not yet collected.")}
       />
 
       {!mayPublish ? (
         <p className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-          You can read the rate book here. Finance, the Manager and the Admin change it, so nothing on this page is editable for you.
+          {T("You can read the rate book here. Finance, the Manager and the Admin change it, so nothing on this page is editable for you.")}
         </p>
       ) : null}
 
@@ -155,36 +199,36 @@ export default async function RateBookPage() {
           {
             icon: ArrowLeftRight,
             label: "Exchange rate",
-            value: fx ? `1 USD = ${today.toLocaleString()} TZS` : "Not set",
-            sub: fx ? `Set ${formatRelative(fx.effectiveFrom)}` : "Every bill needs one",
+            value: fx ? `1 USD = ${today.toLocaleString()} TZS` : T("Not set"),
+            sub: fx ? say("Set {n}", ago(fx.effectiveFrom)) : T("Every bill needs one"),
             tone: fx ? "text-brand" : "text-destructive",
           },
           {
             icon: Layers,
             label: "Cargo types priced",
             value: String(live.filter((r) => r.cargoType).length),
-            sub: general ? `plus a general rate of ${usd(Number(general.rate))}` : "no general rate",
+            sub: general ? say("plus a general rate of {n}", usd(Number(general.rate))) : T("no general rate"),
             tone: "text-foreground",
           },
           {
             icon: Tags,
             label: "Range per CBM",
             value: cheapest && dearest ? `${usd(Number(cheapest.rate))} – ${usd(Number(dearest.rate))}` : "—",
-            sub: cheapest && dearest ? `${cheapest.cargoType ?? "General"} to ${dearest.cargoType ?? "General"}` : "No live rates",
+            sub: cheapest && dearest ? `${goods(cheapest.cargoType)} ${T("to")} ${goods(dearest.cargoType)}` : T("No live rates"),
             tone: "text-foreground",
           },
           {
             icon: Users,
             label: "Customer rates agreed",
             value: String(customerRates.length),
-            sub: customerRates.length ? `${new Set(customerRates.map((c) => c.customerId)).size} customers` : "Everyone pays the book",
+            sub: customerRates.length ? say("{n} customers", new Set(customerRates.map((c) => c.customerId)).size) : T("Everyone pays the book"),
             tone: "text-foreground",
           },
           {
             icon: Clock,
             label: "Last price change",
-            value: lastChange ? formatRelative(lastChange) : "Never",
-            sub: lastChange ? formatDateTime(lastChange) : "No rate published yet",
+            value: lastChange ? ago(lastChange) : T("Never"),
+            sub: lastChange ? dateTime(lastChange) : T("No rate published yet"),
             tone: "text-foreground",
           },
         ].map((card) => (
@@ -194,7 +238,7 @@ export default async function RateBookPage() {
               <Tx>{card.label}</Tx>
             </dt>
             <dd className="tnum mt-1 text-lg font-semibold">{card.value}</dd>
-            <p className="mt-0.5 text-xs text-muted-foreground"><Tx>{card.sub}</Tx></p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{card.sub}</p>
           </div>
         ))}
       </dl>
@@ -204,14 +248,14 @@ export default async function RateBookPage() {
           <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning" />
           <div>
             <p className="font-medium">
-              {unpriced.length} kind{unpriced.length === 1 ? "" : "s"} of goods cannot be priced
+              {say("{n} kind(s) of goods cannot be priced", unpriced.length)}
             </p>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {T("The floor has received cargo of these types and there is no live rate for them and no general rate to fall back on. They reach Finance with no price until one is published.")}
             </p>
             <p className="mt-2 flex flex-wrap gap-1.5">
               {unpriced.map((name) => (
-                <span key={name} className="rounded-full border border-warning/40 px-3 py-1 text-xs">{name}</span>
+                <span key={name} className="rounded-full border border-warning/40 px-3 py-1 text-xs">{T(name)}</span>
               ))}
             </p>
           </div>
@@ -225,10 +269,10 @@ export default async function RateBookPage() {
               <div>
                 <h2 className="font-semibold">{T("Rates by kind of goods")}</h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Dearest first. Each line of a bill is charged at the rate for its own goods; the shilling figure is at today&rsquo;s rate.
+                  {T("Dearest first. Each line of a bill is charged at the rate for its own goods; the shilling figure is at today’s rate.")}
                 </p>
               </div>
-              <span className="tnum text-xs text-muted-foreground">{live.length} live</span>
+              <span className="tnum text-xs text-muted-foreground">{say("{n} live", live.length)}</span>
             </header>
             {live.length === 0 ? (
               <p className="px-5 py-10 text-center text-sm text-muted-foreground">{T("No rate is live. Publish one to start pricing cargo.")}</p>
@@ -241,17 +285,17 @@ export default async function RateBookPage() {
                     <li key={r.id} className="bg-card px-5 py-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate font-medium">{r.cargoType ?? "General rate"}</p>
+                          <p className="truncate font-medium">{goods(r.cargoType)}</p>
                           <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                            <Badge tone="neutral">{r.service}</Badge>
-                            since {formatDate(r.effectiveFrom)}
-                            {r.published ? <Badge tone="progress">public</Badge> : null}
+                            <Badge tone="neutral">{T(r.service)}</Badge>
+                            {say("since {n}", date(r.effectiveFrom))}
+                            {r.published ? <Badge tone="progress">{T("public")}</Badge> : null}
                           </div>
                         </div>
                         <div className="text-right">
                           <p className="tnum text-xl font-semibold">
                             {usd(n)}
-                            <span className="text-xs font-normal text-muted-foreground"> / {PER[r.basis]}</span>
+                            <span className="text-xs font-normal text-muted-foreground"> / {unit(r.basis)}</span>
                           </p>
                           {today && r.currency === "USD" ? (
                             <p className="tnum text-xs text-muted-foreground">{tzs(n * today)}</p>
@@ -263,9 +307,9 @@ export default async function RateBookPage() {
                       </div>
                       <p className="mt-2 flex justify-between text-[11px] text-muted-foreground">
                         <span>
-                          {r.minimumCbm ? `minimum ${Number(r.minimumCbm).toFixed(3)} CBM` : r.minimumKg ? `minimum ${Number(r.minimumKg)} kg` : "no minimum"}
+                          {r.minimumCbm ? say("minimum {n} CBM", Number(r.minimumCbm).toFixed(3)) : r.minimumKg ? say("minimum {n} kg", Number(r.minimumKg)) : T("no minimum")}
                         </span>
-                        <span>{agreed ? `${agreed} customer rate${agreed === 1 ? "" : "s"}` : ""}</span>
+                        <span>{agreed ? say("{n} customer rate(s)", agreed) : ""}</span>
                       </p>
                       {mayPublish ? (
                         <RateCardActions
@@ -310,15 +354,15 @@ export default async function RateBookPage() {
                           {c.customer.businessName || c.customer.fullName}
                         </Link>
                         <p className="text-xs text-muted-foreground">
-                          {c.cargoType ?? "Every cargo type"} · {c.service} · since {formatDate(c.effectiveFrom)}
+                          {c.cargoType ? T(c.cargoType) : T("Every cargo type")} · {T(c.service)} · {say("since {n}", date(c.effectiveFrom))}
                           {c.reason ? ` · ${c.reason}` : ""}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="tnum font-semibold">{usd(Number(c.rate))} <span className="text-xs font-normal text-muted-foreground">/ {PER[c.basis]}</span></p>
+                        <p className="tnum font-semibold">{usd(Number(c.rate))} <span className="text-xs font-normal text-muted-foreground">/ {unit(c.basis)}</span></p>
                         {book ? (
                           <p className={cn("tnum text-xs", off > 0 ? "text-success" : off < 0 ? "text-destructive" : "text-muted-foreground")}>
-                            book {usd(Number(book.rate))}{off ? ` · ${off > 0 ? "−" : "+"}${usd(Math.abs(off))}` : ""}
+                            {T("book")} {usd(Number(book.rate))}{off ? ` · ${off > 0 ? "−" : "+"}${usd(Math.abs(off))}` : ""}
                           </p>
                         ) : null}
                       </div>
@@ -346,10 +390,10 @@ export default async function RateBookPage() {
                 {superseded.map((r) => (
                   <li key={r.id} className="flex justify-between px-5 py-2.5 text-sm text-muted-foreground">
                     <span>
-                      {r.cargoType ?? "General rate"} · {r.service}
+                      {goods(r.cargoType)} · {T(r.service)}
                       {r.notes ? <span className="block text-[11px]">{r.notes}</span> : null}
                     </span>
-                    <span className="tnum">{usd(Number(r.rate))} / {PER[r.basis]} · from {formatDate(r.effectiveFrom)}{r.effectiveTo ? ` to ${formatDate(r.effectiveTo)}` : ""}</span>
+                    <span className="tnum">{usd(Number(r.rate))} / {unit(r.basis)} · {say("from {n}", date(r.effectiveFrom))}{r.effectiveTo ? ` ${say("to {n}", date(r.effectiveTo))}` : ""}</span>
                   </li>
                 ))}
               </ul>
@@ -376,7 +420,7 @@ export default async function RateBookPage() {
                   ) : null}
                 </div>
               ) : (
-                <p className="tnum text-2xl font-semibold">{fx ? `1 USD = ${today.toLocaleString()} TZS` : "Not set"}</p>
+                <p className="tnum text-2xl font-semibold">{fx ? `1 USD = ${today.toLocaleString()} TZS` : T("Not set")}</p>
               )}
             </div>
             {fxHistory.length > 1 ? (
@@ -386,7 +430,7 @@ export default async function RateBookPage() {
                   {fxHistory.slice(1).map((r) => (
                     <li key={r.id} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
                       <span className="tnum">{Number(r.rate).toLocaleString()}</span>
-                      <span className="text-xs text-muted-foreground">{setterName(r.createdById)} · {formatRelative(r.effectiveFrom)}</span>
+                      <span className="text-xs text-muted-foreground">{setterName(r.createdById)} · {ago(r.effectiveFrom)}</span>
                     </li>
                   ))}
                 </ul>
@@ -434,8 +478,8 @@ export default async function RateBookPage() {
               <ul className="divide-y">
                 {history.map((h) => (
                   <li key={h.id} className="px-5 py-3">
-                    <p className="text-sm">{h.summary}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{h.actor?.name ?? "System"} · {formatRelative(h.createdAt)}</p>
+                    <p className="text-sm">{zh ? zhHistory(h.summary, T) : h.summary}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{h.actor?.name ?? T("System")} · {ago(h.createdAt)}</p>
                   </li>
                 ))}
               </ul>
