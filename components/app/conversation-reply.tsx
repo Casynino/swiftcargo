@@ -44,7 +44,7 @@ export function ConversationReply({
           {tx("Internal note — the customer never sees this")}
         </label>
         <NativeSelect name="status" defaultValue={status} className="h-9 w-48">
-          <option value="OPEN">{tx("Open")}</option>
+          <option value="OPEN">{tx("Open##status")}</option>
           <option value="WAITING_CUSTOMER">{tx("Waiting on customer")}</option>
           <option value="WAITING_STAFF">{tx("Waiting on us")}</option>
           <option value="RESOLVED">{tx("Resolved")}</option>

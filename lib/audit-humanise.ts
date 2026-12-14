@@ -92,6 +92,9 @@ export function auditSentence(
   ctx?: AuditContext
 ): string {
   const s = entry.summary;
+  /* Chinese orders these words differently, so it is written as its own
+     sentence rather than English fragments looked up one at a time. */
+  const zh = locale === "zh";
   const meta = record(entry.metadata);
   const m = (pattern: string) => new RegExp(`^${pattern}$`, "s").exec(s);
   let parts: RegExpExecArray | null;
@@ -101,6 +104,7 @@ export function auditSentence(
       parts = m(`Released ${REF} as ${REF} to (.+?) \\((\\d+) package\\(s\\)\\)`);
       if (parts) {
         const [, cargo, release, name, count] = parts;
+        if (zh) return `已放货：${cargo} 交给 ${name}，共 ${count} 件，放货单号 ${release}`;
         return `${t(locale, "Released")} ${cargo} ${t(locale, "to")} ${name} — ${plural(count, t(locale, "package"), t(locale, "packages"))}, ${release}`;
       }
       break;
@@ -110,11 +114,13 @@ export function auditSentence(
       parts = m(`Released ${REF} ON CREDIT as ${REF} — (.+?) still owes (\\w+) ${NUM}: (.*)`);
       if (parts) {
         const [, cargo, note, name, currency, owed, reason] = parts;
+        if (zh) return `赊账放货：${cargo} 给 ${name}，提货单 ${note}，仍欠 ${formatCurrency(owed, currency)}${said(reason)}`;
         return `${t(locale, "Let")} ${cargo} ${t(locale, "go on credit to")} ${name} ${t(locale, "with")} ${note}, ${formatCurrency(owed, currency)} ${t(locale, "still owed")}${said(reason)}`;
       }
       parts = m(`Issued ${REF} for ${REF} — (.+)`);
       if (parts) {
         const [, note, cargo, name] = parts;
+        if (zh) return `已开提货单 ${note}（货物 ${cargo}），客户 ${name}`;
         return `${t(locale, "Issued pickup note")} ${note} ${t(locale, "for")} ${cargo} ${t(locale, "to")} ${name}`;
       }
       break;
@@ -122,6 +128,7 @@ export function auditSentence(
 
     case "pickupNote.cancel": {
       parts = m(`Withdrew ${REF}: (.*)`);
+      if (parts && zh) return `已撤回提货单 ${parts[1]}${said(parts[2])}`;
       if (parts) return `${t(locale, "Withdrew pickup note")} ${parts[1]}${said(parts[2])}`;
       break;
     }
@@ -130,6 +137,7 @@ export function auditSentence(
       parts = m(`${REF}: total ${NUM} → ${NUM} — (.*)`);
       if (parts) {
         const [, invoice, from, to, reason] = parts;
+        if (zh) return withCargo(`调整账单 ${invoice}：${money(from, ctx?.currency)} 改为 ${money(to, ctx?.currency)}${said(reason)}`, ctx);
         return withCargo(
           `${t(locale, "Adjusted")} ${invoice} ${t(locale, "from")} ${money(from, ctx?.currency)} ${t(locale, "to")} ${money(to, ctx?.currency)}${said(reason)}`,
           ctx
@@ -142,6 +150,7 @@ export function auditSentence(
       parts = m(`Raised ${REF} for ${REF} — (.+), total (\\w+) ${NUM}`);
       if (parts) {
         const [, invoice, cargo, explanation, currency, total] = parts;
+        if (zh) return `开账单 ${invoice}（货物 ${cargo}）：${formatCurrency(total, currency)}（${explanation}）`;
         return `${t(locale, "Raised")} ${invoice} ${t(locale, "for")} ${cargo} — ${formatCurrency(total, currency)} (${explanation})`;
       }
       break;
@@ -151,6 +160,7 @@ export function auditSentence(
       parts = m(`Raised (\\d+) draft invoice\\(s\\)(.*)`);
       if (parts) {
         const [, count, rest] = parts;
+        if (zh) return `生成了 ${count} 张草稿账单${ctx?.containerReference ? `（货柜 ${ctx.containerReference}）` : ""}${rest}`;
         const on = ctx?.containerReference ? ` ${t(locale, "on")} ${ctx.containerReference}` : "";
         return `${t(locale, "Raised")} ${plural(count, t(locale, "draft invoice"), t(locale, "draft invoices"))}${on}${rest}`;
       }
@@ -161,6 +171,7 @@ export function auditSentence(
       parts = m(`Re-priced ${REF} at (\\w+) ${NUM}/CBM: (.*)`);
       if (parts) {
         const [, invoice, currency, rate, reason] = parts;
+        if (zh) return withCargo(`账单 ${invoice} 重新定价：每立方 ${formatCurrency(rate, currency)}${said(reason)}`, ctx);
         return withCargo(
           `${t(locale, "Re-priced")} ${invoice} ${t(locale, "at")} ${formatCurrency(rate, currency)} ${t(locale, "per CBM")}${said(reason)}`,
           ctx
@@ -173,6 +184,7 @@ export function auditSentence(
       parts = m(`Took (\\w+) ${NUM} off ${REF}: (.*)`);
       if (parts) {
         const [, currency, off, invoice, reason] = parts;
+        if (zh) return withCargo(`账单 ${invoice} 减免 ${formatCurrency(off, currency)}${said(reason)}`, ctx);
         return withCargo(
           `${t(locale, "Took")} ${formatCurrency(off, currency)} ${t(locale, "off")} ${invoice}${said(reason)}`,
           ctx
@@ -187,6 +199,7 @@ export function auditSentence(
       parts = m(`Put (\\w+) ${NUM} back on ${REF}: (.*)`);
       if (parts) {
         const [, currency, back, invoice, reason] = parts;
+        if (zh) return withCargo(`账单 ${invoice} 取消减免，加回 ${formatCurrency(back, currency)}${said(reason)}`, ctx);
         return withCargo(
           `${t(locale, "Put")} ${formatCurrency(back, currency)} ${t(locale, "back on")} ${invoice}${said(reason)}`,
           ctx
@@ -199,6 +212,7 @@ export function auditSentence(
       parts = m(`${REF}: (.+?) → (.+?)(?: — (.*))?`);
       if (parts) {
         const [, invoice, from, to, note] = parts;
+        if (zh) return withCargo(`账单 ${invoice} 的汇率由 ${from} 改为 ${to}${said(note)}`, ctx);
         return withCargo(
           `${t(locale, "Changed the rate on")} ${invoice} ${t(locale, "from")} ${from} ${t(locale, "to")} ${to}${said(note)}`,
           ctx
@@ -214,6 +228,10 @@ export function auditSentence(
         // Shillings first: balances are kept in shillings, so that is the figure
         // the bill moves by. The currency handed over follows it.
         const figure = amount.startsWith("TZS") ? amount : `${tzs} (${amount} ${t(locale, "at")} ${rate})`;
+        if (zh) {
+          const paid = amount.startsWith("TZS") ? amount : `${tzs}（${amount}，汇率 ${rate}）`;
+          return withCargo(`登记收款 ${payment}：${paid}，用于账单 ${invoice}，等待财务核实`, ctx);
+        }
         return withCargo(
           `${t(locale, "Recorded")} ${payment} — ${figure} ${t(locale, "against")} ${invoice}, ${t(locale, "awaiting verification")}`,
           ctx
@@ -229,6 +247,18 @@ export function auditSentence(
         const [, currency, amount, count, bills] = parts;
         const payments = Array.isArray(meta.payments) ? meta.payments.map(String) : [];
         const account = typeof meta.account === "string" ? meta.account : null;
+        if (zh) {
+          const onto = Number(count) === 1 ? `用于账单 ${bills}` : `分到 ${count} 张账单：${bills}`;
+          const numbers = payments.length ? `，收款编号 ${payments.join("、")}` : "";
+          const where = account ? `，入账账户 ${account}` : "";
+          const extra =
+            meta.overpaidBy != null
+              ? ` — 多付 ${formatCurrency(String(meta.overpaidBy), currency)}${
+                  typeof meta.overpaymentReason === "string" ? `：${meta.overpaymentReason}` : ""
+                }`
+              : "";
+          return `一笔收款 ${formatCurrency(amount, currency)}，${onto}${numbers}${where}${extra}`;
+        }
         const across =
           Number(count) === 1
             ? `${t(locale, "against")} ${bills}`
@@ -250,6 +280,7 @@ export function auditSentence(
       parts = m(`Verified ${REF} \\((.+?)\\) on ${REF}; receipt ${REF}, balance (.+)`);
       if (parts) {
         const [, payment, amount, invoice, receipt, balance] = parts;
+        if (zh) return withCargo(`已核实收款 ${payment}：${amount}，账单 ${invoice}；收据 ${receipt}，当前余额 ${balance}`, ctx);
         return withCargo(
           `${t(locale, "Verified")} ${payment} — ${amount} ${t(locale, "on")} ${invoice}; ${t(locale, "receipt")} ${receipt}, ${t(locale, "balance now")} ${balance}`,
           ctx
@@ -262,6 +293,7 @@ export function auditSentence(
       parts = m(`Rejected ${REF} — (.*)`);
       if (parts) {
         const on = ctx?.invoiceNumber ? ` ${t(locale, "on")} ${ctx.invoiceNumber}` : "";
+        if (zh) return withCargo(`已退回收款 ${parts[1]}${ctx?.invoiceNumber ? `（账单 ${ctx.invoiceNumber}）` : ""}${said(parts[2])}`, ctx);
         return withCargo(`${t(locale, "Sent back")} ${parts[1]}${on}${said(parts[2])}`, ctx);
       }
       break;
@@ -270,6 +302,7 @@ export function auditSentence(
     case "payment.reverse": {
       parts = m(`Reversed ${REF} on ${REF} — (.*)`);
       if (parts) {
+        if (zh) return withCargo(`已冲销收款 ${parts[1]}（账单 ${parts[2]}）${said(parts[3])}`, ctx);
         return withCargo(
           `${t(locale, "Reversed")} ${parts[1]} ${t(locale, "on")} ${parts[2]}${said(parts[3])}`,
           ctx
@@ -282,6 +315,7 @@ export function auditSentence(
       parts = m(`Withdrew ${REF} \\(was (\\w+)\\)`);
       if (parts) {
         const on = ctx?.invoiceNumber ? ` ${t(locale, "on")} ${ctx.invoiceNumber}` : "";
+        if (zh) return withCargo(`已撤回付款申报 ${parts[1]}${ctx?.invoiceNumber ? `（账单 ${ctx.invoiceNumber}）` : ""}`, ctx);
         return withCargo(
           `${t(locale, "Withdrew the payment claim")} ${parts[1]}${on} — ${t(locale, "it was")} ${t(locale, parts[2])}`,
           ctx
@@ -300,6 +334,7 @@ export function auditSentence(
       parts = m(`USD → TZS (?:${NUM} → )?${NUM} — (.*)`);
       if (parts) {
         const [, from, to, reason] = parts;
+        if (zh) return `汇率设为 ${formatRate(to)}${from ? `（原为 ${formatRate(from)}）` : ""}${said(reason)}`;
         const was = from ? ` (${t(locale, "was")} ${formatRate(from)})` : "";
         return `${t(locale, "Set the exchange rate to")} ${formatRate(to)}${was}${said(reason)}`;
       }
@@ -310,6 +345,7 @@ export function auditSentence(
       parts = m(`Withdrew USD → TZS ${NUM}; ${NUM} is live again — (.*)`);
       if (parts) {
         const [, withdrawn, live, reason] = parts;
+        if (zh) return `撤销汇率 ${formatRate(withdrawn)}，恢复使用 ${formatRate(live)}${said(reason)}`;
         return `${t(locale, "Withdrew the rate")} ${formatRate(withdrawn)}; ${formatRate(live)} ${t(locale, "is live again")}${said(reason)}`;
       }
       break;
@@ -319,6 +355,12 @@ export function auditSentence(
       parts = m(`Recorded (\\w+) ${NUM} (?:against ${REF}|as a (\\w+) cost)(?: at (.+))?`);
       if (parts) {
         const [, currency, amount, container, scope, rate] = parts;
+        if (zh) {
+          const kinds: Record<string, string> = { office: "办公费用", special: "特殊费用", management: "管理层费用" };
+          const on = container ? `货柜 ${container} 的费用` : (kinds[scope!] ?? "费用");
+          const fx = rate && currency !== "TZS" ? `（汇率 ${formatRate(rate)}）` : "";
+          return `记录支出：${on} ${formatCurrency(amount, currency)}${fx}`;
+        }
         const what = container
           ? `${t(locale, "a cost against")} ${container}`
           : `${t(locale, scope === "office" ? "an office cost" : `a ${scope} cost`)}`;
@@ -332,6 +374,7 @@ export function auditSentence(
       parts = m(`Cancelled ${REF} \\((\\w+) ${NUM}\\): (.*)`);
       if (parts) {
         const [, reference, currency, amount, reason] = parts;
+        if (zh) return `已取消费用 ${reference}（${formatCurrency(amount, currency)}）${said(reason)}`;
         return `${t(locale, "Cancelled cost")} ${reference} (${formatCurrency(amount, currency)})${said(reason)}`;
       }
       break;
@@ -341,6 +384,7 @@ export function auditSentence(
       parts = m(`${REF}: (\\w+) ${NUM} from (.+?) to (.+)`);
       if (parts) {
         const [, reference, currency, amount, from, to] = parts;
+        if (zh) return `账户间转账 ${formatCurrency(amount, currency)}：从 ${from} 到 ${to}（${reference}）`;
         return `${t(locale, "Moved")} ${formatCurrency(amount, currency)} ${t(locale, "from")} ${from} ${t(locale, "to")} ${to} (${reference})`;
       }
       break;
@@ -348,6 +392,7 @@ export function auditSentence(
 
     case "account.transfer.cancel": {
       parts = m(`Cancelled ${REF}: (.*)`);
+      if (parts && zh) return `已取消转账 ${parts[1]}${said(parts[2])}`;
       if (parts) return `${t(locale, "Cancelled transfer")} ${parts[1]}${said(parts[2])}`;
       break;
     }
@@ -356,6 +401,7 @@ export function auditSentence(
       parts = m(`Opening balance of (.+) \\((\\w+)\\) set to ${NUM}`);
       if (parts) {
         const [, account, currency, amount] = parts;
+        if (zh) return `${account} 的期初余额设为 ${formatCurrency(amount, currency)}`;
         return `${t(locale, "Set the opening balance of")} ${account} ${t(locale, "to")} ${formatCurrency(amount, currency)}`;
       }
       break;
@@ -365,9 +411,11 @@ export function auditSentence(
       parts = m(`(.+) counted (over|short) by ${NUM}`);
       if (parts) {
         const [, account, direction, by] = parts;
+        if (zh) return `清点 ${account}：${direction === "over" ? "多出" : "短少"} ${by}`;
         return `${t(locale, "Counted")} ${account} — ${t(locale, direction)} ${t(locale, "by")} ${by}`;
       }
       parts = m(`(.+) counted and agreed`);
+      if (parts && zh) return `清点 ${parts[1]}：账实相符`;
       if (parts) return `${t(locale, "Counted")} ${parts[1]} — ${t(locale, "it agrees")}`;
       break;
     }
@@ -376,6 +424,7 @@ export function auditSentence(
       parts = m(`Added (\\w+) ${NUM} storage to ${REF} \\((\\d+) day\\(s\\)\\)`);
       if (parts) {
         const [, currency, amount, invoice, days] = parts;
+        if (zh) return withCargo(`账单 ${invoice} 收取仓储费 ${formatCurrency(amount, currency)}（${days} 天）`, ctx);
         return withCargo(
           `${t(locale, "Charged")} ${formatCurrency(amount, currency)} ${t(locale, "storage on")} ${invoice} ${t(locale, "for")} ${plural(days, t(locale, "day"), t(locale, "days"))}`,
           ctx

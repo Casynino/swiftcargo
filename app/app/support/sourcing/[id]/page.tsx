@@ -125,7 +125,7 @@ export default async function SourcingRequestPage({
               <div>
                 <dt className="text-xs text-muted-foreground">{t(locale, "Budget")}</dt>
                 <dd className="mt-0.5 text-sm font-medium">
-                  {request.budget ?? t(locale, "Open")}
+                  {request.budget ?? t(locale, "Open##budget")}
                 </dd>
               </div>
               <div>

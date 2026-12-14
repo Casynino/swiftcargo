@@ -354,7 +354,7 @@ export function AdjustInvoiceForm({
       <input type="hidden" name="invoiceId" value={invoiceId} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="space-y-2">
-          <Label htmlFor="appliedRate">{tx("Rate")}</Label>
+          <Label htmlFor="appliedRate">{tx("Rate##exchange")}</Label>
           <Input
             id="appliedRate"
             name="appliedRate"

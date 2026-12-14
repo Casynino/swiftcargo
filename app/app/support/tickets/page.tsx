@@ -34,7 +34,7 @@ const STATUS_FILTERS: {
   label: string;
   statuses: ConversationStatus[];
 }[] = [
-  { key: "open", label: "Open", statuses: ["OPEN", "WAITING_STAFF"] },
+  { key: "open", label: "Open##status", statuses: ["OPEN", "WAITING_STAFF"] },
   { key: "waiting", label: "Waiting for customer", statuses: ["WAITING_CUSTOMER"] },
   { key: "resolved", label: "Resolved", statuses: ["RESOLVED", "CLOSED"] },
   {
@@ -71,7 +71,7 @@ const STATUS_TONE: Record<ConversationStatus, BadgeProps["tone"]> = {
 };
 
 const STATUS_LABEL: Record<ConversationStatus, string> = {
-  OPEN: "Open",
+  OPEN: "Open##status",
   WAITING_STAFF: "Waiting on us",
   WAITING_CUSTOMER: "Waiting for customer",
   RESOLVED: "Resolved",
@@ -333,7 +333,7 @@ export default async function TicketsPage({
                       {ticket.priority.toLowerCase()}
                     </Badge>
                     <Badge tone={STATUS_TONE[ticket.status]}>
-                      {STATUS_LABEL[ticket.status]}
+                      <Tx>{STATUS_LABEL[ticket.status]}</Tx>
                     </Badge>
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
@@ -403,7 +403,7 @@ export default async function TicketsPage({
                     </TableCell>
                     <TableCell>
                       <Badge tone={STATUS_TONE[ticket.status]}>
-                        {STATUS_LABEL[ticket.status]}
+                        <Tx>{STATUS_LABEL[ticket.status]}</Tx>
                       </Badge>
                     </TableCell>
                     <TableCell className="hidden text-sm text-muted-foreground xl:table-cell">
