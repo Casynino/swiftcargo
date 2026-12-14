@@ -40,7 +40,7 @@ export default async function EditCustomerPage({
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader
         title={`Edit ${customer.fullName}`}
-        description={`${customer.code}. The shipping mark stays as it is — boxes already in Guangzhou carry it.`}
+        description={`${customer.code}. A new name also changes the shipping mark, their cargo and their delivery notes. Boxes already in Guangzhou carry the old mark, so tell the supplier the new one.`}
         back={{ href: `/app/customers/${customer.id}`, label: customer.fullName }}
       />
       <CustomerForm customer={customer} />

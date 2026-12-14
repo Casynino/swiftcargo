@@ -172,6 +172,12 @@ Releasing to the sender is releasing to the wrong person.
 `ExceptionEvent`, `FieldChange`, `AuditLog`. None of those is ever updated or
 deleted.
 
+**A renamed customer is renamed everywhere.** By the owner's decision (14
+December 2026) a new name also changes the shipping mark (unless the mark was
+typed as something else), the mark on their cargo, their delivery notes (a new
+version) and their login — `lib/customer-rename.ts`, old values in
+`FieldChange`. Frozen packing lists are left as they were.
+
 ## Language
 
 Every user-facing string goes through `t(locale, "English")`. English is the key.

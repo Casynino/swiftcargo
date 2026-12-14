@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { recordAudit } from "@/lib/audit";
+import { followRename } from "@/lib/customer-rename";
 import { nextCustomerCode, shippingMarkFor } from "@/lib/ids";
 import { normaliseAnyPhone, normaliseTzPhone, tzPhoneProblem } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
@@ -122,7 +123,7 @@ export async function updateCustomer(
 
   const before = await prisma.customer.findFirst({
     where: { id, deletedAt: null },
-    select: { id: true, fullName: true, code: true },
+    select: { id: true, fullName: true, code: true, shippingMark: true },
   });
   if (!before) return { error: "That customer no longer exists." };
 
@@ -141,34 +142,53 @@ export async function updateCustomer(
     };
   }
 
-  await prisma.customer.update({
-    where: { id },
-    data: {
-      fullName: data.fullName,
-      businessName: data.businessName || null,
-      phone,
-      altPhone: data.altPhone ? normaliseAnyPhone(data.altPhone) : null,
-      email: data.email || null,
-      address: data.address || null,
-      city: data.city || null,
-      taxId: data.taxId || null,
-      notes: data.notes || null,
-      /* The shipping mark is deliberately NOT recomputed from a changed name.
-         Boxes already in Guangzhou carry the old mark in marker pen, and a mark
-         that changes under them is a consignment nobody can match to an owner. */
+  const renamed = data.fullName !== before.fullName;
+  await prisma.$transaction(
+    async (tx) => {
+      const mark = renamed
+        ? await followRename(tx, actor, {
+            customerId: id,
+            code: before.code,
+            oldName: before.fullName,
+            newName: data.fullName,
+            oldMark: before.shippingMark,
+          })
+        : before.shippingMark;
+      await tx.customer.update({
+        where: { id },
+        data: {
+          fullName: data.fullName,
+          businessName: data.businessName || null,
+          phone,
+          altPhone: data.altPhone ? normaliseAnyPhone(data.altPhone) : null,
+          email: data.email || null,
+          address: data.address || null,
+          city: data.city || null,
+          taxId: data.taxId || null,
+          notes: data.notes || null,
+          shippingMark: mark,
+        },
+      });
     },
-  });
+    { timeout: 20_000 }
+  );
 
   await recordAudit({
     actor,
     action: "customer.update",
     entity: "Customer",
     entityId: id,
-    summary: `Updated ${before.fullName} (${before.code})`,
+    summary: renamed
+      ? `Renamed ${before.fullName} to ${data.fullName} (${before.code})`
+      : `Updated ${before.fullName} (${before.code})`,
   });
 
-  revalidatePath("/app/customers");
-  revalidatePath(`/app/customers/${id}`);
+  /* A new name shows on cargo, containers and bills as well as here. */
+  if (renamed) revalidatePath("/app", "layout");
+  else {
+    revalidatePath("/app/customers");
+    revalidatePath(`/app/customers/${id}`);
+  }
   return { ok: "Saved.", customerId: id };
 }
 
