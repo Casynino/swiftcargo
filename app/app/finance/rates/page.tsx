@@ -141,12 +141,12 @@ export default async function RateBookPage() {
     <div className="space-y-6">
       <PageHeader
         title={T("Rate book")}
-        description={T("Every figure Swift Cargo quotes comes from this page — the rate for each kind of goods, customers' agreed rates and today's exchange rate. Change it here and the next bill follows; a bill already raised keeps what it was priced at.")}
+        description={T("Every figure Swift Cargo quotes comes from this page — the rate for each kind of goods, customers' agreed rates and today's exchange rate. A new rate also changes unpaid bills for cargo not yet collected.")}
       />
 
       {!mayPublish ? (
         <p className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-          You can read the rate book here. Changing it is Finance&rsquo;s, so nothing on this page is editable for you.
+          You can read the rate book here. Finance and the Manager change it, so nothing on this page is editable for you.
         </p>
       ) : null}
 

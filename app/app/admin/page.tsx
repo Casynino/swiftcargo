@@ -30,7 +30,7 @@ const AREAS: {
     title: "Rate book",
     body: "Published rates and agreed customer terms.",
     icon: "Tags",
-    permissions: ["rate.manage"],
+    permissions: ["rate.view"],
   },
   {
     href: "/app/admin/warehouses",

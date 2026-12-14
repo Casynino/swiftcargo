@@ -54,16 +54,32 @@ const MONEY: Permission[] = [
 ];
 
 describe("the warehouses are never shown a price", () => {
+  /* Guangzhou reads the rate book, by the owner's decision; no bill, payment or
+     value of a consignment, and nothing it may change. */
+  const READS: Partial<Record<Role, Permission[]>> = { CHINA_WAREHOUSE: ["rate.view"] };
   for (const role of ["CHINA_WAREHOUSE", "DAR_WAREHOUSE"] as Role[]) {
-    test(`${role} holds no money permission at all`, () => {
+    test(`${role} holds no money permission beyond what was decided`, () => {
       /* A clerk who knows a wider box is a bigger bill has a reason to measure
          it narrower, and the office has no way to tell. The floor is asked to
          measure honestly, which is easier when measuring has no visible price
          attached. */
       const held = MONEY.filter((p) => can(role, p));
-      assert.deepEqual(held, [], `${role} can see or move money: ${held.join(", ")}`);
+      assert.deepEqual(held, READS[role] ?? [], `${role} can see or move money: ${held.join(", ")}`);
     });
   }
+
+  test("the rate book is changed by Finance and the Manager and by nobody else", () => {
+    for (const role of ["FINANCE", "MANAGER"] as Role[]) {
+      assert.ok(can(role, "rate.manage") && can(role, "customerRate.manage"), role);
+    }
+    for (const role of ["ADMIN", "CUSTOMER_SUPPORT", "CHINA_WAREHOUSE", "DAR_WAREHOUSE", "DEVELOPER", "CUSTOMER"] as Role[]) {
+      assert.equal(can(role, "rate.manage"), false, role);
+      assert.equal(can(role, "customerRate.manage"), false, role);
+    }
+    for (const role of ["ADMIN", "CUSTOMER_SUPPORT", "CHINA_WAREHOUSE"] as Role[]) {
+      assert.ok(can(role, "rate.view"), role);
+    }
+  });
 
   test("Dar acts on the release answer and cannot influence it", () => {
     assert.ok(can("DAR_WAREHOUSE", "release.execute"));

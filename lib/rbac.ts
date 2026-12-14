@@ -235,13 +235,15 @@ export type Permission =
  * It does not scan: labels are read in Dar, against a manifest. In Guangzhou
  * the goods are in front of the clerk and the paper note is in their hand.
  *
- * IT HAS NO FINANCIAL PERMISSION AT ALL. The floor records what arrived and
- * never sees what it is worth: a clerk who knows a wider box is a bigger bill
- * has a reason to measure it narrower, and the office has no way to tell.
- * Customers asking about money are sent to the office, which is where the
- * answer is anyway.
+ * IT SEES THE RATE BOOK AND NOTHING ELSE ABOUT MONEY. By the owner's decision
+ * (14 December 2026) Guangzhou may read the price of each kind of goods; it
+ * still never sees what a consignment is worth, a bill or a payment, and
+ * changes nothing. The floor records what arrived: a clerk who knows what a
+ * box will be billed has a reason to measure it narrower. Customers asking
+ * about their money are sent to the office, which is where the answer is.
  */
 const CHINA_WAREHOUSE: Permission[] = [
+  "rate.view",
   "cargo.view",
   "cargo.create",
   "cargo.edit",
@@ -667,6 +669,9 @@ const MANAGER: Permission[] = ALL.filter(
  * the two reasons read separately.
  */
 const ADMIN_LEAVES_TO_MANAGER: Permission[] = [
+  /* The rate book is changed by Finance and the Manager; the owner reads it. */
+  "rate.manage",
+  "customerRate.manage",
   "cargo.amendChina",
   "cargo.amendDar",
   "cargo.edit",

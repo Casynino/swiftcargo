@@ -108,8 +108,11 @@ consignment that did not come off the container becomes `MISSING_AT_DAR` with a
 case — never a receiving record with zero packages — and the rest of the
 container carries on being booked in.
 
-**The warehouse never sees a price.** `CHINA_WAREHOUSE` has no `finance.view`,
-and the receiving screens carry no money at all. The floor is asked to measure
+**The warehouse never sees a price, except the rate book.** `CHINA_WAREHOUSE`
+has no `finance.view`, and the receiving screens carry no money at all. By the
+owner's decision (14 December 2026) Guangzhou may read the rate book
+(`rate.view`), never a consignment's value, a bill or a payment. Only Finance
+and the Manager change rates; the owner, Support and Guangzhou read them. The floor is asked to measure
 honestly, which is easier when measuring has no visible price attached.
 
 **Priced in USD, collected in TZS.** An invoice pins the `ExchangeRate` row it

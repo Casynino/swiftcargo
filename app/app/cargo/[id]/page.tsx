@@ -97,8 +97,11 @@ export default async function CargoDetailPage({
   const { id } = await params;
   const { box: scannedBox } = await searchParams;
 
-  /* The rate book's readers get the valuation; the floors never receive it at
-     all. See cargoById — this is a strip, not a hidden div.
+  const mayValue = can(user.role, "rate.view") && can(user.role, "finance.view");
+
+  /* The money desks get the valuation; the floors never receive it at all,
+     even the one that reads the rate book. See cargoById — this is a strip,
+     not a hidden div.
      The storage line on the message reads from settings, so changing the rate
      changes every message without anybody editing wording.
 
@@ -114,7 +117,7 @@ export default async function CargoDetailPage({
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
       select: { id: true, bankName: true, currency: true, branch: true, kind: true },
     }),
-    cargoById(id, can(user.role, "rate.view")),
+    cargoById(id, mayValue),
     prisma.warehouse.findMany({
       where: { active: true, kind: "CHINA" },
       orderBy: { name: "asc" },
@@ -269,7 +272,7 @@ export default async function CargoDetailPage({
     further down, because a customer at the Dar counter does ask whether they
     are paid up.
   */
-  const valuation = can(user.role, "rate.view")
+  const valuation = mayValue
     ? await valueLines(cargo.packages, {
         service: cargo.service,
         customerId: cargo.senderId,
