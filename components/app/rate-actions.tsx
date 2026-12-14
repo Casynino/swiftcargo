@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { Pencil, Trash2, X } from "lucide-react";
 
 import {
@@ -145,12 +145,13 @@ export type EditableRate = {
  * EDIT OR REMOVE ONE RATE, ON ITS OWN CARD.
  *
  * Both keep history: an edit closes the row and writes the next one, a removal
- * retires it. Bills already priced never move either way, and both ask why.
+ * retires it. A new figure also moves the bills still open for those goods
+ * (lib/rate-apply.ts), after showing how many; a removal moves none.
  */
 export function RateCardActions({ rate, cargoTypes }: { rate: EditableRate; cargoTypes: string[] }) {
   const tx = useT();
   const [mode, setMode] = useState<Mode>("idle");
-  const [editState, editAction] = useActionState<ActionState, FormData>(updateRate, {});
+  const [editState, editAction, saving] = useActionState<ActionState, FormData>(updateRate, {});
   const [removeState, removeAction] = useActionState<ActionState, FormData>(deleteRate, {});
   useCloseOnOk(editState, () => setMode("idle"));
   useCloseOnOk(removeState, () => setMode("idle"));
@@ -171,8 +172,21 @@ export function RateCardActions({ rate, cargoTypes }: { rate: EditableRate; carg
           subtitle={`${rate.service} · currently USD ${Number(rate.rate).toFixed(2)}`}
           onClose={() => setMode("idle")}
         >
-        <form action={editAction} className="space-y-3">
+        {/* Submitted by hand: a form action empties the boxes back to the old
+            figures once it answers, and the confirming press would then send
+            those. */}
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            const fields = new FormData(event.currentTarget);
+            startTransition(() => editAction(fields));
+          }}
+          className="space-y-3"
+        >
           <input type="hidden" name="id" value={rate.id} />
+          {editState.preview ? (
+            <input type="hidden" name="confirmBills" value={editState.preview.token} />
+          ) : null}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-xs">{tx("Kind of goods")}</Label>
@@ -217,11 +231,22 @@ export function RateCardActions({ rate, cargoTypes }: { rate: EditableRate; carg
             {tx("Show on the public rates page")}
           </label>
           <p className="text-[11px] text-muted-foreground">
-            {tx("New bills use the new figures. Bills already raised keep the rate they were priced at.")}
+            {tx("A new rate also changes unpaid bills for cargo not yet collected. Paid bills and special rates stay.")}
           </p>
+          {editState.preview ? (
+            <div role="alert" className="space-y-1 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs">
+              <p className="font-semibold">
+                {editState.preview.count} {tx("bill(s) will change")}: {editState.preview.from} → {editState.preview.to}
+              </p>
+              <p className="max-h-20 overflow-y-auto text-muted-foreground">{editState.preview.refs.join(", ")}</p>
+              <p className="text-muted-foreground">{tx("Nothing is saved yet. Press the button again to confirm, then send these customers their new bill.")}</p>
+            </div>
+          ) : null}
           <FormMessage error={editState.error} />
           <div className="flex gap-2">
-            <SubmitButton size="sm">{tx("Save changes")}</SubmitButton>
+            <SubmitButton size="sm" disabled={saving}>
+              {editState.preview ? tx("Confirm and change the bills") : tx("Save changes")}
+            </SubmitButton>
             <Button type="button" size="sm" variant="ghost" onClick={() => setMode("idle")}>
               {tx("Cancel")}
             </Button>

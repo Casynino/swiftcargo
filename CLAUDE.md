@@ -62,6 +62,12 @@ side, a type with no live rate of its own is charged at the general rate
 Only a book with neither leaves a line unpriced, and that row is named and left
 waiting while the rest are confirmed.
 
+**A new book rate reaches the open bills.** By the owner's decision (14
+December 2026) changing a rate also re-prices unpaid bills, issued ones
+included, while the cargo is not collected — after showing how many. A bill
+with a payment (verified or waiting), a special rate or a typed freight stays
+(`lib/rate-apply.ts`).
+
 **Prices are confirmed a list at a time.** Dar check-in raises a DRAFT from the
 rate book (`lib/price-confirmation.ts`), outside the check-in and never able to
 fail it. The price list — each waiting container, and the cargo in Dar with no
