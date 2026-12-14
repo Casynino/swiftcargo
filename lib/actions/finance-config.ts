@@ -499,7 +499,8 @@ export async function updateRate(
     minimumCbm: formData.get("minimumCbm") || undefined,
     minimumKg: formData.get("minimumKg") || undefined,
     published: formData.get("published") === "on",
-    reason: formData.get("reason"),
+    /* The edit dialog has no reason box; a missing one is none, not a refusal. */
+    reason: formData.get("reason") || undefined,
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Check the form." };
