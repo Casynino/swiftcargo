@@ -43,25 +43,36 @@ const zhDate = new Intl.DateTimeFormat("zh-CN", { timeZone: BUSINESS_TZ, year: "
 const zhDateTime = new Intl.DateTimeFormat("zh-CN", { timeZone: BUSINESS_TZ, year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 /**
- * A history line is stored in English, as every record is; this says its set
- * words in Chinese for the reader and leaves what a person typed as typed.
+ * A history line is stored in English, as every record is; a Chinese reader is
+ * told it as a Chinese sentence, the goods first. What a person typed as a
+ * reason stays as typed, and a line of a shape not known here is left alone.
  */
-function zhHistory(summary: string, T: (text: string) => string) {
-  return summary
-    .replace(/^Edited /, "修改：")
-    .replace(/^Published /, "发布：")
-    .replace(/^Removed /, "删除：")
-    .replace(/^Withdrew /, "撤销：")
-    .replace(/\b(LCL|FCL)\b/, (service) => T(service))
-    .replace(/ \/ ([^:(]+?)(?=:| \(| at )/, (_, name: string) => ` / ${T(name)}`)
-    .replace(/ at (USD [\d.]+) per (cbm|kg)/i, (_, price: string, per: string) => `，单价 ${price} / ${per.toLowerCase() === "kg" ? T("kg") : T("CBM")}`)
-    .replace(/charged by /g, "计价方式 ")
-    .replace(/minimum CBM /g, "最低立方 ")
+function zhHistory(summary: string, goods: (name: string | null) => string) {
+  const rate = summary.match(/^(Edited|Published|Removed) (LCL|FCL)(?: \/ (.+?))?(?=:| at | \(|$)(.*)$/);
+  if (!rate) {
+    return summary
+      .replace(/^Withdrew USD → TZS /, "撤销汇率：")
+      .replace(/^USD → TZS /, "汇率（美元换坦桑先令）：")
+      .replace(/every cargo type/g, "所有货物");
+  }
+  const [, verb, service, name, rest] = rate;
+  const did = { Edited: "改价", Published: "发布价格", Removed: "删除价格" }[verb as "Edited" | "Published" | "Removed"];
+  const detail = rest!
+    .replace(/^: */, "")
+    .replace(/^ *at (USD [\d.]+) per cbm/i, "每方 $1")
+    .replace(/^ *at (USD [\d.]+) per kg/i, "每公斤 $1")
+    .replace(/^ *at (USD [\d.]+) flat/i, "整柜 $1")
+    .replace(/charged by /g, "计费方式 ")
+    .replace(/minimum CBM /g, "最低方数 ")
     .replace(/minimum kg /g, "最低公斤 ")
-    .replace(/now public/g, "现在公开")
-    .replace(/no longer public/g, "不再公开")
-    .replace(/every cargo type/g, "所有货物类型");
+    .replace(/now public/g, "改为官网显示")
+    .replace(/no longer public/g, "官网不再显示")
+    .replace(/PER_CBM/g, "按方")
+    .replace(/PER_KG/g, "按公斤")
+    .replace(/\bnone\b/g, "无");
+  return `${did}：${goods(name ?? null)}（${service === "FCL" ? "整柜" : "拼箱"}）${detail.trim()}`;
 }
+
 
 /**
  * THE RATE BOOK — WHAT SWIFT CARGO CHARGES, AND THE RATE IT CHARGES IT AT.
@@ -83,7 +94,8 @@ export default async function RateBookPage() {
 
   /* Guangzhou reads this page in Chinese: the goods by their Chinese names,
      the dates written the Chinese way, and the history's own words too. */
-  const goods = (name: string | null) => (name ? T(name) : T("General rate"));
+  const goods = (name: string | null) =>
+    zh && name === "Packages" ? "包裹类" : name ? T(name) : T("General rate");
   const say = (text: string, ...figures: (string | number)[]) => {
     let i = 0;
     return T(text).replace(/\{n\}/g, () => String(figures[i++] ?? ""));
@@ -478,7 +490,7 @@ export default async function RateBookPage() {
               <ul className="divide-y">
                 {history.map((h) => (
                   <li key={h.id} className="px-5 py-3">
-                    <p className="text-sm">{zh ? zhHistory(h.summary, T) : h.summary}</p>
+                    <p className="text-sm">{zh ? zhHistory(h.summary, goods) : h.summary}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{h.actor?.name ?? T("System")} · {ago(h.createdAt)}</p>
                   </li>
                 ))}
