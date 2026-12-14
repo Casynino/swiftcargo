@@ -160,7 +160,7 @@ export function ReviewActions({
     <div className={cn("space-y-3", className)}>
       {nextLabel && size !== "sm" ? (
         <p className="text-[11px] text-muted-foreground">
-          {t(locale, "After this one:")} <span className="text-foreground">{nextLabel}</span>
+          {t(locale, "After this one:")} <span className="text-foreground">{<Tx>{nextLabel}</Tx>}</span>
         </p>
       ) : null}
 

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 /**
  * "The ship had not arrived" — a correction, asked once in a dialog laid out
  * the way the reference system lays it out: what goes back, the one warning,
@@ -166,8 +167,8 @@ function Step({
         <Icon className="size-4" />
       </span>
       <span>
-        <span className="block font-medium">{title}</span>
-        <span className="block text-muted-foreground">{detail}</span>
+        <span className="block font-medium">{<Tx>{title}</Tx>}</span>
+        <span className="block text-muted-foreground">{<Tx>{detail}</Tx>}</span>
       </span>
     </li>
   );

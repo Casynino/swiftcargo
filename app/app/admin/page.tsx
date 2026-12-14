@@ -104,7 +104,7 @@ export default async function AdminPage() {
                   {Icon ? <Icon className="size-4.5" /> : null}
                 </span>
                 <p className="mt-4 font-semibold"><Tx>{area.title}</Tx></p>
-                <p className="mt-1.5 text-sm text-muted-foreground">{area.body}</p>
+                <p className="mt-1.5 text-sm text-muted-foreground">{<Tx>{area.body}</Tx>}</p>
               </Card>
             </Link>
           );

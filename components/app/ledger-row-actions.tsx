@@ -85,7 +85,7 @@ export function LedgerRowActions({
         <FormMessage error={state.error} ok={state.ok} />
         <div className="flex gap-2">
           <SubmitButton size="sm" variant="destructive">
-            {spec.verb}
+            {<Tx>{spec.verb}</Tx>}
           </SubmitButton>
           <Button
             type="button"
@@ -132,7 +132,7 @@ export function LedgerRowActions({
               onClick={() => setAsking(true)}
             >
               <Ban className="mr-1 size-3" />
-              {spec.verb}
+              {<Tx>{spec.verb}</Tx>}
             </Button>
           ) : null}
         </>

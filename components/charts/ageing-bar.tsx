@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 export type AgeingBand = {
   label: string;
@@ -56,7 +57,7 @@ export function AgeingBar({
           <li key={band.label} className="flex items-center gap-2 text-sm">
             <span className={cn("size-2 shrink-0 rounded-full", FILLS[band.tone])} />
             <span className="flex-1 truncate text-muted-foreground">
-              {band.label}
+              {<Tx>{band.label}</Tx>}
             </span>
             <span className="tnum font-medium">{format(band.value)}</span>
           </li>

@@ -10,6 +10,8 @@ import { STAFF_ROLE_OPTIONS } from "@/components/app/user-row";
 import { createUser, type ActionState } from "@/lib/actions/users";
 import { ROLE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
+import { useT } from "@/components/app/locale-provider";
 
 const FLOOR: Partial<Record<Role, WarehouseKind>> = { CHINA_WAREHOUSE: "CHINA", DAR_WAREHOUSE: "TANZANIA" };
 
@@ -37,6 +39,7 @@ export function AddAccountDialog({
   /** "card" is the tile on the developer home; "button" is the plain button. */
   variant?: "button" | "card";
 }) {
+  const say = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ActionState, FormData>(createUser, {});
@@ -91,8 +94,8 @@ export function AddAccountDialog({
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand"><UserPlus className="size-5" /></span>
           <span>
-            <span className="block text-sm font-semibold">Add an account →</span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">Staff, manager or owner. They sign in straight away.</span>
+            <span className="block text-sm font-semibold"><Tx>Add an account →</Tx></span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground"><Tx>Staff, manager or owner. They sign in straight away.</Tx></span>
           </span>
         </button>
       ) : (
@@ -102,7 +105,7 @@ export function AddAccountDialog({
           className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm hover:opacity-90"
         >
           <UserPlus className="size-4" />
-          Add an account
+          <Tx>Add an account</Tx>
         </button>
       )}
 
@@ -112,19 +115,19 @@ export function AddAccountDialog({
             <div className="space-y-4">
               <div className="flex items-center gap-3 rounded-xl bg-success/10 p-4 text-success">
                 <span className="grid size-9 place-items-center rounded-full bg-success/20"><Check className="size-5" /></span>
-                <p className="text-sm font-medium">{done.name} can sign in now.</p>
+                <p className="text-sm font-medium">{done.name} <Tx>can sign in now.</Tx></p>
               </div>
               <dl className="space-y-2 rounded-xl border p-4 text-sm">
-                <div><dt className="text-xs text-muted-foreground">Email</dt><dd className="font-medium">{done.email}</dd></div>
-                <div><dt className="text-xs text-muted-foreground">Password</dt><dd className="font-mono font-medium">{done.password}</dd></div>
+                <div><dt className="text-xs text-muted-foreground"><Tx>Email</Tx></dt><dd className="font-medium">{done.email}</dd></div>
+                <div><dt className="text-xs text-muted-foreground"><Tx>Password</Tx></dt><dd className="font-mono font-medium">{done.password}</dd></div>
               </dl>
-              <p className="text-xs text-muted-foreground">Give these to them. This is the only time the password is shown. They can change it whenever they like.</p>
+              <p className="text-xs text-muted-foreground"><Tx>Give these to them. This is the only time the password is shown. They can change it whenever they like.</Tx></p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => copy(`${done.email}\n${done.password}`)} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border text-sm font-medium hover:bg-secondary">
                   {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-                  {copied ? "Copied" : "Copy details"}
+                  {copied ? <Tx>{"Copied"}</Tx> : <Tx>{"Copy details"}</Tx>}
                 </button>
-                <button type="button" onClick={close} className="h-11 flex-1 rounded-xl bg-brand text-sm font-semibold text-brand-foreground">Done</button>
+                <button type="button" onClick={close} className="h-11 flex-1 rounded-xl bg-brand text-sm font-semibold text-brand-foreground"><Tx>Done</Tx></button>
               </div>
             </div>
           ) : (
@@ -138,20 +141,20 @@ export function AddAccountDialog({
             >
               <input type="hidden" name="status" value="ACTIVE" />
               <label className="block space-y-1.5">
-                <span className="text-xs font-medium text-muted-foreground">Full name</span>
-                <input name="name" required autoFocus className={field} placeholder="e.g. Asha Juma" />
+                <span className="text-xs font-medium text-muted-foreground"><Tx>Full name</Tx></span>
+                <input name="name" required autoFocus className={field} placeholder={say("e.g. Asha Juma")} />
               </label>
               <label className="block space-y-1.5">
-                <span className="text-xs font-medium text-muted-foreground">Email</span>
-                <input name="email" type="email" required className={field} placeholder="name@company.com" />
+                <span className="text-xs font-medium text-muted-foreground"><Tx>Email</Tx></span>
+                <input name="email" type="email" required className={field} placeholder={say("name@company.com")} />
               </label>
               <label className="block space-y-1.5">
-                <span className="text-xs font-medium text-muted-foreground">Phone <span className="font-normal">(optional)</span></span>
+                <span className="text-xs font-medium text-muted-foreground"><Tx>Phone</Tx> <span className="font-normal"><Tx>(optional)</Tx></span></span>
                 <input name="phone" inputMode="tel" className={field} placeholder="+255…" />
               </label>
 
               <div className="space-y-1.5">
-                <span className="text-xs font-medium text-muted-foreground">Role</span>
+                <span className="text-xs font-medium text-muted-foreground"><Tx>Role</Tx></span>
                 <input type="hidden" name="role" value={role} />
                 <div className="flex flex-wrap gap-2">
                   {STAFF_ROLE_OPTIONS.map((r) => (
@@ -164,7 +167,7 @@ export function AddAccountDialog({
                         role === r ? "border-brand bg-brand text-brand-foreground" : "hover:bg-secondary"
                       )}
                     >
-                      {ROLE_LABELS[r]}
+                      {<Tx>{ROLE_LABELS[r]}</Tx>}
                     </button>
                   ))}
                 </div>
@@ -172,15 +175,15 @@ export function AddAccountDialog({
 
               {kind && floors.length > 1 ? (
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-medium text-muted-foreground">Warehouse</span>
+                  <span className="text-xs font-medium text-muted-foreground"><Tx>Warehouse</Tx></span>
                   <select name="warehouseId" className={field}>
-                    {floors.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+                    {floors.map((w) => <option key={w.id} value={w.id}>{<Tx>{w.name}</Tx>}</option>)}
                   </select>
                 </label>
               ) : null}
 
               <div className="space-y-1.5">
-                <span className="text-xs font-medium text-muted-foreground">Password</span>
+                <span className="text-xs font-medium text-muted-foreground"><Tx>Password</Tx></span>
                 <div className="flex gap-2">
                   <input
                     name="password"
@@ -191,22 +194,22 @@ export function AddAccountDialog({
                     onChange={(e) => setPassword(e.target.value)}
                     className={cn(field, "font-mono")}
                   />
-                  <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Hide password" : "Show password"} className="grid size-11 shrink-0 place-items-center rounded-xl border hover:bg-secondary">
+                  <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? say("Hide password") : say("Show password")} className="grid size-11 shrink-0 place-items-center rounded-xl border hover:bg-secondary">
                     {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
-                  <button type="button" onClick={() => setPassword(makePassword())} aria-label="Make a new password" title="Make a new password" className="grid size-11 shrink-0 place-items-center rounded-xl border hover:bg-secondary">
+                  <button type="button" onClick={() => setPassword(makePassword())} aria-label={say("Make a new password")} title={say("Make a new password")} className="grid size-11 shrink-0 place-items-center rounded-xl border hover:bg-secondary">
                     <RefreshCw className="size-4" />
                   </button>
                 </div>
-                <p className="text-xs text-muted-foreground">Made for you. They sign in with it straight away and can change it whenever they like from their profile.</p>
+                <p className="text-xs text-muted-foreground"><Tx>Made for you. They sign in with it straight away and can change it whenever they like from their profile.</Tx></p>
               </div>
 
               {state.error ? <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p> : null}
 
               <div className="flex gap-2 pt-1">
-                <button type="button" onClick={close} className="h-11 rounded-xl border px-5 text-sm font-medium hover:bg-secondary">Cancel</button>
+                <button type="button" onClick={close} className="h-11 rounded-xl border px-5 text-sm font-medium hover:bg-secondary"><Tx>Cancel</Tx></button>
                 <button type="submit" disabled={pending} className="h-11 flex-1 rounded-xl bg-brand text-sm font-semibold text-brand-foreground disabled:opacity-60">
-                  {pending ? "Creating…" : "Create account"}
+                  {pending ? <Tx>{"Creating…"}</Tx> : <Tx>{"Create account"}</Tx>}
                 </button>
               </div>
             </form>

@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 import { primeLocale, T } from "@/lib/server-t";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 export const metadata: Metadata = { title: "Audit" };
 
@@ -182,7 +183,7 @@ export default async function DeveloperActivityPage({ searchParams }: { searchPa
             </select>
           </Field>
           <Field label="Action contains">
-            <input name="action" defaultValue={sp.action ?? ""} placeholder="payment, price, release…" className={cn(select, "w-44")} />
+            <input name="action" defaultValue={sp.action ?? ""} placeholder={T("payment, price, release…")} className={cn(select, "w-44")} />
           </Field>
           <Field label="Record id">
             <input name="record" defaultValue={sp.record ?? ""} className={cn(select, "w-44")} />
@@ -360,7 +361,7 @@ export default async function DeveloperActivityPage({ searchParams }: { searchPa
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="space-y-1">
-      <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{T(label)}</span>
       {children}
     </label>
   );
@@ -377,8 +378,8 @@ function Pager({ page, more, link }: { page: number; more: boolean; link: (e: Re
   if (page === 1 && !more) return null;
   return (
     <div className="flex items-center justify-between text-sm">
-      {page > 1 ? <Link href={link({ page: String(page - 1) })} className="rounded-lg border px-3 py-1.5 hover:bg-secondary">← Newer</Link> : <span />}
-      {more ? <Link href={link({ page: String(page + 1) })} className="rounded-lg border px-3 py-1.5 hover:bg-secondary">Older →</Link> : null}
+      {page > 1 ? <Link href={link({ page: String(page - 1) })} className="rounded-lg border px-3 py-1.5 hover:bg-secondary"><Tx>← Newer</Tx></Link> : <span />}
+      {more ? <Link href={link({ page: String(page + 1) })} className="rounded-lg border px-3 py-1.5 hover:bg-secondary"><Tx>Older →</Tx></Link> : null}
     </div>
   );
 }

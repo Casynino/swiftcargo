@@ -13,6 +13,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 const CONDITIONS = [
   ["GOOD", "Good"],
   ["MINOR_DAMAGE", "Minor damage"],
@@ -73,7 +74,7 @@ export function ChinaReceivePanel({
             </option>
             {warehouses.map((w) => (
               <option key={w.id} value={w.id}>
-                {w.name}
+                {<Tx>{w.name}</Tx>}
               </option>
             ))}
           </NativeSelect>

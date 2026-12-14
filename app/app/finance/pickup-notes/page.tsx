@@ -25,6 +25,7 @@ import { can } from "@/lib/rbac";
 import { requirePermission } from "@/lib/session";
 
 import { primeLocale } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Pickup notes" };
 
 const FILTERS = [
@@ -316,7 +317,7 @@ export default async function PickupNotesPage({
                       </span>
                       {paid.secondary ? (
                         <span className="block font-mono text-[11px] tabular-nums text-muted-foreground">
-                          {paid.secondary}
+                          {<Tx>{paid.secondary}</Tx>}
                         </span>
                       ) : null}
                     </TableCell>

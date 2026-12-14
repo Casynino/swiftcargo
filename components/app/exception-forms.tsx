@@ -236,7 +236,7 @@ export function CaseActions({
               <option value="">{tx("Leave as is")}</option>
               {staff.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {<Tx>{s.name}</Tx>}
                 </option>
               ))}
             </NativeSelect>

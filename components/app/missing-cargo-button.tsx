@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { useT } from "@/components/app/locale-provider";
+import { fill } from "@/lib/i18n";
 /**
  * "It is not on the container."
  *
@@ -56,7 +57,7 @@ export function MissingCargoButton({
       <input type="hidden" name="cargoId" value={cargoId} />
       <Input
         name="note"
-        placeholder={`Why is ${reference} not here?`}
+        placeholder={fill(tx("Why is {0} not here?"), reference)}
         className="h-9 w-64"
         aria-label={tx("What happened")}
       />

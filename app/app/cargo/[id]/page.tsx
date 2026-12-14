@@ -456,7 +456,7 @@ export default async function CargoDetailPage({
         />
       ) : cargo.operationalHold ? (
         <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Held: {cargo.operationalHoldReason}
+          <Tx>Held:</Tx> {<Tx>{cargo.operationalHoldReason}</Tx>}
         </p>
       ) : null}
 
@@ -569,7 +569,7 @@ export default async function CargoDetailPage({
                       </Link>
                       {distinctMark(cargo.receiver.fullName, cargo.shippingMark) ? (
                         <span className="block text-sm text-muted-foreground">
-                          Mark: {cargo.shippingMark}
+                          <Tx>Mark:</Tx> {cargo.shippingMark}
                         </span>
                       ) : null}
                     </span>,
@@ -934,11 +934,10 @@ export default async function CargoDetailPage({
               className="block rounded-xl border border-brand/40 bg-brand/5 p-4 text-sm transition-colors hover:bg-brand/10"
             >
               <span className="font-medium">
-                {cargo.receiver.fullName} has {otherUnpaid} other unpaid consignment
-                {otherUnpaid === 1 ? "" : "s"}
+                {cargo.receiver.fullName} <Tx>has</Tx> {otherUnpaid} <Tx>{otherUnpaid === 1 ? "other unpaid consignment" : "other unpaid consignments"}</Tx>
               </span>
               <span className="mt-0.5 block text-xs text-muted-foreground">
-                Paying for several at once? Take it as one payment.
+                <Tx>Paying for several at once? Take it as one payment.</Tx>
               </span>
             </Link>
           ) : null}

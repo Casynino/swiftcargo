@@ -6,6 +6,8 @@ import { LogIn, Search } from "lucide-react";
 import { Modal } from "@/components/app/modal";
 import { startWorkAs } from "@/lib/actions/developer";
 import { ROLE_LABELS } from "@/lib/constants";
+import { Tx } from "@/components/app/tx";
+import { useT } from "@/components/app/locale-provider";
 
 type Person = { id: string; name: string; role: keyof typeof ROLE_LABELS };
 
@@ -17,6 +19,7 @@ type Person = { id: string; name: string; role: keyof typeof ROLE_LABELS };
  * lists them.
  */
 export function WorkAsDialog({ people }: { people: Person[] }) {
+  const say = useT();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const shown = people.filter((p) => `${p.name} ${ROLE_LABELS[p.role]}`.toLowerCase().includes(q.trim().toLowerCase()));
@@ -30,8 +33,8 @@ export function WorkAsDialog({ people }: { people: Person[] }) {
       >
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand"><LogIn className="size-5" /></span>
         <span>
-          <span className="block text-sm font-semibold">Work as →</span>
-          <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">Use the system as any person. Recorded under you.</span>
+          <span className="block text-sm font-semibold"><Tx>Work as →</Tx></span>
+          <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground"><Tx>Use the system as any person. Recorded under you.</Tx></span>
         </span>
       </button>
       {open ? (
@@ -39,7 +42,7 @@ export function WorkAsDialog({ people }: { people: Person[] }) {
           {people.length > 6 ? (
             <label className="flex h-10 items-center gap-2 rounded-xl border bg-background px-3 focus-within:border-brand">
               <Search className="size-4 text-muted-foreground" />
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a name" className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none" />
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={say("Search a name")} className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none" />
             </label>
           ) : null}
           <ul className="-mx-1 max-h-[22rem] space-y-1 overflow-y-auto">
@@ -53,14 +56,14 @@ export function WorkAsDialog({ people }: { people: Person[] }) {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{p.name}</span>
-                      <span className="block text-xs text-muted-foreground">{ROLE_LABELS[p.role]}</span>
+                      <span className="block text-xs text-muted-foreground">{<Tx>{ROLE_LABELS[p.role]}</Tx>}</span>
                     </span>
                     <LogIn className="size-4 text-muted-foreground" />
                   </button>
                 </form>
               </li>
             ))}
-            {shown.length === 0 ? <li className="py-6 text-center text-sm text-muted-foreground">Nobody matches.</li> : null}
+            {shown.length === 0 ? <li className="py-6 text-center text-sm text-muted-foreground"><Tx>Nobody matches.</Tx></li> : null}
           </ul>
         </Modal>
       ) : null}

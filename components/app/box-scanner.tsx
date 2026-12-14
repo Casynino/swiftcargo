@@ -7,6 +7,8 @@ import { scanBoxAtDar, scanBoxForRelease, type BoxScanState } from "@/lib/action
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
+import { useT } from "@/components/app/locale-provider";
 
 type Logged = { at: number; tone: "ok" | "warning" | "error"; text: string };
 
@@ -33,6 +35,7 @@ export function BoxScanner({
       armed state) can follow along without its own copy of this action. */
   onProgress?: (progress: { done: number; total: number }) => void;
 }) {
+  const say = useT();
   const action = mode === "dar" ? scanBoxAtDar : scanBoxForRelease;
   const [state, submit, pending] = useActionState<BoxScanState, FormData>(action, {});
   const [code, setCode] = useState("");
@@ -70,12 +73,12 @@ export function BoxScanner({
           onChange={(e) => setCode(e.target.value)}
           autoFocus
           autoComplete="off"
-          placeholder={mode === "dar" ? "Scan a box label…" : "Scan each box as it goes out…"}
+          placeholder={mode === "dar" ? say("Scan a box label…") : say("Scan each box as it goes out…")}
           className="h-12 text-base"
         />
         <Button type="submit" size="lg" disabled={pending || !code.trim()}>
           <ScanLine />
-          {pending ? "Checking…" : "Scan"}
+          {pending ? <Tx>{"Checking…"}</Tx> : <Tx>{"Scan"}</Tx>}
         </Button>
       </form>
 
@@ -83,10 +86,10 @@ export function BoxScanner({
         <div>
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
-              {mode === "dar" ? "Boxes received from this container" : "Boxes handed over"}
+              {mode === "dar" ? <Tx>{"Boxes received from this container"}</Tx> : <Tx>{"Boxes handed over"}</Tx>}
             </span>
             <span className="tnum font-semibold text-foreground">
-              {progress.done} of {progress.total}
+              {progress.done} <Tx>of</Tx> {progress.total}
             </span>
           </div>
           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-secondary">
@@ -108,7 +111,7 @@ export function BoxScanner({
           )}
         >
           <Icon className="mt-0.5 size-5 shrink-0" />
-          <span>{state.error ?? state.warning ?? state.ok}</span>
+          <span><Tx>{state.error ?? state.warning ?? state.ok}</Tx></span>
         </div>
       ) : null}
 
@@ -122,7 +125,7 @@ export function BoxScanner({
                   row.tone === "ok" ? "bg-emerald-500" : row.tone === "warning" ? "bg-amber-500" : "bg-red-500"
                 )}
               />
-              <span className="text-muted-foreground">{row.text}</span>
+              <span className="text-muted-foreground">{<Tx>{row.text}</Tx>}</span>
             </li>
           ))}
         </ul>

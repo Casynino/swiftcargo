@@ -24,7 +24,7 @@ export function EmptyState({
       {description ? (
         <p className="mt-1 max-w-sm text-sm text-muted-foreground"><Tx>{description}</Tx></p>
       ) : null}
-      {action ? <div className="mt-5">{action}</div> : null}
+      {action ? <div className="mt-5">{<Tx>{action}</Tx>}</div> : null}
     </div>
   );
 }

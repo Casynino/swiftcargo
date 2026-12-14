@@ -6,6 +6,7 @@ import { MessageCircle } from "lucide-react";
 import { getMergedNotifyMessage } from "@/lib/actions/merged-payment";
 import { logCustomerContact } from "@/lib/actions/messages";
 import { whatsappLink } from "@/lib/whatsapp-link";
+import { Tx } from "@/components/app/tx";
 
 /**
  * "NOTIFY ON WHATSAPP", FOR WHATEVER IS CURRENTLY TICKED.
@@ -76,7 +77,7 @@ export function MergedNotifyButton({
         ) : (
           <>
             <MessageCircle className="size-3.5" />
-            {pending ? "Preparing…" : label}
+            {pending ? <Tx>{"Preparing…"}</Tx> : <Tx>{label}</Tx>}
           </>
         )}
       </button>

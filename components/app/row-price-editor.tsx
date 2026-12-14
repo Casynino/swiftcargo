@@ -304,14 +304,14 @@ export function RowPriceEditor({
                     }}
                     className="h-9"
                   >
-                    {!picked ? <option value="">— none —</option> : null}
+                    {!picked ? <option value=""><Tx>— none —</Tx></option> : null}
                     {categories.map((c) => (
                       <option key={c.name} value={c.name}>
-                        {c.name} · USD {c.rate.toFixed(2)}
+                        {<Tx>{c.name}</Tx>} <Tx>· USD</Tx> {c.rate.toFixed(2)}
                       </option>
                     ))}
                     {picked && !categories.some((c) => c.name === picked) ? (
-                      <option value={picked}>{picked}</option>
+                      <option value={picked}>{<Tx>{picked}</Tx>}</option>
                     ) : null}
                   </NativeSelect>
                 </label>
@@ -381,7 +381,7 @@ export function RowPriceEditor({
               </div>
               {switched ? (
                 <p className="text-[11px] text-warning">
-                  {t(locale, "The rate book prices this")} {bookUnit}.{" "}
+                  {t(locale, "The rate book prices this")} {<Tx>{bookUnit}</Tx>}.{" "}
                   {t(locale, "This changes it for this consignment only.")}
                 </p>
               ) : null}
@@ -394,7 +394,7 @@ export function RowPriceEditor({
           {pricedOn > 0 ? (
             <label className="block space-y-0.5">
               <span className="block text-[11px] uppercase tracking-wide text-muted-foreground">
-                {t(locale, "Freight rate")} {unit}
+                {t(locale, "Freight rate")} {<Tx>{unit}</Tx>}
               </span>
               <Input
                 name="rate"
@@ -414,9 +414,9 @@ export function RowPriceEditor({
               <span className="block text-[11px] text-muted-foreground">
                 {rate.trim() === "" && switched ? (
                   <span className="text-warning">
-                    {t(locale, "Type the rate agreed")} {unit}.{" "}
+                    {t(locale, "Type the rate agreed")} {<Tx>{unit}</Tx>}.{" "}
                     {t(locale, "To price this cargo from the rate book again, choose")}{" "}
-                    {bookUnit}.
+                    {<Tx>{bookUnit}</Tx>}.
                   </span>
                 ) : rate.trim() === "" ? (
                   t(locale, "Leave it empty to price this cargo from the rate book.")
@@ -444,7 +444,7 @@ export function RowPriceEditor({
                         >
                           {standardRate - n(rate) > 0 ? "−" : "+"}
                           {currency} {Math.abs(standardRate - n(rate)).toFixed(2)}{" "}
-                          {unit} {t(locale, "against the book")}
+                          {<Tx>{unit}</Tx>} {t(locale, "against the book")}
                         </span>
                       </>
                     ) : null}

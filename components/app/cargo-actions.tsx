@@ -36,6 +36,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 export type CargoBill = {
   id: string;
   number: string;
@@ -121,7 +122,7 @@ export function CargoActions(props: Props) {
     <section className="overflow-hidden rounded-xl border bg-card shadow-soft">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
         <h2 className="text-sm font-semibold">{tx("Actions")}</h2>
-        {props.notify}
+        {<Tx>{props.notify}</Tx>}
       </div>
       <div className="divide-y">
         {payable && props.canPay ? <PaymentPanel {...props} bill={bill!} settled={settled} /> : null}
@@ -229,7 +230,7 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 text-left font-medium">
         <Wallet className={props.settled ? "size-4 text-success" : "size-5 text-brand"} />
         <span className={props.settled ? "text-sm" : "text-base"}>
-          {props.settled ? "Settled in full" : "Record payment"}
+          {props.settled ? <Tx>{"Settled in full"}</Tx> : <Tx>{"Record payment"}</Tx>}
         </span>
         {!props.settled ? (
           <span className="tnum ml-auto text-right font-mono text-sm text-brand">{owedBoth}</span>
@@ -259,8 +260,8 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
           <div className="mt-3 space-y-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
             <p>
               {props.canDecide
-                ? "Support recorded a payment on this bill that is waiting for you. Confirm it here if the money is in, or open the queue to send it back."
-                : "A payment for this bill is already waiting for Finance."}{" "}
+                ? <Tx>{"Support recorded a payment on this bill that is waiting for you. Confirm it here if the money is in, or open the queue to send it back."}</Tx>
+                : <Tx>{"A payment for this bill is already waiting for Finance."}</Tx>}{" "}
               <Link href="/app/finance/collections/verify" className="font-semibold underline underline-offset-2">
                 {tx("Open Verify payments")}
               </Link>
@@ -268,8 +269,8 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
             {bill.pendingClearing ? (
               <p className="font-semibold">
                 {props.canDecide
-                  ? `Confirming it also clears ${bill.pendingClearing} left short.`
-                  : `Finance has been asked to clear ${bill.pendingClearing} left short.`}
+                  ? <><Tx values={[String(bill.pendingClearing)]}>{"Confirming it also clears {0} left short."}</Tx></>
+                  : <><Tx values={[String(bill.pendingClearing)]}>{"Finance has been asked to clear {0} left short."}</Tx></>}
               </p>
             ) : null}
             {props.canDecide && bill.pendingPaymentId ? (
@@ -341,7 +342,7 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
                   </option>
                   {fareAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name}
+                      {<Tx>{a.name}</Tx>}
                     </option>
                   ))}
                 </NativeSelect>
@@ -353,13 +354,13 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
               {props.storageLine ? (
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Ban className="size-3.5" />
-                  {props.storageLine}
+                  {<Tx>{props.storageLine}</Tx>}
                 </p>
               ) : null}
             </div>
 
             {settles ? (
-              <p className="tnum rounded-md border bg-secondary/30 px-3 py-2 text-xs text-muted-foreground">{settles}</p>
+              <p className="tnum rounded-md border bg-secondary/30 px-3 py-2 text-xs text-muted-foreground">{<Tx>{settles}</Tx>}</p>
             ) : null}
 
             {props.canChangeRate ? (
@@ -372,8 +373,8 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
             {over ? (
               <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs">
                 <p>
-                  That is {fmt(cargo - owed, currency)} more than {bill.number} owes. If the transport is inside it,
-                  put the transport in its own box.
+                  <Tx>That is</Tx> {fmt(cargo - owed, currency)} <Tx>more than</Tx> {bill.number} <Tx>owes. If the transport is inside it,
+                  put the transport in its own box.</Tx>
                 </p>
                 <label className="flex items-center gap-2">
                   <input type="checkbox" name="allowOverpayment" checked={acceptOver} onChange={(e) => setAcceptOver(e.target.checked)} className="size-4" />
@@ -414,14 +415,14 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
                   </option>
                   {eligible.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name}
+                      {<Tx>{a.name}</Tx>}
                     </option>
                   ))}
                 </NativeSelect>
               </div>
             ) : (
               <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
-                No open account can hold {currency}. Switch the money above, or open an account for it first.
+                <Tx>No open account can hold</Tx> {currency}<Tx>. Switch the money above, or open an account for it first.</Tx>
               </p>
             )}
 
@@ -441,7 +442,7 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
             <FormMessage error={state.error} ok={state.ok} />
             <div className="flex flex-wrap items-center gap-2">
               <SubmitButton size="sm" pendingLabel={tx("Recording…")} disabled={cargo <= 0 || (over && !acceptOver)}>
-                {props.canDecide ? "Confirm payment" : "Submit to Finance"}
+                {props.canDecide ? <Tx>{"Confirm payment"}</Tx> : <Tx>{"Submit to Finance"}</Tx>}
               </SubmitButton>
               {props.canDecide ? (
                 <CreditButton
@@ -464,8 +465,8 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
             </div>
             <p className="text-[11px] text-muted-foreground">
               {props.canDecide
-                ? "It counts against the bill straight away, and the receipt is issued."
-                : "Nothing is settled until Finance verifies it. No money moves on this screen."}
+                ? <Tx>{"It counts against the bill straight away, and the receipt is issued."}</Tx>
+                : <Tx>{"Nothing is settled until Finance verifies it. No money moves on this screen."}</Tx>}
             </p>
             {dialogs}
           </form>
@@ -506,12 +507,12 @@ function BillPanel({
       <div className="px-4 py-3.5">
         <p className="flex items-center gap-2 text-sm font-medium">
           <FileText className="size-4 text-muted-foreground" />
-          {atDar ? "Waiting for price confirmation" : "Priced once it lands"}
+          {atDar ? <Tx>{"Waiting for price confirmation"}</Tx> : <Tx>{"Priced once it lands"}</Tx>}
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {atDar
-            ? "Finance confirms the price on the arrived container, and the bill appears here."
-            : "The bill is raised from the volume Dar counts off the container."}
+            ? <Tx>{"Finance confirms the price on the arrived container, and the bill appears here."}</Tx>
+            : <Tx>{"The bill is raised from the volume Dar counts off the container."}</Tx>}
         </p>
       </div>
     );
@@ -552,20 +553,20 @@ function PickupPanel(props: Props & { settled: boolean }) {
       <div className="px-4 py-3.5">
         <p className="flex items-center gap-2 text-sm font-medium">
           <QrCode className="size-4 text-success" />
-          Pickup note {note.number}
+          <Tx>Pickup note</Tx> {note.number}
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {note.status === "USED"
-            ? "Used — cargo collected."
+            ? <Tx>{"Used — cargo collected."}</Tx>
             : note.onCredit
-              ? "Released on credit — the customer can collect; the bill is still owed."
-              : "Active — the customer can collect."}
+              ? <Tx>{"Released on credit — the customer can collect; the bill is still owed."}</Tx>
+              : <Tx>{"Active — the customer can collect."}</Tx>}
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">
           <Button asChild size="sm" variant="outline">
             <Link href={`/app/finance/pickup-notes/${note.id}`}>
               <Printer />
-              Open & print
+              <Tx>Open & print</Tx>
             </Link>
           </Button>
         </div>
@@ -596,8 +597,8 @@ function PickupPanel(props: Props & { settled: boolean }) {
         </p>
         <p className="text-xs text-muted-foreground">
           {blocked
-            ? "Needs the cargo at Dar and the bill settled."
-            : "This clears the cargo for release and tells the warehouse."}
+            ? <Tx>{"Needs the cargo at Dar and the bill settled."}</Tx>
+            : <Tx>{"This clears the cargo for release and tells the warehouse."}</Tx>}
         </p>
         <FormMessage error={state.error} ok={state.ok} />
         <SubmitButton size="sm" className="px-2.5" disabled={blocked} pendingLabel={tx("Issuing…")}>

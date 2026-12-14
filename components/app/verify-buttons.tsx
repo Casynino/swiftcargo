@@ -8,6 +8,7 @@ import { FormMessage } from "@/components/app/form-message";
 import { SubmitButton } from "@/components/app/submit-button";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 export function VerifyCargoButton({ cargoId }: { cargoId: string }) {
   const tx = useT();
   const [state, action] = useActionState<ActionState, FormData>(verifyCargo, {});
@@ -41,7 +42,7 @@ export function VerifyContainerButton({
       <input type="hidden" name="containerId" value={containerId} />
       <SubmitButton size="sm">
         <CheckCheck />
-        Verify all {pending} clear
+        <Tx>Verify all</Tx> {pending} <Tx>clear</Tx>
       </SubmitButton>
       <FormMessage error={state.error} ok={state.ok} />
     </form>

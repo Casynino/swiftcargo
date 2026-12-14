@@ -11,6 +11,7 @@ import { SmartBack } from "@/components/app/smart-back";
 import { Button } from "@/components/ui/button";
 
 import { primeLocale } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 /*
   THE FILENAME IS THE PAGE TITLE.
 
@@ -58,7 +59,7 @@ export default async function InvoiceDocumentPage({
             <Button asChild>
               <a href={`/app/finance/invoices/${id}/pdf`} download>
                 <Download />
-                Download PDF
+                <Tx>Download PDF</Tx>
               </a>
             </Button>
           ) : null}

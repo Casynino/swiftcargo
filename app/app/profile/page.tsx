@@ -13,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "My profile" };
 
 /**
@@ -106,11 +107,11 @@ export default async function ProfilePage() {
               {T("Set by the office. Ask a manager if any of it is wrong.")}
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              <Field label={T("Desk")} value={ROLE_LABELS[me.role]} />
+              <Field label={T("Desk")} value={T(ROLE_LABELS[me.role])} />
               <Field
                 label={T("Department")}
                 value={
-                  me.department ? DEPARTMENT_LABELS[me.department] : "—"
+                  me.department ? T(DEPARTMENT_LABELS[me.department]) : "—"
                 }
               />
               <Field label={T("Warehouse")} value={me.warehouse?.name ?? "—"} />
@@ -124,7 +125,7 @@ export default async function ProfilePage() {
               />
             </div>
             <Badge tone={me.status === "ACTIVE" ? "good" : "warn"}>
-              {me.status === "ACTIVE" ? "Active" : me.status}
+              {me.status === "ACTIVE" ? <Tx>{"Active"}</Tx> : <Tx>{me.status}</Tx>}
             </Badge>
           </CardContent>
         </Card>

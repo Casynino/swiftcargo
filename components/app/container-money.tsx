@@ -645,9 +645,9 @@ export async function ContainerMoney({
 
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
           <p className="tnum text-muted-foreground">
-            {invoiced} of {rows.length} invoiced
+            {invoiced} <Tx>of</Tx> {rows.length} <Tx>invoiced</Tx>
             {toConfirm > 0 ? (
-              <span className="text-warning"> · {toConfirm} still to confirm</span>
+              <span className="text-warning"> · {toConfirm} <Tx>still to confirm</Tx></span>
             ) : null}
           </p>
           <p className="tnum text-muted-foreground">
@@ -660,16 +660,16 @@ export async function ContainerMoney({
               href="/app/finance/rates#exchange-rate"
               className="text-brand hover:underline"
             >
-              change
+              <Tx>change</Tx>
             </Link>
           </p>
         </div>
 
         {toConfirm > 0 ? (
           <p className="border-t px-5 py-3 text-sm text-muted-foreground">
-            Cargo with no invoice yet is priced from the published rate book on
+            <Tx>Cargo with no invoice yet is priced from the published rate book on
             Dar&rsquo;s own measurements. Those figures move until Finance
-            confirms them.
+            confirms them.</Tx>
           </p>
         ) : null}
       </section>
@@ -681,8 +681,7 @@ export async function ContainerMoney({
       {owedTotal > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-3">
           <p className="text-sm">
-            {rows.filter((r) => r.owing > 0).length} consignment
-            {rows.filter((r) => r.owing > 0).length === 1 ? "" : "s"} still owed{" "}
+            {rows.filter((r) => r.owing > 0).length} <Tx>{rows.filter((r) => r.owing > 0).length === 1 ? "consignment" : "consignments"}</Tx> <Tx>still owed</Tx>{" "}
             <span className="tnum font-semibold text-destructive">
               {tzs(owedTotal) ?? formatMoney(owedTotal, currency)}
             </span>
@@ -716,13 +715,9 @@ export async function ContainerMoney({
       {noBillAtAll > 0 ? (
         <p className="rounded-xl border border-dashed px-5 py-3 text-sm text-muted-foreground">
           {container.status === "CLOSED"
-            ? `This container is closed with ${noBillAtAll} consignment${
-                noBillAtAll === 1 ? "" : "s"
-              } never billed.`
-            : `This container cannot be closed yet — ${noBillAtAll} consignment${
-                noBillAtAll === 1 ? "" : "s"
-              } with no bill at all.`}{" "}
-          Nobody has been asked for that money.
+            ? <><Tx values={[String(noBillAtAll), String(noBillAtAll === 1 ? "" : "s")]}>{"This container is closed with {0} consignment{1} never billed."}</Tx></>
+            : <><Tx values={[String(noBillAtAll), String(noBillAtAll === 1 ? "" : "s")]}>{"This container cannot be closed yet — {0} consignment{1} with no bill at all."}</Tx></>}{" "}
+          <Tx>Nobody has been asked for that money.</Tx>
         </p>
       ) : null}
 

@@ -6,6 +6,8 @@ import { MessageCircle } from "lucide-react";
 import { SubmitButton } from "@/components/app/submit-button";
 import { logCustomerContact, type ActionState } from "@/lib/actions/messages";
 import { whatsappLink } from "@/lib/whatsapp-link";
+import { Tx } from "@/components/app/tx";
+import { useT } from "@/components/app/locale-provider";
 
 /**
  * ONE PRESS: LOG IT, THEN OPEN WHATSAPP WITH IT TYPED.
@@ -39,6 +41,7 @@ export function WhatsAppButton({
   /** The small green button in a panel heading. */
   solid?: boolean;
 }) {
+  const say = useT();
   const [state, action] = useActionState<ActionState, FormData>(
     logCustomerContact,
     {}
@@ -69,7 +72,7 @@ export function WhatsAppButton({
       <SubmitButton
         size={iconOnly ? "icon" : "sm"}
         variant="outline"
-        title={state.error ?? label}
+        title={say(state.error ?? label)}
         className={
           iconOnly
             ? "relative size-9 border-success/40 text-success hover:bg-success/10"
@@ -79,7 +82,7 @@ export function WhatsAppButton({
         }
       >
         <MessageCircle />
-        {iconOnly ? <span className="sr-only">{label}</span> : label}
+        {iconOnly ? <span className="sr-only"><Tx>{label}</Tx></span> : <Tx>{label}</Tx>}
       </SubmitButton>
     </form>
   );

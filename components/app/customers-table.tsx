@@ -7,6 +7,7 @@ import { DataTable, type Column, type TableFilter } from "@/components/app/data-
 import { WhatsAppButton } from "@/components/app/whatsapp-button";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
+import { Tx } from "@/components/app/tx";
 
 export type CustomerRow = {
   id: string;
@@ -128,7 +129,7 @@ export function CustomersTable({
             className: "font-mono tnum",
             cell: (row: CustomerRow) =>
               row.owed?.owes && row.owed.label ? (
-                <span className="text-destructive">{row.owed.label}</span>
+                <span className="text-destructive">{<Tx>{row.owed.label}</Tx>}</span>
               ) : (
                 <span className="text-muted-foreground">—</span>
               ),
@@ -270,7 +271,7 @@ export function CustomersTable({
           </div>
           {row.owed?.owes && row.owed.label ? (
             <p className="mt-3 border-t pt-3 font-mono text-sm text-destructive">
-              {row.owed.label} {t(locale, "owed")}
+              {<Tx>{row.owed.label}</Tx>} {t(locale, "owed")}
             </p>
           ) : null}
         </>

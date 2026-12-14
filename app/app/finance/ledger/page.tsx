@@ -329,7 +329,7 @@ export default async function LedgerPage({
               {t(locale, cell.k)}
             </dt>
             <dd className={cn("tnum mt-1 whitespace-nowrap text-2xl font-bold leading-tight", cell.tone)}>
-              {cell.v}
+              {<Tx>{cell.v}</Tx>}
             </dd>
             <p className="mt-0.5 text-[11px] text-muted-foreground"><Tx>{cell.hint}</Tx></p>
           </div>
@@ -488,7 +488,7 @@ export default async function LedgerPage({
                             <Tx>{r.title}</Tx>
                           </Link>
                         ) : (
-                          r.title
+                          <Tx>{r.title}</Tx>
                         )}
                         {r.transport ? (
                           <span className="ml-1.5 whitespace-nowrap rounded bg-brand/15 px-1.5 py-0.5 text-[11px] font-semibold text-brand no-underline">
@@ -497,7 +497,7 @@ export default async function LedgerPage({
                         ) : null}
                       </span>
                       <span className="mt-0.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-                        {r.purpose ? <>{r.purpose} </> : null}
+                        {r.purpose ? <>{<Tx>{r.purpose}</Tx>} </> : null}
                         {r.refs.map((ref, i) => (
                           <span key={ref}>
                             {i > 0 || r.purpose ? "· " : null}
@@ -523,10 +523,10 @@ export default async function LedgerPage({
                     <TableCell className="whitespace-nowrap py-2.5 text-xs">
                       {r.executive ? (
                         <span className="inline-flex items-center whitespace-nowrap rounded-full bg-warning px-2 py-0.5 text-[11px] font-bold text-warning-foreground">
-                          {t(locale, "Executive")} · {r.type}
+                          {t(locale, "Executive")} · {<Tx>{r.type}</Tx>}
                         </span>
                       ) : (
-                        r.type
+                        <Tx>{r.type}</Tx>
                       )}
                     </TableCell>
 

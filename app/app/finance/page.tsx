@@ -411,7 +411,7 @@ export default async function FinanceHubPage() {
               className={cn("min-w-0 bg-card bg-gradient-to-b to-transparent px-4 py-4", cell.wash)}
             >
               <dt className="truncate text-[11px] uppercase tracking-wide text-muted-foreground">
-                {cell.k}
+                {<Tx>{cell.k}</Tx>}
               </dt>
               <dd
                 className={cn(
@@ -420,7 +420,7 @@ export default async function FinanceHubPage() {
                   cell.tone
                 )}
               >
-                {cell.v}
+                {<Tx>{cell.v}</Tx>}
               </dd>
               <p className="mt-0.5 text-[11px] text-muted-foreground"><Tx>{cell.sub}</Tx></p>
             </div>
@@ -458,7 +458,7 @@ export default async function FinanceHubPage() {
                 <span className="font-semibold text-brand">
                   {Number(rate).toLocaleString("en-US")}
                 </span>{" "}
-                TSh
+                <Tx>TSh</Tx>
               </>
             ) : (
               <span className="text-destructive">{L("No rate set")}</span>
@@ -568,7 +568,7 @@ export default async function FinanceHubPage() {
                     </span>
                   ) : null}
                   <span className="shrink-0 text-xs font-medium text-brand">
-                    {row.action} →
+                    {<Tx>{row.action}</Tx>} →
                   </span>
                 </Link>
               </li>
@@ -631,7 +631,7 @@ export default async function FinanceHubPage() {
                 <span className="block text-sm font-medium group-hover:text-brand">
                   <Tx>{door.title}</Tx>
                 </span>
-                <span className="block text-xs text-muted-foreground">{door.body}</span>
+                <span className="block text-xs text-muted-foreground">{<Tx>{door.body}</Tx>}</span>
               </span>
               {door.count === undefined ? null : door.count > 0 ? (
                 <span
@@ -640,7 +640,7 @@ export default async function FinanceHubPage() {
                     door.urgent ? "text-destructive" : "text-signal"
                   )}
                 >
-                  {door.count} {door.unit}
+                  {door.count} {<Tx>{door.unit}</Tx>}
                 </span>
               ) : (
                 <span className="shrink-0 text-xs text-muted-foreground">

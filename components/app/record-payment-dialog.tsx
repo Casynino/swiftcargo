@@ -338,10 +338,10 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
               {shown.length === 0 ? (
                 <li className="px-4 py-3 text-sm text-muted-foreground">
                   {loading
-                    ? "Looking…"
+                    ? <Tx>{"Looking…"}</Tx>
                     : term.length >= 2
-                      ? "Nothing matches that. Try the tracking number."
-                      : "Nothing is waiting to be recorded."}
+                      ? <Tx>{"Nothing matches that. Try the tracking number."}</Tx>
+                      : <Tx>{"Nothing is waiting to be recorded."}</Tx>}
                 </li>
               ) : (
                 shown.map((bill) => {
@@ -416,7 +416,7 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
                 <span className="ml-2 text-xs text-muted-foreground">{picked.number}</span>
               </span>
               <span className="text-xs text-muted-foreground">
-                owes{" "}
+                <Tx>owes</Tx>{" "}
                 <span className="tnum font-semibold text-destructive">
                   {picked.outstandingTzs !== null ? money(picked.outstandingTzs, "TZS") : money(picked.outstanding, picked.currency)}
                 </span>
@@ -426,7 +426,7 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
                 onClick={() => setPicked(null)}
                 className="text-xs text-muted-foreground underline hover:text-foreground"
               >
-                pick another
+                <Tx>pick another</Tx>
               </button>
             </div>
 
@@ -434,7 +434,7 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
               {/* Pre-filled with the balance — settling in full is what nearly
                   every payment is — and editable for the part-payments. */}
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] text-muted-foreground">Cargo charge ({tendered})</span>
+                <span className="text-[11px] text-muted-foreground"><Tx>Cargo charge (</Tx>{tendered})</span>
                 <Input
                   inputMode="decimal"
                   required
@@ -471,7 +471,7 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
                     .filter((a) => a.kind === "CASH" || a.kind === "MOBILE_MONEY")
                     .map((a) => (
                       <option key={a.id} value={a.id}>
-                        {a.name}
+                        {<Tx>{a.name}</Tx>}
                       </option>
                     ))}
                 </NativeSelect>
@@ -507,7 +507,7 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
                   </option>
                   {here.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name}
+                      {<Tx>{a.name}</Tx>}
                     </option>
                   ))}
                 </NativeSelect>
@@ -542,7 +542,7 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
                 <span className="font-semibold text-foreground">
                   {money(usdToTzs(cargo, Number(picked.rate)), "TZS")}
                 </span>{" "}
-                credited against this bill.
+                <Tx>credited against this bill.</Tx>
               </p>
             ) : null}
             {cargo > 0 && cargo < owed ? (
@@ -572,8 +572,8 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
             {over ? (
               <div className="mt-3 space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm">
                 <p>
-                  That is {money(cargo - owed, tendered)} more than {picked.number} owes. If the
-                  transport is inside it, put the transport in its own box.
+                  <Tx>That is</Tx> {money(cargo - owed, tendered)} <Tx>more than</Tx> {picked.number} <Tx>owes. If the
+                  transport is inside it, put the transport in its own box.</Tx>
                 </p>
                 <label className="flex items-center gap-2 text-xs">
                   <input
@@ -597,7 +597,7 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
                 className="ml-auto bg-success text-white hover:bg-success/90"
                 disabled={cargo <= 0 || (over && !acceptOver)}
               >
-                Record {money(cargo + fare, tendered)}
+                <Tx>Record</Tx> {money(cargo + fare, tendered)}
               </SubmitButton>
             </div>
           </form>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Ban, Check, TriangleAlert } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 /**
  * THE ANSWER TO "MAY I HAND THIS OVER?", MADE UNMISSABLE.
@@ -94,8 +95,8 @@ export function ScanVerdict({
         <skin.Icon className="size-8" strokeWidth={3} />
       </span>
       <div className="min-w-0">
-        <p className={cn("text-xl font-bold leading-tight", skin.text)}>{headline}</p>
-        <p className="mt-1 text-sm opacity-90">{detail}</p>
+        <p className={cn("text-xl font-bold leading-tight", skin.text)}>{<Tx>{headline}</Tx>}</p>
+        <p className="mt-1 text-sm opacity-90">{<Tx>{detail}</Tx>}</p>
       </div>
     </div>
   );

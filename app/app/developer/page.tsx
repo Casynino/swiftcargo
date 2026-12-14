@@ -19,6 +19,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 import { primeLocale, T } from "@/lib/server-t";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 export const metadata: Metadata = { title: "Developer home" };
 
@@ -51,8 +52,8 @@ const ago = (d: Date | null) => {
 
 const Card = ({ title, hint, children, className }: { title: string; hint?: string; children: React.ReactNode; className?: string }) => (
   <section className={cn("rounded-2xl border bg-card p-5", className)}>
-    <h2 className="font-semibold">{title}</h2>
-    {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+    <h2 className="font-semibold">{T(title)}</h2>
+    {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{T(hint)}</p> : null}
     <div className="mt-4">{children}</div>
   </section>
 );
@@ -363,7 +364,7 @@ function Section({ id, title, hint, children }: { id: string; title: string; hin
 function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
     <div>
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{T(label)}</dt>
       <dd className={cn("mt-1 text-3xl font-bold tnum", tone)}>{value}</dd>
       {sub ? <p className="text-xs text-muted-foreground">{sub}</p> : null}
     </div>
@@ -385,13 +386,13 @@ function Kpi({ label, value, caption, tag, tone = "info", explain }: { label: st
   return (
     <div className="overflow-hidden rounded-2xl border bg-card">
       <div className="p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{T(label)}</p>
         <p className="mt-2 text-3xl font-bold tnum">{value}</p>
-        {caption ? <p className="mt-0.5 text-xs text-muted-foreground">{caption}</p> : null}
+        {caption ? <p className="mt-0.5 text-xs text-muted-foreground"><Tx>{caption}</Tx></p> : null}
       </div>
       <div className="border-t bg-secondary/30 p-4">
-        {tag ? <span className={cn("rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide", KPI_TAG[tone])}>{tag}</span> : null}
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{explain}</p>
+        {tag ? <span className={cn("rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide", KPI_TAG[tone])}>{T(tag)}</span> : null}
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{T(explain)}</p>
       </div>
     </div>
   );
@@ -423,7 +424,7 @@ function BusinessTab({ b }: { b: Awaited<ReturnType<typeof businessPulse>> }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-                <tr><th className="pb-2 font-medium">Reference</th><th className="pb-2 font-medium">Status</th><th className="pb-2 text-right font-medium">Cargo</th><th className="pb-2 font-medium">Vessel</th><th className="pb-2 text-right font-medium">Date</th></tr>
+                <tr><th className="pb-2 font-medium"><Tx>Reference</Tx></th><th className="pb-2 font-medium"><Tx>Status</Tx></th><th className="pb-2 text-right font-medium"><Tx>Cargo</Tx></th><th className="pb-2 font-medium"><Tx>Vessel</Tx></th><th className="pb-2 text-right font-medium"><Tx>Date</Tx></th></tr>
               </thead>
               <tbody className="divide-y">
                 {b.containers.map((c) => (
@@ -473,10 +474,10 @@ function SecurityTab({ s }: { s: Awaited<ReturnType<typeof securityPulse>> }) {
         </Card>
         <Card title="Failed tries by address" hint="Last 7 days. One address trying many accounts is a warning sign.">
           {s.byIp.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">No failed sign-ins in the last 7 days.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground"><Tx>No failed sign-ins in the last 7 days.</Tx></p>
           ) : (
             <table className="w-full text-sm">
-              <thead className="text-left text-[11px] uppercase tracking-wide text-muted-foreground"><tr><th className="pb-2 font-medium">Address</th><th className="pb-2 text-right font-medium">Tries</th><th className="pb-2 text-right font-medium">Accounts</th><th className="pb-2 text-right font-medium">Last</th></tr></thead>
+              <thead className="text-left text-[11px] uppercase tracking-wide text-muted-foreground"><tr><th className="pb-2 font-medium"><Tx>Address</Tx></th><th className="pb-2 text-right font-medium"><Tx>Tries</Tx></th><th className="pb-2 text-right font-medium"><Tx>Accounts</Tx></th><th className="pb-2 text-right font-medium"><Tx>Last</Tx></th></tr></thead>
               <tbody className="divide-y">
                 {s.byIp.map((r) => (
                   <tr key={r.ip}><td className="py-2 font-mono text-xs">{r.ip}</td><td className="tnum py-2 text-right">{r.count}</td><td className={cn("tnum py-2 text-right", r.accounts > 2 && "font-semibold text-warning")}>{r.accounts}</td><td className="py-2 text-right text-muted-foreground">{when(r.last)}</td></tr>
@@ -488,7 +489,7 @@ function SecurityTab({ s }: { s: Awaited<ReturnType<typeof securityPulse>> }) {
       </div>
       <Card title="Refused actions" hint="Somebody asked for something their role does not allow — through a button or straight at the endpoint.">
         {s.denied.length === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">Nothing has been refused recently.</p>
+          <p className="py-4 text-center text-sm text-muted-foreground"><Tx>Nothing has been refused recently.</Tx></p>
         ) : (
           <ul className="divide-y text-sm">
             {s.denied.map((d, i) => (
@@ -522,9 +523,9 @@ function MessagesTab({ m }: { m: Awaited<ReturnType<typeof messagesPulse>> }) {
       <Card title="Latest messages" hint="The newest eight sent to customers.">
         <ul className="divide-y text-sm">
           {m.recent.map((r, i) => (
-            <li key={i} className="flex flex-wrap items-baseline justify-between gap-3 py-2"><span className="min-w-0 truncate">{r.title}</span><span className="shrink-0 text-xs text-muted-foreground">{r.readAt ? "read" : "unread"} · {when(r.createdAt)}</span></li>
+            <li key={i} className="flex flex-wrap items-baseline justify-between gap-3 py-2"><span className="min-w-0 truncate">{r.title}</span><span className="shrink-0 text-xs text-muted-foreground">{r.readAt ? <Tx>{"read"}</Tx> : <Tx>{"unread"}</Tx>} · {when(r.createdAt)}</span></li>
           ))}
-          {m.recent.length === 0 ? <li className="py-4 text-center text-muted-foreground">No messages in 14 days.</li> : null}
+          {m.recent.length === 0 ? <li className="py-4 text-center text-muted-foreground"><Tx>No messages in 14 days.</Tx></li> : null}
         </ul>
       </Card>
     </div>
@@ -572,14 +573,14 @@ function PeopleTab({ p }: { p: Awaited<ReturnType<typeof peoplePulse>> }) {
       <Card title="The team" hint="Everyone with a staff account, what they did this week, and when they last signed in.">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-left text-[11px] uppercase tracking-wide text-muted-foreground"><tr><th className="pb-2 font-medium">Person</th><th className="pb-2 font-medium">Role</th><th className="pb-2 text-right font-medium">Actions, 7 days</th><th className="pb-2 text-right font-medium">Last in</th></tr></thead>
+            <thead className="text-left text-[11px] uppercase tracking-wide text-muted-foreground"><tr><th className="pb-2 font-medium"><Tx>Person</Tx></th><th className="pb-2 font-medium"><Tx>Role</Tx></th><th className="pb-2 text-right font-medium"><Tx>Actions, 7 days</Tx></th><th className="pb-2 text-right font-medium"><Tx>Last in</Tx></th></tr></thead>
             <tbody className="divide-y">
               {p.staff.map((x) => (
                 <tr key={x.id}>
                   <td className="py-2 font-medium">{x.name}{x.status !== "ACTIVE" ? <span className="ml-2 text-xs text-destructive">{x.status.toLowerCase()}</span> : null}</td>
                   <td className="py-2 text-muted-foreground">{ROLE_LABELS[x.role]}</td>
                   <td className="tnum py-2 text-right">{x.actions7}</td>
-                  <td className="py-2 text-right text-muted-foreground">{x.lastLoginAt ? when(x.lastLoginAt) : "never"}</td>
+                  <td className="py-2 text-right text-muted-foreground">{x.lastLoginAt ? when(x.lastLoginAt) : <Tx>{"never"}</Tx>}</td>
                 </tr>
               ))}
             </tbody>
@@ -591,7 +592,7 @@ function PeopleTab({ p }: { p: Awaited<ReturnType<typeof peoplePulse>> }) {
           {p.mine.map((m, i) => (
             <li key={i} className="py-2"><p>{m.summary}</p><p className="text-xs text-muted-foreground">{when(m.createdAt)}</p></li>
           ))}
-          {p.mine.length === 0 ? <li className="py-4 text-center text-muted-foreground">Nothing yet.</li> : null}
+          {p.mine.length === 0 ? <li className="py-4 text-center text-muted-foreground"><Tx>Nothing yet.</Tx></li> : null}
         </ul>
       </Card>
     </div>

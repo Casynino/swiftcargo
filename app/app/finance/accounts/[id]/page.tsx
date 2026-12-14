@@ -215,7 +215,7 @@ export default async function AccountPage({
         back={{ href: "/app/finance/accounts", label: L("Accounts") }}
       />
       {isCash ? (
-        <p className="-mt-3 text-xs text-muted-foreground">{lastCountLine}</p>
+        <p className="-mt-3 text-xs text-muted-foreground">{<Tx>{lastCountLine}</Tx>}</p>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-4 rounded-xl border bg-card px-5 py-4 shadow-soft">
@@ -439,7 +439,7 @@ export default async function AccountPage({
                         </span>
                       ) : null}
                       <span className="tnum block text-xs text-muted-foreground">
-                        {entry.type}
+                        {<Tx>{entry.type}</Tx>}
                         {entry.description ? ` · ${entry.description}` : ""}
                         {entry.cancelled && entry.cancelledReason
                           ? ` · ${entry.cancelledReason}`

@@ -190,10 +190,17 @@ version) and their login — `lib/customer-rename.ts`, old values in
 
 ## Language
 
-Every user-facing string goes through `t(locale, "English")`. English is the key.
-The dictionary is empty today and English-only is the launch decision — the
-function exists now so that adding Swahili (the customer language) and Chinese
-(the Guangzhou floor) is one file rather than every component.
+Every user-facing string goes through `t(locale, "English")`. English is the key
+and `lib/i18n.ts` is the one dictionary. Staff screens read in English or
+Chinese (`User.locale`, read each request); the customer side is English and
+Swahili. On a staff screen: `T()` in a server page, `useT()` in a client
+component, `<Tx>` anywhere — it also takes a label read out of a table. A
+sentence with a name or a figure in it is translated whole and then filled —
+`fill(T("Edit {0}"), name)` or `<Tx values={[name]}>{"Edit {0}"}</Tx>` — never
+glued from pieces, because Chinese puts the name somewhere else. An English word
+that is two in Chinese takes a tag the reader never sees: `"Rate##exchange"`.
+Customer documents (delivery note, packing list, invoice, receipt, pickup note,
+statement, labels) stay English and Swahili.
 
 ## Comments
 

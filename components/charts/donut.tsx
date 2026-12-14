@@ -1,5 +1,6 @@
 import { ringGeometry } from "@/lib/chart";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 export type DonutSlice = {
   label: string;
@@ -118,7 +119,7 @@ export function Donut({
             className="fill-foreground text-lg font-semibold"
             style={{ fontVariantNumeric: "tabular-nums" }}
           >
-            {label}
+            {<Tx>{label}</Tx>}
           </text>
           {caption ? (
             <text
@@ -128,7 +129,7 @@ export function Donut({
               dominantBaseline="central"
               className="fill-muted-foreground text-[10px]"
             >
-              {caption}
+              {<Tx>{caption}</Tx>}
             </text>
           ) : null}
         </>
@@ -161,7 +162,7 @@ export function DonutLegend({
             className={cn("size-2.5 shrink-0 rounded-full", SWATCHES[slice.tone])}
           />
           <span className="flex-1 truncate text-muted-foreground">
-            {slice.label}
+            {<Tx>{slice.label}</Tx>}
           </span>
           <span className="tnum font-medium">{format(slice.value)}</span>
           <span className="tnum w-10 text-right text-xs text-muted-foreground">

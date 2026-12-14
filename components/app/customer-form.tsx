@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 type Customer = {
   id: string;
   fullName: string;
@@ -98,7 +99,7 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="taxId">TIN / VRN</Label>
+            <Label htmlFor="taxId"><Tx>TIN / VRN</Tx></Label>
             <Input id="taxId" name="taxId" defaultValue={customer?.taxId ?? ""} />
           </div>
           <div className="space-y-2 sm:col-span-2">
@@ -133,7 +134,7 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
         <FormMessage error={state.error} ok={state.ok} />
 
         <SubmitButton>
-          {customer ? "Save changes" : "Register customer"}
+          {customer ? <Tx>{"Save changes"}</Tx> : <Tx>{"Register customer"}</Tx>}
         </SubmitButton>
       </form>
     </Card>

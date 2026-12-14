@@ -2,6 +2,7 @@ import Link from "next/link";
 import * as Icons from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 type Tone = "brand" | "marine" | "signal" | "success" | "warning" | "danger";
 
@@ -93,7 +94,7 @@ export function MoneyTile({
 
       <div className="relative">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className="text-sm font-medium text-muted-foreground"><Tx>{label}</Tx></p>
           {Icon ? (
             <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", ICON[tone])}>
               <Icon className="size-4" />
@@ -108,19 +109,19 @@ export function MoneyTile({
         {secondary ? (
           <p data-tile-hint className="tnum mt-3 inline-flex items-center gap-2 rounded-md bg-foreground/[0.05] px-2.5 py-1.5 text-xs">
             {secondaryLabel ? (
-              <span className="text-muted-foreground">{secondaryLabel}</span>
+              <span className="text-muted-foreground"><Tx>{secondaryLabel}</Tx></span>
             ) : null}
-            <span className="font-semibold">{secondary}</span>
+            <span className="font-semibold">{<Tx>{secondary}</Tx>}</span>
           </p>
         ) : null}
 
         {caption ? (
-          <p className="mt-3 text-sm font-medium">{caption}</p>
+          <p className="mt-3 text-sm font-medium"><Tx>{caption}</Tx></p>
         ) : null}
 
         {explanation ? (
           <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-            {explanation}
+            <Tx>{explanation}</Tx>
           </p>
         ) : null}
       </div>

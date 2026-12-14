@@ -27,6 +27,7 @@ import {
 
 import { useT } from "@/components/app/locale-provider";
 import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 type Line = {
   id: string;
   reference: string;
@@ -121,7 +122,7 @@ export function PackageEditor({
               <TableHead>{tx("Packed as")}</TableHead>
               <TableHead className="text-right">{tx("Qty")}</TableHead>
               <TableHead className="text-right">L × W × H</TableHead>
-              <TableHead className="text-right">CBM</TableHead>
+              <TableHead className="text-right"><Tx>CBM</Tx></TableHead>
               <TableHead className="text-right">{tx("Weight")}</TableHead>
               {canEdit ? <TableHead /> : null}
             </TableRow>
@@ -140,34 +141,34 @@ export function PackageEditor({
                       its own, so it belongs on the line and not on the header. */}
                   {line.paperReceiptNo ? (
                     <span className="tnum block text-xs text-muted-foreground">
-                      note {line.paperReceiptNo}
+                      <Tx>note</Tx> {line.paperReceiptNo}
                     </span>
                   ) : null}
                   {line.balerNumber ? (
                     <span className="tnum block text-xs text-muted-foreground">
-                      Bale {line.balerNumber}
+                      <Tx>Bale</Tx> {line.balerNumber}
                     </span>
                   ) : null}
                 </TableCell>
                 <TableCell className="text-sm">
-                  {line.cargoType ?? (
+                  {line.cargoType != null ? <Tx>{line.cargoType}</Tx> : (
                     <Badge tone="warn">{tx("No category")}</Badge>
                   )}
                 </TableCell>
-                <TableCell className="text-sm">{line.packageType}</TableCell>
+                <TableCell className="text-sm">{<Tx>{line.packageType}</Tx>}</TableCell>
                 <TableCell className="tnum text-right text-sm">
                   {line.quantity}
                 </TableCell>
                 <TableCell className="tnum text-right text-sm text-muted-foreground">
                   {line.length && line.width && line.height
                     ? `${line.length} × ${line.width} × ${line.height} ${line.unit.toLowerCase()}`
-                    : "not measured"}
+                    : <Tx>{"not measured"}</Tx>}
                 </TableCell>
                 <TableCell className="tnum text-right text-sm font-medium">
                   {Number(line.cbm).toFixed(3)}
                   {line.cbmOverridden ? (
                     <Badge tone="warn" className="ml-2">
-                      set by hand
+                      <Tx>set by hand</Tx>
                     </Badge>
                   ) : null}
                 </TableCell>
@@ -180,7 +181,7 @@ export function PackageEditor({
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Edit ${line.reference}`}
+                        aria-label={fill(tx("Edit {0}"), line.reference)}
                         onClick={() => {
                           setEditing(line);
                           setAdding(false);
@@ -194,7 +195,7 @@ export function PackageEditor({
                           <SubmitButton
                             variant="ghost"
                             size="icon"
-                            aria-label={`Remove ${line.reference}`}
+                            aria-label={fill(tx("Remove {0}"), line.reference)}
                           >
                             <Trash2 />
                           </SubmitButton>
@@ -210,7 +211,7 @@ export function PackageEditor({
                 {tx("Total")}
               </TableCell>
               <TableCell className="tnum text-right text-sm">
-                {total.toFixed(3)} CBM
+                {total.toFixed(3)} <Tx>CBM</Tx>
               </TableCell>
               <TableCell colSpan={canEdit ? 2 : 1} />
             </TableRow>
@@ -255,7 +256,7 @@ export function PackageEditor({
               </option>
               {cargoTypes.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {<Tx>{t}</Tx>}
                 </option>
               ))}
             </NativeSelect>
@@ -394,7 +395,7 @@ export function PackageEditor({
               id="line-reason"
               name="reason"
               maxLength={300}
-              placeholder={checkedInAtDar ? "Re-measured in Dar" : "Re-measured at the bale"}
+              placeholder={checkedInAtDar ? tx("Re-measured in Dar") : tx("Re-measured at the bale")}
             />
           </div>
 
@@ -403,7 +404,7 @@ export function PackageEditor({
           </p>
 
           <div className="flex gap-2">
-            <SubmitButton>{editing ? "Save line" : "Add line"}</SubmitButton>
+            <SubmitButton>{editing ? <Tx>{"Save line"}</Tx> : <Tx>{"Add line"}</Tx>}</SubmitButton>
             <Button
               type="button"
               variant="ghost"
@@ -458,7 +459,7 @@ function OverrideCbm({ lines }: { lines: Line[] }) {
           <NativeSelect id="override-packageId" name="packageId" required>
             {lines.map((l) => (
               <option key={l.id} value={l.id}>
-                {l.reference} ({Number(l.cbm).toFixed(3)} CBM)
+                {<Tx>{l.reference}</Tx>} ({Number(l.cbm).toFixed(3)} <Tx>CBM)</Tx>
               </option>
             ))}
           </NativeSelect>

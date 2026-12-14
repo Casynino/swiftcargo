@@ -52,14 +52,14 @@ export function Modal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={tx(title)}
         className={cn(
           "max-h-[88vh] w-full max-w-md space-y-4 overflow-y-auto rounded-xl border bg-card p-5 text-left shadow-lg",
           className
         )}
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-lg font-semibold">{title}</h2>
+          <h2 className="font-display text-lg font-semibold">{tx(title)}</h2>
           <button
             type="button"
             onClick={onClose}

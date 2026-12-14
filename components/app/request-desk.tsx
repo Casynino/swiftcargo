@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 /**
  * WHAT A DESK DOES WITH A WEBSITE REQUEST.
  *
@@ -55,7 +56,7 @@ export function AssignControl({
         <option value="">{tx("Unassigned")}</option>
         {staff.map((person) => (
           <option key={person.id} value={person.id}>
-            {person.name} · {person.role}
+            {<Tx>{person.name}</Tx>} · {<Tx>{person.role}</Tx>}
           </option>
         ))}
       </NativeSelect>
@@ -167,7 +168,7 @@ export function ConvertControl({
   if (convertedTo) {
     return (
       <p className="text-xs text-muted-foreground">
-        Converted — {convertedTo.name} ({convertedTo.code})
+        <Tx>Converted —</Tx> {convertedTo.name} ({convertedTo.code})
       </p>
     );
   }
@@ -180,8 +181,8 @@ export function ConvertControl({
       </SubmitButton>
       <span className="text-xs text-muted-foreground">
         {status === "APPROVED"
-          ? "Finds them by phone first; only makes a customer if there is none."
-          : "Approve the request first."}
+          ? <Tx>{"Finds them by phone first; only makes a customer if there is none."}</Tx>
+          : <Tx>{"Approve the request first."}</Tx>}
       </span>
       <FormMessage error={state.error} ok={state.ok} />
     </form>
@@ -205,7 +206,7 @@ export function LinkCargoControl({
   if (cargoReference) {
     return (
       <p className="text-xs text-muted-foreground">
-        Goods received as{" "}
+        <Tx>Goods received as</Tx>{" "}
         <span className="tnum font-medium">{cargoReference}</span>
       </p>
     );
@@ -236,8 +237,8 @@ export function LinkCargoControl({
       </Button>
       <FormMessage error={state.error} ok={state.ok} />
       <p className="w-full text-xs text-muted-foreground">
-        Take the goods in at the receiving counter first. This attaches the
-        consignment that came of the request; it does not create one.
+        <Tx>Take the goods in at the receiving counter first. This attaches the
+        consignment that came of the request; it does not create one.</Tx>
       </p>
     </form>
   );
@@ -285,7 +286,7 @@ export function RequestFiles({
                 rel="noreferrer"
                 className="rounded-md border px-2 py-1 text-xs underline"
               >
-                {file.label ?? (file.kind === "PROOF" ? "Proof" : "Document")}
+                {file.label != null ? <Tx>{file.label}</Tx> : (file.kind === "PROOF" ? <Tx>{"Proof"}</Tx> : <Tx>{"Document"}</Tx>)}
               </a>
             </li>
           ))}

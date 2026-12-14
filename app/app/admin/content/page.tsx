@@ -25,6 +25,7 @@ import {
 import { requirePermission } from "@/lib/session";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Website content" };
 
 /* A quarter of weeks to override, which is as far ahead as the public page
@@ -73,11 +74,11 @@ export default async function ContentPage() {
         <ul className="tnum mt-3 space-y-1 text-sm text-muted-foreground">
           {preview.slice(0, 6).map((sailing) => (
             <li key={sailing.key}>
-              {formatDate(sailing.departureDate)} · cargo in by{" "}
-              {formatDate(sailing.cargoDeadline)} · arrives about{" "}
+              {formatDate(sailing.departureDate)} <Tx>· cargo in by</Tx>{" "}
+              {formatDate(sailing.cargoDeadline)} <Tx>· arrives about</Tx>{" "}
               {formatDate(sailing.estimatedArrival)} ·{" "}
-              {SAILING_STATUS_LABEL[sailing.status]}
-              {sailing.source === "published" ? " · published row" : ""}
+              <Tx>{SAILING_STATUS_LABEL[sailing.status]}</Tx>
+              {sailing.source === "published" ? <> · <Tx>published row</Tx></> : ""}
             </li>
           ))}
         </ul>
@@ -108,10 +109,10 @@ export default async function ContentPage() {
               {sailings.map((sailing) => (
                 <TableRow key={sailing.id}>
                   <TableCell className="tnum text-sm">
-                    {sailing.weekOf ? formatDate(sailing.weekOf) : "extra sailing"}
+                    {sailing.weekOf ? formatDate(sailing.weekOf) : <Tx>{"extra sailing"}</Tx>}
                   </TableCell>
                   <TableCell className="text-sm font-medium">
-                    {sailing.vessel ?? "To be confirmed"}
+                    {sailing.vessel ?? <Tx>{"To be confirmed"}</Tx>}
                     {sailing.voyage ? (
                       <span className="tnum block text-xs text-muted-foreground">
                         {sailing.voyage}
@@ -126,14 +127,14 @@ export default async function ContentPage() {
                   </TableCell>
                   <TableCell className="tnum text-sm text-muted-foreground">
                     {formatDate(sailing.estimatedArrival)}
-                    <span className="block text-xs">{sailing.transitDays} days</span>
+                    <span className="block text-xs">{sailing.transitDays} <Tx>days</Tx></span>
                   </TableCell>
                   <TableCell className="text-sm">
-                    {SAILING_STATUS_LABEL[sailing.status]}
+                    {<Tx>{SAILING_STATUS_LABEL[sailing.status]}</Tx>}
                   </TableCell>
                   <TableCell>
                     <Badge tone={sailing.published ? "good" : "neutral"}>
-                      {sailing.published ? "live" : "hidden"}
+                      {sailing.published ? <Tx>{"live"}</Tx> : <Tx>{"hidden"}</Tx>}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">

@@ -197,7 +197,7 @@ export default async function MarketsPage({
                             {body.tips.map((tip) => (
                               <li key={tip} className="flex gap-2">
                                 <span className="text-brand">•</span>
-                                <span>{tip}</span>
+                                <span>{<Tx>{tip}</Tx>}</span>
                               </li>
                             ))}
                           </ul>

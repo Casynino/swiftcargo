@@ -226,7 +226,7 @@ export default async function SearchPage({
                       </Badge>
                     ) : null}
                     <p className="mt-0.5 max-w-xl truncate text-xs text-muted-foreground">
-                      {hit.subtitle}
+                      {<Tx>{hit.subtitle}</Tx>}
                     </p>
                   </td>
                   <td className="p-3 text-right align-middle">

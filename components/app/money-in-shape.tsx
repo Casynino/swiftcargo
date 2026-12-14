@@ -140,7 +140,7 @@ export async function MoneyInShape({ books: loaded }: { books?: Books } = {}) {
               <h3 className="font-semibold">{T("What we are owed, by age")}</h3>
               <p className="text-xs text-muted-foreground">{T("From the day the bill became real")}</p>
             </div>
-            <span className="text-xs text-muted-foreground">oldest <span className="font-semibold text-foreground">{oldest}d</span></span>
+            <span className="text-xs text-muted-foreground"><Tx>oldest</Tx> <span className="font-semibold text-foreground">{oldest}d</span></span>
           </div>
           <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-secondary">
             {bands.map((b) => (
@@ -151,7 +151,7 @@ export async function MoneyInShape({ books: loaded }: { books?: Books } = {}) {
             {bands.map((b) => (
               <li key={b.label} className={cn("grid grid-cols-[1fr_auto_auto_auto] items-center gap-4", b.rows.length === 0 && "text-muted-foreground")}>
                 <span className="flex items-center gap-2"><span className={cn("size-2 rounded-full", b.tone)} /><Tx>{b.label}</Tx></span>
-                <span className="tnum text-xs text-muted-foreground">{b.rows.length} bills</span>
+                <span className="tnum text-xs text-muted-foreground">{b.rows.length} <Tx>bills</Tx></span>
                 <span className="tnum text-xs">{tzs(b.owed.tzs)}</span>
                 <span className="tnum w-10 text-right text-xs text-muted-foreground">
                   {owedAll && b.owed.tzs ? `${Math.round((b.owed.tzs / owedAll) * 100)}%` : "—"}
@@ -169,7 +169,7 @@ export async function MoneyInShape({ books: loaded }: { books?: Books } = {}) {
               <h3 className="font-semibold">{T("Longest waiting")}</h3>
               <p className="text-xs text-muted-foreground">{T("On the Dar floor, oldest first")}</p>
             </div>
-            <Link href="/app/finance/collections?sort=waiting" className="text-sm text-primary hover:underline">Payment follow-up →</Link>
+            <Link href="/app/finance/collections?sort=waiting" className="text-sm text-primary hover:underline"><Tx>Payment follow-up →</Tx></Link>
           </header>
           <div className="relative overflow-x-auto">
             <table className="w-full text-sm">
@@ -203,7 +203,7 @@ export async function MoneyInShape({ books: loaded }: { books?: Books } = {}) {
               <h3 className="font-semibold">{T("Recent payments")}</h3>
               <p className="text-xs text-muted-foreground">{T("What was handed over, and where it landed")}</p>
             </div>
-            <Link href="/app/finance/ledger?type=sale" className="text-sm text-primary hover:underline">All payments →</Link>
+            <Link href="/app/finance/ledger?type=sale" className="text-sm text-primary hover:underline"><Tx>All payments →</Tx></Link>
           </header>
           <div className="relative overflow-x-auto">
             <table className="w-full text-sm">
@@ -224,11 +224,11 @@ export async function MoneyInShape({ books: loaded }: { books?: Books } = {}) {
                     <tr key={p.id}>
                       <td className="tnum px-4 py-2.5 text-xs text-muted-foreground">{p.receipts[0]?.number ?? p.reference}</td>
                       <td className="tnum px-4 py-2.5 text-xs"><Link href={`/app/cargo/${p.invoice.cargo.id}`} className="hover:underline">{p.invoice.cargo.reference}</Link></td>
-                      <td className="px-4 py-2.5 text-xs">{p.account ? p.account.bankName : "No account named"}</td>
+                      <td className="px-4 py-2.5 text-xs">{p.account ? p.account.bankName : <Tx>{"No account named"}</Tx>}</td>
                       <td className="tnum px-4 py-2.5 text-right font-semibold">
                         {p.currency === "USD" ? usd(Number(p.amount)) : tzs(Number(p.amount))}
                         <span className="block text-xs font-normal text-muted-foreground">
-                          {p.currency === "TZS" && credited ? `settled ${usd(credited)}` : p.account?.kind === "CASH" ? "Cash" : ""}
+                          {p.currency === "TZS" && credited ? <><Tx values={[String(usd(credited))]}>{"settled {0}"}</Tx></> : p.account?.kind === "CASH" ? <Tx>{"Cash"}</Tx> : ""}
                         </span>
                       </td>
                     </tr>

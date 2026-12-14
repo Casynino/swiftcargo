@@ -12,6 +12,7 @@ import { distinctMark } from "@/lib/customer-name";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { closeSailing, type ActionState } from "@/lib/actions/containers";
+import { Tx } from "@/components/app/tx";
 
 export type RemainingLine = {
   cargoId: string;
@@ -235,7 +236,7 @@ function CloseDialog({
             <option value="">{tx("Where do they go?")}</option>
             {targets.map((option) => (
               <option key={option.id} value={option.id}>
-                {option.label}
+                {<Tx>{option.label}</Tx>}
               </option>
             ))}
             {/* The other honest answer, for the desk that looked in the box. */}

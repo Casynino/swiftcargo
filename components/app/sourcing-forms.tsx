@@ -16,6 +16,7 @@ import {
   type SourcingActionState,
 } from "@/lib/actions/sourcing";
 import { t, type Locale } from "@/lib/i18n";
+import { Tx } from "@/components/app/tx";
 
 export const SOURCING_PRIORITIES = [
   { value: "LOW", label: "Low" },
@@ -224,7 +225,7 @@ export function SourcingWorkflow({
           <option value="">{t(locale, "Unassigned")}</option>
           {staff.map((person) => (
             <option key={person.id} value={person.id}>
-              {person.name}
+              {<Tx>{person.name}</Tx>}
             </option>
           ))}
         </NativeSelect>

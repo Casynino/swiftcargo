@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/app/submit-button";
 import { Input } from "@/components/ui/input";
 import { decidePayrollRun, payPayrollRun, type ActionState } from "@/lib/actions/payroll";
 import { t, type Locale } from "@/lib/i18n";
+import { Tx } from "@/components/app/tx";
 
 /**
  * Accept the month — which pays it — or send it back.
@@ -135,7 +136,7 @@ export function PayrollPay({
         )}
       </p>
       <p className="tnum text-sm font-semibold">
-        {netLabel}
+        {<Tx>{netLabel}</Tx>}
         <span className="ml-1.5 font-normal text-muted-foreground">
           {headcount} {t(locale, "staff")} · {t(locale, "out of")} {accountName}
         </span>

@@ -358,7 +358,7 @@ export function DataTable<T>({
                           checked={!hidden.has(column.id)}
                           onChange={() => toggleColumn(column.id)}
                         />
-                        {column.header}
+                        {<Tx>{column.header}</Tx>}
                       </label>
                     ))}
                   </div>
@@ -482,7 +482,7 @@ export function DataTable<T>({
                                 column.align === "right" && "flex-row-reverse"
                               )}
                             >
-                              {column.header}
+                              {<Tx>{column.header}</Tx>}
                               {sorted ? (
                                 sort!.dir === "asc" ? (
                                   <ChevronUp className="size-3" />
@@ -494,7 +494,7 @@ export function DataTable<T>({
                               )}
                             </button>
                           ) : (
-                            column.header
+                            <Tx>{column.header}</Tx>
                           )}
                         </th>
                       );

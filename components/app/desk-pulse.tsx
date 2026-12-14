@@ -48,7 +48,7 @@ export function DeskPulsePanel({ desks, locale }: { desks: DeskPulse[]; locale: 
 
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-muted-foreground">
-              {desk.desk}
+              {<Tx>{desk.desk}</Tx>}
             </p>
             <ArrowRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
           </div>
@@ -57,7 +57,7 @@ export function DeskPulsePanel({ desks, locale }: { desks: DeskPulse[]; locale: 
             <span className={cn("tnum text-[26px] font-bold leading-none", VALUE[desk.tone])}>
               <Tx>{desk.headline}</Tx>
             </span>
-            <span className="text-xs text-muted-foreground">{desk.headlineLabel}</span>
+            <span className="text-xs text-muted-foreground">{<Tx>{desk.headlineLabel}</Tx>}</span>
           </p>
 
           <p className="mt-1 text-xs leading-snug text-muted-foreground"><Tx>{desk.detail}</Tx></p>
@@ -69,7 +69,7 @@ export function DeskPulsePanel({ desks, locale }: { desks: DeskPulse[]; locale: 
             )}
           >
             {desk.problem ? (
-              desk.problem
+              <Tx>{desk.problem}</Tx>
             ) : (
               <>
                 <CheckCircle2 className="size-3 text-success" />

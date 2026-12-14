@@ -12,6 +12,7 @@ import { can } from "@/lib/rbac";
 import { requirePermission } from "@/lib/session";
 import { primeLocale, T } from "@/lib/server-t";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 export const metadata: Metadata = { title: "Income" };
 
@@ -206,7 +207,7 @@ export default async function IncomePage({
       <FinanceTabs />
 
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-lg font-semibold">{windowLabel}</h2>
+        <h2 className="text-lg font-semibold">{<Tx>{windowLabel}</Tx>}</h2>
         <div className="flex flex-wrap items-center gap-2">
           {PERIODS.map(([key, text]) => (
             <Link

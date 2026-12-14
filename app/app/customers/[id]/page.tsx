@@ -258,9 +258,8 @@ export default async function CustomerPage({
                 {formatMoney(balance, "USD")}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Across {invoices.length} invoice
-                {invoices.length === 1 ? "" : "s"}. Derived from verified
-                payments only.
+                <Tx>Across</Tx> {invoices.length} <Tx>{invoices.length === 1 ? "invoice" : "invoices"}</Tx><Tx>. Derived from verified
+                payments only.</Tx>
               </p>
             </CardContent>
           </Card>
@@ -372,7 +371,7 @@ export default async function CustomerPage({
                             : "neutral"
                       }
                     >
-                      {INVOICE_STATUS_LABELS[invoice.status]}
+                      {<Tx>{INVOICE_STATUS_LABELS[invoice.status]}</Tx>}
                     </Badge>
                   </TableCell>
                 </TableRow>

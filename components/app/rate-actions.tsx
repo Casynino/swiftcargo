@@ -19,6 +19,8 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 
 import { useT } from "@/components/app/locale-provider";
+import { fill } from "@/lib/i18n";
+import { Tx } from "@/components/app/tx";
 type Mode = "idle" | "edit" | "remove";
 
 function Toggles({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
@@ -76,8 +78,8 @@ function Modal({
       <section role="dialog" aria-modal="true" aria-label={title} className="relative w-full max-w-lg rounded-xl border bg-card text-left shadow-lg">
         <header className="flex items-start justify-between gap-3 border-b px-5 py-4">
           <div>
-            <h2 className="font-semibold">{title}</h2>
-            {subtitle ? <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p> : null}
+            <h2 className="font-semibold">{<Tx>{title}</Tx>}</h2>
+            {subtitle ? <p className="mt-0.5 text-xs text-muted-foreground">{<Tx>{subtitle}</Tx>}</p> : null}
           </div>
           <button type="button" onClick={onClose} aria-label={tx("Close")} className="rounded p-1 text-muted-foreground hover:text-foreground">
             <X className="size-4" />
@@ -116,11 +118,11 @@ function RemoveForm({
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="id" value={id} />
-      <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm">{warning}</p>
+      <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm">{tx(warning)}</p>
       <FormMessage error={state.error} />
       <div className="flex gap-2">
         <SubmitButton size="sm" variant="destructive">
-          {label}
+          {tx(label)}
         </SubmitButton>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
           {tx("Keep it")}
@@ -168,8 +170,8 @@ export function RateCardActions({ rate, cargoTypes }: { rate: EditableRate; carg
 
       {mode === "edit" ? (
         <Modal
-          title={`Edit ${rate.cargoType ?? "general rate"}`}
-          subtitle={`${rate.service} · currently USD ${Number(rate.rate).toFixed(2)}`}
+          title={fill(tx("Edit {0}"), rate.cargoType ?? "general rate")}
+          subtitle={fill(tx("{0} · currently USD {1}"), rate.service, Number(rate.rate).toFixed(2))}
           onClose={() => setMode("idle")}
         >
         {/* Submitted by hand: a form action empties the boxes back to the old
@@ -257,7 +259,7 @@ export function RateCardActions({ rate, cargoTypes }: { rate: EditableRate; carg
 
       {mode === "remove" ? (
         <Modal
-          title={`Remove ${rate.cargoType ?? "general rate"}`}
+          title={fill(tx("Remove {0}"), rate.cargoType ?? "general rate")}
           subtitle={`${rate.service} · USD ${Number(rate.rate).toFixed(2)}`}
           onClose={() => setMode("idle")}
         >
@@ -269,7 +271,7 @@ export function RateCardActions({ rate, cargoTypes }: { rate: EditableRate; carg
           onCancel={() => setMode("idle")}
           warning={
             rate.cargoType
-              ? `${rate.cargoType} will be charged at the general rate on new bills. Bills already raised keep this rate.`
+              ? fill(tx("{0} will be charged at the general rate on new bills. Bills already raised keep this rate."), rate.cargoType)
               : "This is the general rate. Goods with no rate of their own will reach Finance unpriced until another is published."
           }
         />
@@ -303,7 +305,7 @@ export function CustomerRateActions({
         <Toggles mode={mode} setMode={setMode} />
       </div>
       {mode === "edit" ? (
-        <Modal title={`Edit ${customer}'s rate`} onClose={() => setMode("idle")}>
+        <Modal title={fill(tx("Edit {0}'s rate"), customer)} onClose={() => setMode("idle")}>
         <form action={editAction} className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="id" value={id} />
           <div className="space-y-1.5">
@@ -326,14 +328,14 @@ export function CustomerRateActions({
         </Modal>
       ) : null}
       {mode === "remove" ? (
-        <Modal title={`End ${customer}'s rate`} onClose={() => setMode("idle")}>
+        <Modal title={fill(tx("End {0}'s rate"), customer)} onClose={() => setMode("idle")}>
         <RemoveForm
           id={id}
           action={removeAction}
           state={removeState}
           label={tx("End agreed rate")}
           onCancel={() => setMode("idle")}
-          warning={`${customer} will pay the book rate on new bills.`}
+          warning={fill(tx("{0} will pay the book rate on new bills."), customer)}
         />
         </Modal>
       ) : null}
@@ -349,7 +351,7 @@ export function ExchangeRateRemove({ id, blockedBy }: { id: string; blockedBy: s
   useCloseOnOk(state, () => setOpen(false));
 
   if (blockedBy) {
-    return <p className="text-[11px] text-muted-foreground">{blockedBy}</p>;
+    return <p className="text-[11px] text-muted-foreground">{<Tx>{blockedBy}</Tx>}</p>;
   }
   return (
     <div>

@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { reportDamageAtDar, type ActionState } from "@/lib/actions/dar";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 const DAMAGE = [
   ["MINOR_DAMAGE", "Minor damage"],
   ["DAMAGED", "Damaged"],
@@ -62,7 +63,7 @@ export function DamageTag({
           >
             {DAMAGE.map(([value, label]) => (
               <option key={value} value={value}>
-                {label}
+                {<Tx>{label}</Tx>}
               </option>
             ))}
           </NativeSelect>
@@ -96,7 +97,7 @@ export function DamageTag({
 
       <SubmitButton variant="destructive" size="sm" pendingLabel="Tagging…">
         <PackageOpen />
-        {tagged ? `Update the damage on ${reference}` : `Tag ${reference} damaged`}
+        {tagged ? <><Tx values={[String(reference)]}>{"Update the damage on {0}"}</Tx></> : <><Tx values={[String(reference)]}>{"Tag {0} damaged"}</Tx></>}
       </SubmitButton>
       <p className="text-xs text-muted-foreground">
         {tx("It stays on the floor and is still billed. The tag and its case follow it to whoever prices it and whoever releases it.")}

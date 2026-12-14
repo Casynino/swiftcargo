@@ -208,7 +208,7 @@ export function ConfirmPricesBanner({
     <section className="overflow-hidden rounded-xl border border-signal/40 bg-signal/5">
       <div className="flex flex-wrap items-start justify-between gap-4 p-5">
         <div className="min-w-0">
-          {heading ? <div className="mb-1 text-sm text-muted-foreground">{heading}</div> : null}
+          {heading ? <div className="mb-1 text-sm text-muted-foreground">{<Tx>{heading}</Tx>}</div> : null}
           <h2 className="flex items-center gap-2 font-semibold">
             <ClipboardCheck className="size-4 text-signal" />
             {list.ready}{" "}
@@ -343,7 +343,7 @@ function PriceRow({
              It follows the cargo to whoever prices it, so nobody quotes a clean
              bill for a bale that arrived soaked. */
           <Badge tone="bad" className="ml-2 align-middle">
-            {CONDITION_LABEL[row.condition ?? "DAMAGED"]}
+            {<Tx>{CONDITION_LABEL[row.condition ?? "DAMAGED"]}</Tx>}
           </Badge>
         ) : null}
         {row.darFlagged && !row.damaged ? (
@@ -396,11 +396,11 @@ function PriceRow({
       <td className="tnum px-4 py-3 text-right">
         {row.blockedReason ? (
           <span className="block max-w-56 text-left text-xs text-warning sm:ml-auto sm:text-right">
-            {t(locale, "Cannot be priced:")} {row.blockedReason}
+            {t(locale, "Cannot be priced:")} {<Tx>{row.blockedReason}</Tx>}
           </span>
         ) : (
           <>
-            <span className="font-semibold">{row.totalLabel}</span>
+            <span className="font-semibold">{<Tx>{row.totalLabel}</Tx>}</span>
             {row.totalTzsLabel ? (
               <span className="block text-xs text-muted-foreground">{row.totalTzsLabel}</span>
             ) : null}
@@ -456,7 +456,7 @@ function TypeCell({
         {!current ? <option value="">{t(locale, "Choose a type…")}</option> : null}
         {options.map((type) => (
           <option key={type} value={type}>
-            {type}
+            {<Tx>{type}</Tx>}
           </option>
         ))}
       </NativeSelect>

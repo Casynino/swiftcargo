@@ -48,8 +48,8 @@ function QuickAction({ href, label, hint }: { href: string; label: string; hint:
       href={href}
       className="focus-ring group rounded-xl border bg-card p-4 shadow-soft transition-colors hover:border-brand/40 hover:bg-secondary/50"
     >
-      <p className="font-medium group-hover:text-brand">{label}</p>
-      <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
+      <p className="font-medium group-hover:text-brand">{<Tx>{label}</Tx>}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{<Tx>{hint}</Tx>}</p>
     </Link>
   );
 }
@@ -369,7 +369,7 @@ export default async function SupportHome() {
                       <span className="shrink-0 text-right">
                         <span className="tnum block text-sm font-semibold">{slice.rows.length}</span>
                         {figure ? (
-                          <span className="tnum block text-xs text-muted-foreground">{figure}</span>
+                          <span className="tnum block text-xs text-muted-foreground">{<Tx>{figure}</Tx>}</span>
                         ) : null}
                       </span>
                     </>
@@ -505,7 +505,7 @@ export default async function SupportHome() {
                           ) : null}
                           {money.secondary ? (
                             <p className="tnum text-[11px] text-muted-foreground/70">
-                              {money.secondary}
+                              {<Tx>{money.secondary}</Tx>}
                             </p>
                           ) : null}
                         </div>

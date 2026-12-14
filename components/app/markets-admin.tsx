@@ -263,7 +263,7 @@ export function MarketsAdmin({
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    {market.category ? <Badge tone="outline">{market.category}</Badge> : null}
+                    {market.category ? <Badge tone="outline">{<Tx>{market.category}</Tx>}</Badge> : null}
                     {market.published ? null : (
                       <Badge tone="neutral">{t(locale, "unpublished")}</Badge>
                     )}

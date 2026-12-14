@@ -9,6 +9,7 @@ import { Modal } from "@/components/app/modal";
 import { SubmitButton } from "@/components/app/submit-button";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 
 /**
  * Gives a customer the six-digit code that opens their portal login, or sets a
@@ -26,7 +27,7 @@ export function CustomerCodeButton({ customerId, name, hasLogin }: { customerId:
     <>
       <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)} className="mt-1.5 gap-1.5">
         <KeyRound className="size-3.5" />
-        {label}
+        {<Tx>{label}</Tx>}
       </Button>
       {open ? (
         <Modal title={label} onClose={close} className="max-w-md">

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 /** A round number to draw the top of the axis at, so ticks land on whole values. */
 function niceMax(value: number) {
@@ -58,7 +59,7 @@ export function StackedBars({
         <div className="mt-1 flex gap-1 text-[10px] text-muted-foreground">
           {data.map((d, i) => (
             <span key={d.label} className="flex-1 truncate text-center">
-              {i % 2 === (data.length - 1) % 2 ? d.label : ""}
+              {i % 2 === (data.length - 1) % 2 ? <Tx>{d.label}</Tx> : ""}
             </span>
           ))}
         </div>
@@ -83,7 +84,7 @@ export function Legend({ colors }: { colors: Record<string, string> }) {
 /** A ranked list: the name, a bar to scale, and the number. */
 export function RankedBars({ rows, tone = "bg-brand" }: { rows: { name: string; count: number }[]; tone?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
-  if (rows.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">Nothing yet.</p>;
+  if (rows.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground"><Tx>Nothing yet.</Tx></p>;
   return (
     <ul className="space-y-3">
       {rows.map((r) => (
@@ -115,7 +116,7 @@ export function ScoreRing({ score }: { score: number }) {
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
           <p className="text-3xl font-bold leading-none tnum">{score}</p>
-          <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">out of 100</p>
+          <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><Tx>out of 100</Tx></p>
         </div>
       </div>
     </div>

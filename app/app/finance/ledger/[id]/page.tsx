@@ -25,7 +25,7 @@ const dash = "—";
 const when = (d: Date | null | undefined) => (d ? formatDateTime(d) : dash);
 const link = (href: string, text: string, mono = false) => (
   <Link href={href} className={mono ? "font-mono text-xs hover:text-brand" : "hover:text-brand"}>
-    {text}
+    {<Tx>{text}</Tx>}
   </Link>
 );
 
@@ -532,8 +532,8 @@ export default async function LedgerEntryPage({ params }: { params: Promise<{ id
                     <p className="text-xs text-muted-foreground">
                       {formatDateTime(h.at)} · {h.who}
                     </p>
-                    <p className="mt-0.5 break-words">{h.what}</p>
-                    {h.why ? <p className="mt-0.5 text-xs text-muted-foreground">{h.why}</p> : null}
+                    <p className="mt-0.5 break-words">{<Tx>{h.what}</Tx>}</p>
+                    {h.why ? <p className="mt-0.5 text-xs text-muted-foreground">{<Tx>{h.why}</Tx>}</p> : null}
                   </li>
                 ))}
               </ol>

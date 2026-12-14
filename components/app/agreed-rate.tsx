@@ -1,6 +1,7 @@
 import { Tag } from "lucide-react";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 /**
  * WHAT WAS AGREED, BESIDE WHAT THE BOOK SAYS.
  *
@@ -36,24 +37,24 @@ export function AgreedRate({
       <p className="tnum mt-1 text-muted-foreground">
         {standard !== null ? (
           <>
-            Standard{" "}
+            <Tx>Standard</Tx>{" "}
             <span className="text-foreground">
-              {currency} {standard.toFixed(2)} per CBM
+              {currency} {standard.toFixed(2)} <Tx>per CBM</Tx>
             </span>{" "}
             ·{" "}
           </>
         ) : null}
-        Agreed{" "}
+        <Tx>Agreed</Tx>{" "}
         <span className="font-semibold text-foreground">
-          {currency} {agreed.toFixed(2)} per CBM
+          {currency} {agreed.toFixed(2)} <Tx>per CBM</Tx>
         </span>
-        {standard === null ? <span> · the rate book&apos;s own figure was not recorded</span> : null}
+        {standard === null ? <span> <Tx>· the rate book&apos;s own figure was not recorded</Tx></span> : null}
         {off !== null ? (
           <>
             {" · "}
             <span className={off > 0 ? "text-success" : "text-warning"}>
               {off > 0 ? "−" : "+"}
-              {currency} {Math.abs(off).toFixed(2)} per CBM
+              {currency} {Math.abs(off).toFixed(2)} <Tx>per CBM</Tx>
             </span>
           </>
         ) : null}

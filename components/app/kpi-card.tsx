@@ -162,7 +162,7 @@ export function KpiCard({
             )}
             {suffix ? (
               <span className="ml-1 text-base font-medium text-muted-foreground">
-                {suffix}
+                <Tx>{suffix}</Tx>
               </span>
             ) : null}
           </p>

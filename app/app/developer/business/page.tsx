@@ -4,6 +4,7 @@ import { formatDate } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 
 export const metadata: Metadata = { title: "Business" };
 
@@ -13,13 +14,13 @@ function Table({ title, count, head, rows }: { title: string; count: number; hea
   return (
     <section className="overflow-hidden rounded-2xl border bg-card">
       <header className="flex items-baseline justify-between border-b px-5 py-3">
-        <h2 className="font-semibold">{title}</h2>
-        <span className="tnum text-xs text-muted-foreground">{count.toLocaleString("en-US")} in total · latest {rows.length}</span>
+        <h2 className="font-semibold">{T(title)}</h2>
+        <span className="tnum text-xs text-muted-foreground">{count.toLocaleString("en-US")} <Tx>in total · latest</Tx> {rows.length}</span>
       </header>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-            <tr>{head.map((h) => <th key={h} className="px-5 py-2 font-medium">{h}</th>)}</tr>
+            <tr>{head.map((h) => <th key={h} className="px-5 py-2 font-medium">{T(h)}</th>)}</tr>
           </thead>
           <tbody className="divide-y">
             {rows.map((r, i) => (

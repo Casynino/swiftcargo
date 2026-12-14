@@ -17,6 +17,7 @@ import {
 import { formatRelative } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 /** An audit action onto an icon and a colour, so the feed can be scanned. */
 const ACTION_STYLE: { test: RegExp; icon: LucideIcon; tone: string }[] = [
@@ -76,7 +77,7 @@ export function ActivityFeed({
     <section className={cn("flex flex-col rounded-xl border bg-card shadow-soft", className)}>
       <header className="flex items-start justify-between gap-3 border-b px-5 py-4">
         <div>
-          <h2 className="font-semibold">{title}</h2>
+          <h2 className="font-semibold">{<Tx>{title}</Tx>}</h2>
           {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
         </div>
         {href ? (

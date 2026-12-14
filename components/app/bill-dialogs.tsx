@@ -26,6 +26,8 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 type State = { error?: string; ok?: string };
 
 const SQUARE =
@@ -147,15 +149,15 @@ export function RateDialog({
         <dl className="space-y-1 rounded-lg border bg-secondary/40 px-3 py-2 text-xs">
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">{tx("Standard rate")}</dt>
-            <dd className="tnum font-medium">{standardRate !== null ? `${usd(standardRate)} per CBM` : "not recorded"}</dd>
+            <dd className="tnum font-medium">{standardRate !== null ? <><Tx values={[String(usd(standardRate))]}>{"{0} per CBM"}</Tx></> : <Tx>{"not recorded"}</Tx>}</dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">{tx("Current rate")}</dt>
-            <dd className="tnum font-medium">{appliedRate !== null ? `${usd(appliedRate)} per CBM` : "not recorded"}</dd>
+            <dd className="tnum font-medium">{appliedRate !== null ? <><Tx values={[String(usd(appliedRate))]}>{"{0} per CBM"}</Tx></> : <Tx>{"not recorded"}</Tx>}</dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">{tx("Special rate")}</dt>
-            <dd className={special ? "font-semibold text-brand" : "text-muted-foreground"}>{special ? "Yes" : "No"}</dd>
+            <dd className={special ? "font-semibold text-brand" : "text-muted-foreground"}>{special ? <Tx>{"Yes"}</Tx> : <Tx>{"No"}</Tx>}</dd>
           </div>
         </dl>
         {editable ? (
@@ -174,14 +176,14 @@ export function RateDialog({
                 }}
                 className="h-9"
               >
-                {!picked ? <option value="">— none —</option> : null}
+                {!picked ? <option value=""><Tx>— none —</Tx></option> : null}
                 {categories!.map((c) => (
                   <option key={c.name} value={c.name}>
-                    {c.name} · {usd(c.rate)}
+                    {<Tx>{c.name}</Tx>} · {usd(c.rate)}
                   </option>
                 ))}
                 {picked && !categories!.some((c) => c.name === picked) ? (
-                  <option value={picked}>{picked}</option>
+                  <option value={picked}>{<Tx>{picked}</Tx>}</option>
                 ) : null}
               </NativeSelect>
             </label>
@@ -224,7 +226,7 @@ export function RateDialog({
               <span className={off > 0 ? "text-success" : "text-warning"}>
                 {" · "}
                 {off > 0 ? "−" : "+"}
-                {usd(Math.abs(off))} per CBM against the book
+                {usd(Math.abs(off))} <Tx>per CBM against the book</Tx>
               </span>
             ) : null}
           </p>
@@ -285,7 +287,7 @@ export function DiscountDialog({
                   currency === c ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {c === "TZS" ? "TSh" : "USD"}
+                {c === "TZS" ? <Tx>{"TSh"}</Tx> : "USD"}
               </button>
             ))}
           </div>
@@ -305,7 +307,7 @@ export function DiscountDialog({
         {n > 0 ? (
           <p className="tnum text-xs text-muted-foreground">
             {currency === "TZS" ? `≈ ${usd(inUsd)} off` : rate ? `≈ TZS ${Math.round(n * rate).toLocaleString("en-US")} off` : ""}
-            {" · "}the bill is {usd(total)}
+            {" · "}<Tx>the bill is</Tx> {usd(total)}
           </p>
         ) : null}
         <Input name="reason" placeholder={tx("Why — agreed with the customer, damaged goods…")} className="h-9" />
@@ -549,14 +551,14 @@ export function CreditDialog({
           <span>{customer}</span>
           <span className="tnum text-xs text-muted-foreground">{invoiceNumber}</span>
         </p>
-        <p className="text-sm font-semibold">Release on credit · {amountLabel}</p>
+        <p className="text-sm font-semibold"><Tx>Release on credit ·</Tx> {amountLabel}</p>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           <Clock className="size-4" />
           {tx("Terms")}
           <NativeSelect name="creditDays" defaultValue={String(defaultDays)} className="h-9 w-40">
             {TERMS.map((d) => (
               <option key={d} value={d}>
-                {d} days
+                <Tx>{`${d} days`}</Tx>
               </option>
             ))}
           </NativeSelect>
@@ -647,7 +649,7 @@ export function DownloadIcon({ invoiceId, number }: { invoiceId: string; number:
     <a
       href={`/app/finance/invoices/${invoiceId}/pdf`}
       download
-      title={`Download ${number}`}
+      title={fill(tx("Download {0}"), number)}
       className={cn(SQUARE, "border-signal/40 text-signal hover:bg-signal/10")}
     >
       <Download className="size-4" />

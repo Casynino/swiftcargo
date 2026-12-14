@@ -190,7 +190,7 @@ export function CorrectExpenseDialog({
                           <option value="">{L("Uncategorised")}</option>
                           {categoryOptions.map((c) => (
                             <option key={c.id} value={c.id}>
-                              {c.name}
+                              {<Tx>{c.name}</Tx>}
                             </option>
                           ))}
                         </NativeSelect>

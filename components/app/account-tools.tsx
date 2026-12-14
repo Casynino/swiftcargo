@@ -17,6 +17,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 
 import { useT } from "@/components/app/locale-provider";
 import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 type Choice = {
   id: string;
   label: string;
@@ -65,8 +66,8 @@ export function MoveMoneyCard({
           {tx("Move money between accounts")}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Banking the day&rsquo;s cash, topping up the tin, converting dollars.
-          Neither income nor a cost — just money changing shelves.
+          <Tx>Banking the day&rsquo;s cash, topping up the tin, converting dollars.
+          Neither income nor a cost — just money changing shelves.</Tx>
         </p>
       </header>
 
@@ -89,7 +90,7 @@ export function MoveMoneyCard({
             </NativeSelect>
             {out ? (
               <p className="tnum text-xs text-muted-foreground">
-                Holds {out.balance}
+                <Tx>Holds</Tx> {out.balance}
               </p>
             ) : null}
           </div>
@@ -114,7 +115,7 @@ export function MoveMoneyCard({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="amount">
-              Amount leaving{" "}
+              <Tx>Amount leaving</Tx>{" "}
               <span className="text-muted-foreground">
                 ({out?.currency ?? ""})
               </span>
@@ -130,9 +131,9 @@ export function MoveMoneyCard({
           </div>
           <div className="space-y-2">
             <Label htmlFor="charge">
-              Bank charge{" "}
+              <Tx>Bank charge</Tx>{" "}
               <span className="text-muted-foreground">
-                ({out?.currency ?? ""}) (optional)
+                ({out?.currency ?? ""}<Tx>) (optional)</Tx>
               </span>
             </Label>
             <Input
@@ -148,11 +149,11 @@ export function MoveMoneyCard({
 
         <div className="space-y-2">
           <Label htmlFor="amountArrived">
-            Amount that arrived{" "}
+            <Tx>Amount that arrived</Tx>{" "}
             <span className="text-muted-foreground">
               {converting
-                ? `(in ${into?.currency}) — required, the rate is yours`
-                : "(blank = the amount above, less the charge)"}
+                ? <><Tx values={[String(into?.currency)]}>{"(in {0}) — required, the rate is yours"}</Tx></>
+                : <Tx>{"(blank = the amount above, less the charge)"}</Tx>}
             </span>
           </Label>
           <Input
@@ -237,7 +238,7 @@ export function CountTheCashCard({ tins }: { tins: Choice[] }) {
 
         <div className="space-y-2">
           <Label htmlFor="counted">
-            Counted{" "}
+            <Tx>Counted</Tx>{" "}
             <span className="text-muted-foreground">
               ({tin?.currency ?? ""})
             </span>
@@ -252,7 +253,7 @@ export function CountTheCashCard({ tins }: { tins: Choice[] }) {
           />
           {tin ? (
             <p className="tnum text-xs text-muted-foreground">
-              The ledger says {tin.balance}.
+              <Tx>The ledger says</Tx> {tin.balance}.
             </p>
           ) : null}
         </div>
@@ -310,7 +311,7 @@ export function OpeningBalanceForm({
           onClick={() => setOpen(true)}
           className="text-xs text-brand hover:underline"
         >
-          {isSet ? "Change" : "Set the opening balance"}
+          {isSet ? <Tx>{"Change"}</Tx> : <Tx>{"Set the opening balance"}</Tx>}
         </button>
       </div>
     );
@@ -324,7 +325,7 @@ export function OpeningBalanceForm({
         type="number"
         step="0.01"
         defaultValue={isSet ? current : ""}
-        placeholder={`What was in it (${currency})`}
+        placeholder={fill(tx("What was in it ({0})"), currency)}
         required
       />
       <Input name="on" type="date" aria-label={tx("As of")} />

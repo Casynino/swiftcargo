@@ -35,6 +35,7 @@ import { requirePermission } from "@/lib/session";
 import { localeOf } from "@/lib/viewer-locale";
 
 import { primeLocale } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Issues & Claims" };
 
 /**
@@ -411,7 +412,7 @@ export default async function ExceptionsPage({
           <p className="flex items-center gap-2 text-sm">
             <Search className="h-4 w-4 text-muted-foreground" />
             {t(locale, "Showing cases on")}{" "}
-            <span className="tnum font-mono font-semibold">{focusLabel}</span>
+            <span className="tnum font-mono font-semibold">{<Tx>{focusLabel}</Tx>}</span>
           </p>
           <Link
             href={queryHref(set, group, "")}

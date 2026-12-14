@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { distinctMark } from "@/lib/customer-name";
+import { Tx } from "@/components/app/tx";
 
 type Match = {
   id: string;
@@ -83,7 +84,7 @@ export function CustomerPicker({
   if (chosen) {
     return (
       <div className="space-y-2">
-        <Label>{label}</Label>
+        <Label>{<Tx>{label}</Tx>}</Label>
         <input type="hidden" name={name} value={chosen.id} />
         <div className="flex items-start gap-3 rounded-md border bg-secondary/40 p-3">
           <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />
@@ -113,7 +114,7 @@ export function CustomerPicker({
 
   return (
     <div className="space-y-2" ref={boxRef}>
-      <Label htmlFor={`${name}-search`}>{label}</Label>
+      <Label htmlFor={`${name}-search`}>{<Tx>{label}</Tx>}</Label>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -171,7 +172,7 @@ export function CustomerPicker({
         ) : null}
       </div>
       <p className={cn("text-xs text-muted-foreground", pending && "opacity-60")}>
-        {pending ? t("Searching…") : (hint ?? t("Type at least two characters."))}
+        {pending ? t("Searching…") : (hint != null ? <Tx>{hint}</Tx> : t("Type at least two characters."))}
       </p>
     </div>
   );

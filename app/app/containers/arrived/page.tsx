@@ -494,7 +494,7 @@ export default async function ArrivedContainersPage({
         <p className="text-sm text-muted-foreground">
           <span className="font-medium text-foreground">{shown.length}</span>{" "}
           {t(locale, shown.length === 1 ? "container" : "containers")} ·{" "}
-          {totals.cargo} {t(locale, "cargo")} · {totals.cbm.toFixed(1)} CBM
+          {totals.cargo} {t(locale, "cargo")} · {totals.cbm.toFixed(1)} <Tx>CBM</Tx>
         </p>
       ) : (
         <dl
@@ -510,7 +510,7 @@ export default async function ArrivedContainersPage({
           {cells.map((tile) => (
             <div key={tile.k} className="min-w-0 bg-card px-4 py-4">
               <dt className="truncate text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                {tile.k}
+                {<Tx>{tile.k}</Tx>}
               </dt>
               <dd
                 className={cn(
@@ -519,7 +519,7 @@ export default async function ArrivedContainersPage({
                   tile.tone
                 )}
               >
-                {tile.main}
+                {<Tx>{tile.main}</Tx>}
               </dd>
               <p className="tnum mt-0.5 truncate text-xs text-muted-foreground">
                 <Tx>{tile.sub}</Tx>

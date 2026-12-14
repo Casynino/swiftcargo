@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { runPayrollNow, type ActionState } from "@/lib/actions/payroll";
 import { t, type Locale } from "@/lib/i18n";
+import { Tx } from "@/components/app/tx";
 
 const MONTHS = [
   "January",
@@ -67,7 +68,7 @@ export function PayrollRunNow({
             {t(locale, "Run this month yourself")}
           </p>
           <p className="mt-1 text-xs leading-snug text-muted-foreground">
-            {headcount} {t(locale, "staff on the register")} · {totalLabel}{" "}
+            {headcount} {t(locale, "staff on the register")} · {<Tx>{totalLabel}</Tx>}{" "}
             {t(locale, "leaves the account you choose, as one salaries expense.")}
           </p>
         </div>
@@ -109,7 +110,7 @@ export function PayrollRunNow({
               <NativeSelect id="runNowYear" name="year" defaultValue={String(defaultYear)}>
                 {[defaultYear, defaultYear - 1].map((y) => (
                   <option key={y} value={y}>
-                    {y}
+                    {<Tx>{y}</Tx>}
                   </option>
                 ))}
               </NativeSelect>
@@ -122,7 +123,7 @@ export function PayrollRunNow({
                 </option>
                 {accounts.map((account) => (
                   <option key={account.id} value={account.id}>
-                    {account.name}
+                    {<Tx>{account.name}</Tx>}
                   </option>
                 ))}
               </NativeSelect>

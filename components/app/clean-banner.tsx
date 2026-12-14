@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 /**
  * THE BANNER AT THE TOP OF A HOME SCREEN, KEPT TO WHAT IT IS FOR.
@@ -70,14 +71,14 @@ export function CleanBanner({
                 : "text-lg tracking-[0.28em] sm:text-4xl sm:tracking-[0.3em]"
             )}
           >
-            {title}
+            {<Tx>{title}</Tx>}
           </h1>
           <span aria-hidden className="hidden h-px w-10 bg-[#e3b341]/80 sm:block" />
         </div>
         {kicker ? (
-          <p className="mt-1.5 text-[10px] sm:mt-2.5 sm:text-[11px] font-semibold uppercase tracking-[0.32em] text-[#e3b341]">{kicker}</p>
+          <p className="mt-1.5 text-[10px] sm:mt-2.5 sm:text-[11px] font-semibold uppercase tracking-[0.32em] text-[#e3b341]">{<Tx>{kicker}</Tx>}</p>
         ) : null}
-        {line ? <p className={cn("tnum mt-1 text-xs text-white/70 sm:mt-1.5 sm:text-sm", lineFromSm && "max-sm:hidden")}>{line}</p> : null}
+        {line ? <p className={cn("tnum mt-1 text-xs text-white/70 sm:mt-1.5 sm:text-sm", lineFromSm && "max-sm:hidden")}>{<Tx>{line}</Tx>}</p> : null}
         {children ? <div className="mt-4 flex flex-wrap items-center justify-center gap-2">{children}</div> : null}
       </div>
     </section>

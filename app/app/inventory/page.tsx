@@ -46,6 +46,7 @@ import { cargoTypeOptions } from "@/lib/valuation";
 import { requirePermission } from "@/lib/session";
 
 import { P, primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Warehouse floor" };
 
 /*
@@ -516,7 +517,7 @@ export default async function InventoryPage({
             <option value="">{T("Any cargo type")}</option>
             {categories.map((name) => (
               <option key={name} value={name}>
-                {name}
+                {<Tx>{name}</Tx>}
               </option>
             ))}
           </NativeSelect>
@@ -599,7 +600,7 @@ export default async function InventoryPage({
                       somebody to price on the wrong one. It is still on the
                       consignment, where a claim needs it. */}
                   <TableHead className="text-right">{T("Pieces")}</TableHead>
-                  <TableHead className="text-right">CBM</TableHead>
+                  <TableHead className="text-right"><Tx>CBM</Tx></TableHead>
                   <TableHead>{T("Proof")}</TableHead>
                   {/* "Received in China" on the Guangzhou floor is every row
                       saying the name of the page. It is the customer's sentence,
@@ -777,7 +778,7 @@ export default async function InventoryPage({
                             />
                             {told.get(item.id) ? (
                               <span className="text-xs text-muted-foreground">
-                                {told.get(item.id)!.what}
+                                {<Tx>{told.get(item.id)!.what}</Tx>}
                                 <span className="tnum block">
                                   {told.get(item.id)!.when} · {told.get(item.id)!.by}
                                 </span>

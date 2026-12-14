@@ -5,6 +5,7 @@ import { Printer } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Tx } from "@/components/app/tx";
 
 export function PrintButton({
   label = "Print",
@@ -22,7 +23,7 @@ export function PrintButton({
       className={cn("print:hidden", className)}
     >
       <Printer />
-      {label}
+      <Tx>{label}</Tx>
     </Button>
   );
 }

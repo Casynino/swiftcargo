@@ -12,6 +12,8 @@ import { requirePermission } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 export const metadata: Metadata = { title: "Container finances" };
 
 const fmt = (n: number) =>
@@ -83,7 +85,7 @@ export default async function ContainerFinancesPage() {
                       <span className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         <Ship className="size-3" />
                         {c.from}
-                        {when ? ` · ${formatDate(when)}` : ""} · {c.cargo} consignments
+                        {when ? ` · ${formatDate(when)}` : ""} · {c.cargo} <Tx>consignments</Tx>
                         <Badge
                           tone={
                             c.status === "ARRIVED" || c.status === "CLOSED"
@@ -93,7 +95,7 @@ export default async function ContainerFinancesPage() {
                                 : "warn"
                           }
                         >
-                          {CONTAINER_STATUS_LABELS[c.status]}
+                          {<Tx>{CONTAINER_STATUS_LABELS[c.status]}</Tx>}
                         </Badge>
                       </span>
                     </td>
@@ -105,7 +107,7 @@ export default async function ContainerFinancesPage() {
                       {fmt(c.profit.tzs)}
                     </td>
                     <td className="p-0">
-                      <Link href={href} className="flex items-center justify-center px-3 py-3 text-muted-foreground hover:text-foreground" aria-label={`Open ${c.reference}`}>
+                      <Link href={href} className="flex items-center justify-center px-3 py-3 text-muted-foreground hover:text-foreground" aria-label={fill(T("Open {0}"), c.reference)}>
                         <ChevronRight className="size-4" />
                       </Link>
                     </td>

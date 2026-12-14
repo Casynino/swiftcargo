@@ -9,6 +9,7 @@ import { useEscape } from "@/components/app/use-escape";
 import { Button } from "@/components/ui/button";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 
 /** A filter that applies the moment it changes — no Search press. */
 export function AutoSelect({
@@ -32,7 +33,7 @@ export function AutoSelect({
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>
-          {o.label}
+          {<Tx>{o.label}</Tx>}
         </option>
       ))}
     </select>

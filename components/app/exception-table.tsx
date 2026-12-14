@@ -312,7 +312,7 @@ function ExceptionCard({
       ) : null}
       <p className="truncate text-sm">{record.customerName ?? "—"}</p>
       <p className="line-clamp-2 text-xs text-muted-foreground">
-        {record.cargo?.description ?? record.title}
+        {record.cargo?.description ?? <Tx>{record.title}</Tx>}
       </p>
 
       {record.cargo ? (
@@ -430,7 +430,7 @@ function ExceptionRow({
         </td>
 
         <td className="hidden max-w-[14rem] truncate px-3 py-1.5 xl:table-cell">
-          {record.cargo?.description ?? record.title}
+          {record.cargo?.description ?? <Tx>{record.title}</Tx>}
         </td>
 
         {/* The number that decides whether this is a search or a claim. */}
@@ -618,7 +618,7 @@ function Panel({
     <section className="rounded-lg border bg-card p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {title}
+          {<Tx>{title}</Tx>}
         </h4>
         {aside}
       </div>

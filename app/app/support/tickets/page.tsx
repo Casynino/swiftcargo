@@ -277,11 +277,11 @@ export default async function TicketsPage({
 
         <p className="text-xs text-muted-foreground">
           {listCount === 0
-            ? "Nothing matches."
+            ? <Tx>{"Nothing matches."}</Tx>
             : pages > 1
-              ? `Showing ${firstOnPage}–${lastOnPage} of ${listCount} ${listCount === 1 ? "ticket" : "tickets"}`
-              : `${listCount} ${listCount === 1 ? "ticket" : "tickets"}`}
-          {filtered ? " · filtered · " : ""}
+              ? <Tx>{`Showing ${firstOnPage}–${lastOnPage} of ${listCount} ${listCount === 1 ? "ticket" : "tickets"}`}</Tx>
+              : <Tx>{`${listCount} ${listCount === 1 ? "ticket" : "tickets"}`}</Tx>}
+          {filtered ? <> · <Tx>filtered</Tx> · </> : ""}
           {filtered ? (
             <Link
               href={link({ q: undefined, priority: undefined })}
@@ -330,14 +330,14 @@ export default async function TicketsPage({
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <Badge tone={PRIORITY_TONE[ticket.priority]}>
-                      {ticket.priority.toLowerCase()}
+                      <Tx>{ticket.priority.toLowerCase()}</Tx>
                     </Badge>
                     <Badge tone={STATUS_TONE[ticket.status]}>
                       <Tx>{STATUS_LABEL[ticket.status]}</Tx>
                     </Badge>
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {ticket.assignedTo?.name ?? "Unassigned"} ·{" "}
+                    {ticket.assignedTo?.name ?? <Tx>{"Unassigned"}</Tx>} ·{" "}
                     {formatRelative(ticket.lastMessageAt)}
                   </p>
                 </Link>
@@ -398,7 +398,7 @@ export default async function TicketsPage({
                     </TableCell>
                     <TableCell>
                       <Badge tone={PRIORITY_TONE[ticket.priority]}>
-                        {ticket.priority.toLowerCase()}
+                        <Tx>{ticket.priority.toLowerCase()}</Tx>
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -407,7 +407,7 @@ export default async function TicketsPage({
                       </Badge>
                     </TableCell>
                     <TableCell className="hidden text-sm text-muted-foreground xl:table-cell">
-                      {ticket.assignedTo?.name ?? "Unassigned"}
+                      {ticket.assignedTo?.name ?? <Tx>{"Unassigned"}</Tx>}
                     </TableCell>
                     <TableCell
                       className="text-right text-xs text-muted-foreground"
@@ -430,20 +430,20 @@ export default async function TicketsPage({
               href={link({ page: page === 2 ? undefined : String(page - 1) })}
               className="focus-ring rounded-md border bg-card px-3 py-1.5 text-xs font-medium hover:bg-secondary"
             >
-              ← Previous
+              <Tx>← Previous</Tx>
             </Link>
           ) : (
             <span />
           )}
           <span className="text-xs text-muted-foreground">
-            Page {page} of {pages}
+            <Tx>Page</Tx> {page} <Tx>of</Tx> {pages}
           </span>
           {page < pages ? (
             <Link
               href={link({ page: String(page + 1) })}
               className="focus-ring rounded-md border bg-card px-3 py-1.5 text-xs font-medium hover:bg-secondary"
             >
-              Next →
+              <Tx>Next →</Tx>
             </Link>
           ) : (
             <span />

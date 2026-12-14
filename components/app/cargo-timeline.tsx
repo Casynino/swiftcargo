@@ -94,12 +94,12 @@ export function CargoTimeline({
                     {stamp.by ? ` · ${stamp.by}` : ""}
                   </>
                 ) : (
-                  meta.where
+                  <Tx>{meta.where}</Tx>
                 )}
               </p>
               {stamp?.reason ? (
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {stamp.reason}
+                  <Tx>{stamp.reason}</Tx>
                 </p>
               ) : null}
             </div>

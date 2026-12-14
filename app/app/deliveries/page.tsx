@@ -12,6 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Deliveries" };
 
 const TONE: Record<string, "neutral" | "progress" | "good" | "warn" | "bad"> = {
@@ -74,7 +75,7 @@ export default async function DeliveriesPage() {
                         {request.cargo.reference}
                       </Link>
                       <Badge tone={TONE[request.status]}>
-                        {request.status.replace(/_/g, " ").toLowerCase()}
+                        <Tx>{request.status.replace(/_/g, " ").toLowerCase()}</Tx>
                       </Badge>
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -83,7 +84,7 @@ export default async function DeliveriesPage() {
                     <p className="mt-2 text-sm">{request.address}</p>
                     {request.preferredDate ? (
                       <p className="mt-1 text-xs text-muted-foreground">
-                        Preferred: {formatDate(request.preferredDate)}
+                        <Tx>Preferred:</Tx> {formatDate(request.preferredDate)}
                       </p>
                     ) : null}
                     {request.notes ? (
@@ -95,7 +96,7 @@ export default async function DeliveriesPage() {
                   <p className="tnum text-sm font-medium">
                     {request.charge
                       ? formatMoney(request.charge, request.currency)
-                      : "No charge set"}
+                      : <Tx>{"No charge set"}</Tx>}
                   </p>
                 </div>
 
@@ -138,7 +139,7 @@ export default async function DeliveriesPage() {
                   </span>
                 </span>
                 <Badge tone={TONE[request.status]}>
-                  {request.status.toLowerCase()}
+                  <Tx>{request.status.toLowerCase()}</Tx>
                 </Badge>
               </li>
             ))}

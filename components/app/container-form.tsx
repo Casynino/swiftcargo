@@ -13,6 +13,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 const TYPES = [
   ["HQ_40", "40' High cube", 67],
   ["GP_40", "40' General purpose", 65],
@@ -73,7 +74,7 @@ export function ContainerForm({ nextReference }: { nextReference: string }) {
             >
               {TYPES.map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {<Tx>{label}</Tx>}
                 </option>
               ))}
             </NativeSelect>

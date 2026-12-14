@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { t, type Locale } from "@/lib/i18n";
+import { Tx } from "@/components/app/tx";
 
 export type StickerData = {
   reference: string;
@@ -71,10 +72,10 @@ export function CargoSticker({ data, locale = "en" }: { data: StickerData; local
               className="font-bold uppercase leading-none tracking-widest"
               style={{ fontSize: "10pt" }}
             >
-              Swift Cargo
+              <Tx>Swift Cargo</Tx>
             </p>
             <p className="leading-none" style={{ fontSize: "6pt", marginTop: "1mm" }}>
-              Guangzhou → Dar es Salaam
+              <Tx>Guangzhou → Dar es Salaam</Tx>
             </p>
           </div>
         </div>

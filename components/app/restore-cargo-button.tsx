@@ -6,6 +6,7 @@ import { RotateCcw } from "lucide-react";
 import { FormMessage } from "@/components/app/form-message";
 import { SubmitButton } from "@/components/app/submit-button";
 import { restoreCargo, type RestoreState } from "@/lib/actions/deleted-records";
+import { Tx } from "@/components/app/tx";
 
 /** Puts a deleted consignment back, from the deleted-records screen. */
 export function RestoreCargoButton({
@@ -22,7 +23,7 @@ export function RestoreCargoButton({
       <input type="hidden" name="cargoId" value={cargoId} />
       <SubmitButton variant="outline" size="sm" pendingLabel="Restoring…">
         <RotateCcw />
-        Restore {reference}
+        <Tx>Restore</Tx> {reference}
       </SubmitButton>
       <FormMessage error={state.error} ok={state.ok} />
     </form>

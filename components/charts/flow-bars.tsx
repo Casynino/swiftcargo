@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 /**
  * What came in against what went out, per day.
@@ -27,11 +28,11 @@ export function FlowBars({
       <div className="mb-3 flex items-center gap-4 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span className="size-1.5 rounded-full bg-chart-2" />
-          {inLabel}
+          <Tx>{inLabel}</Tx>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="size-1.5 rounded-full bg-chart-3" />
-          {outLabel}
+          <Tx>{outLabel}</Tx>
         </span>
       </div>
 
@@ -57,7 +58,7 @@ export function FlowBars({
       <div className="mt-2 flex gap-2 text-[11px] text-muted-foreground">
         {data.map((d, i) => (
           <span key={`${d.label}-l-${i}`} className="flex-1 truncate text-center">
-            {d.label}
+            {<Tx>{d.label}</Tx>}
           </span>
         ))}
       </div>

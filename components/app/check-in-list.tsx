@@ -33,6 +33,8 @@ import { cn } from "@/lib/utils";
 import { distinctMark } from "@/lib/customer-name";
 
 import { Tx } from "@/components/app/tx";
+import { useT } from "@/components/app/locale-provider";
+import { fill } from "@/lib/i18n";
 export type CheckInRow = {
   id: string;
   reference: string;
@@ -158,6 +160,7 @@ export function CheckInList({
   canAmend: boolean;
   /** May this desk sign the box off over cargo nobody counted? */
 }) {
+  const say = useT();
   /* Everything still open starts ticked — the common case is one answer for
      the whole container, and unticking the few that do not apply is less
      work than ticking eighty-eight of ninety by hand. */
@@ -224,8 +227,8 @@ export function CheckInList({
       <div className="sticky top-2 z-20 flex flex-wrap items-center gap-3 rounded-xl border bg-card/95 p-4 shadow-soft backdrop-blur">
         <div className="flex-1">
           <p className="tnum text-sm font-medium">
-            {checked} of {rows.length} checked
-            {flagged > 0 ? ` · ${flagged} flagged` : ""}
+            {checked} <Tx>of</Tx> {rows.length} <Tx>checked</Tx>
+            {flagged > 0 ? <> · <Tx values={[String(flagged)]}>{"{0} flagged"}</Tx></> : ""}
           </p>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
             <div
@@ -246,7 +249,7 @@ export function CheckInList({
                 onClick={() => setPicked(new Set())}
                 disabled={pickedOpen.length === 0}
               >
-                Clear
+                <Tx>Clear</Tx>
               </Button>
               <AcceptPicked
                 cargoIds={pickedOpen.map((r) => r.id)}
@@ -293,28 +296,28 @@ export function CheckInList({
                       type="checkbox"
                       checked={allOpenPicked}
                       onChange={toggleAll}
-                      aria-label="Pick every unchecked row"
+                      aria-label={say("Pick every unchecked row")}
                       className="size-4 accent-[var(--brand)]"
                     />
                   ) : null}
                 </th>
-                <th className="px-3 py-2 font-medium">Tracking</th>
-                <th className="px-3 py-2 font-medium">Customer</th>
-                <th className="px-3 py-2 font-medium">Goods</th>
+                <th className="px-3 py-2 font-medium"><Tx>Tracking</Tx></th>
+                <th className="px-3 py-2 font-medium"><Tx>Customer</Tx></th>
+                <th className="px-3 py-2 font-medium"><Tx>Goods</Tx></th>
                 <th className="hidden px-3 py-2 font-medium lg:table-cell">
-                  Type
+                  <Tx>Type</Tx>
                 </th>
-                <th className="px-3 py-2 text-right font-medium">Expected</th>
+                <th className="px-3 py-2 text-right font-medium"><Tx>Expected</Tx></th>
                 <th className="whitespace-nowrap px-3 py-2 text-right font-medium">
-                  Counted as
+                  <Tx>Counted as</Tx>
                 </th>
                 <th className="hidden px-3 py-2 font-medium md:table-cell">
-                  Proof
+                  <Tx>Proof</Tx>
                 </th>
                 <th className="hidden px-3 py-2 font-medium md:table-cell">
-                  Status
+                  <Tx>Status</Tx>
                 </th>
-                <th className="w-28 px-3 py-2 text-center font-medium">Check</th>
+                <th className="w-28 px-3 py-2 text-center font-medium"><Tx>Check</Tx></th>
                 <th className="w-16 px-3 py-2" />
               </tr>
             </thead>
@@ -372,7 +375,7 @@ function AcceptPicked({
       ))}
       <SubmitButton size="sm" pendingLabel="Checking in…" disabled={cargoIds.length === 0}>
         <CheckCheck />
-        Check in {cargoIds.length} picked
+        <Tx>Check in</Tx> {cargoIds.length} <Tx>picked</Tx>
       </SubmitButton>
       {state.error ? (
         <p className="mt-1 text-xs text-destructive">{state.error}</p>
@@ -402,6 +405,7 @@ function CheckInRowView({
   picked: boolean;
   onPick?: () => void;
 }) {
+  const say = useT();
   const [expanded, setExpanded] = useState(false);
   const [counting, setCounting] = useState(false);
   const [flagging, setFlagging] = useState(false);
@@ -441,7 +445,7 @@ function CheckInRowView({
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              aria-label={`Details for ${row.reference}`}
+              aria-label={fill(say("Details for {0}"), row.reference)}
               className="focus-ring rounded p-0.5 text-muted-foreground hover:text-foreground"
             >
               <ChevronRight
@@ -454,7 +458,7 @@ function CheckInRowView({
               type="checkbox"
               checked={picked}
               onChange={onPick}
-              aria-label={`Pick ${row.reference}`}
+              aria-label={fill(say("Pick {0}"), row.reference)}
               className="ml-1 size-4 accent-[var(--brand)]"
             />
           ) : null}
@@ -509,7 +513,7 @@ function CheckInRowView({
         </td>
 
         <td className="tnum px-3 py-2 text-right">
-          {row.expectedPackages} pkg
+          {row.expectedPackages} <Tx>pkg</Tx>
           <span className="block text-xs text-muted-foreground">
             {row.expectedCbm ?? "—"}
           </span>
@@ -517,15 +521,15 @@ function CheckInRowView({
 
         <td className="tnum px-3 py-2 text-right">
           {row.missing ? (
-            <span className="text-destructive">not here</span>
+            <span className="text-destructive"><Tx>not here</Tx></span>
           ) : done ? (
             <>
               <span className={short !== 0 ? "font-semibold text-warning" : ""}>
-                {row.arrivedPackages} pkg
+                {row.arrivedPackages} <Tx>pkg</Tx>
               </span>
               {short !== 0 ? (
                 <span className="block text-xs text-warning">
-                  {short > 0 ? `${short} short` : `${-short} over`}
+                  {short > 0 ? <><Tx values={[String(short)]}>{"{0} short"}</Tx></> : <><Tx values={[String(-short)]}>{"{0} over"}</Tx></>}
                 </span>
               ) : (
                 <span className="block text-xs text-muted-foreground">
@@ -534,7 +538,7 @@ function CheckInRowView({
               )}
             </>
           ) : (
-            <span className="text-muted-foreground">not checked</span>
+            <span className="text-muted-foreground"><Tx>not checked</Tx></span>
           )}
         </td>
 
@@ -555,23 +559,23 @@ function CheckInRowView({
               to know which bale they are being asked to vouch for. */}
           {row.added ? (
             <Badge tone="warn" className="mr-1">
-              Added here
+              <Tx>Added here</Tx>
             </Badge>
           ) : null}
           {row.missing ? (
-            <Badge tone="bad">Missing</Badge>
+            <Badge tone="bad"><Tx>Missing</Tx></Badge>
           ) : row.damaged ? (
             /* Read before "short" and before "verified": a bale that came off
                wet is the fact about it, whatever else is true. */
-            <Badge tone="bad">{CONDITION_LABEL[row.condition ?? "DAMAGED"]}</Badge>
+            <Badge tone="bad">{<Tx>{CONDITION_LABEL[row.condition ?? "DAMAGED"]}</Tx>}</Badge>
           ) : row.verified ? (
-            <Badge tone="good">Verified</Badge>
+            <Badge tone="good"><Tx>Verified</Tx></Badge>
           ) : row.discrepancy ? (
-            <Badge tone="warn">Short</Badge>
+            <Badge tone="warn"><Tx>Short</Tx></Badge>
           ) : done ? (
-            <Badge tone="progress">Counted</Badge>
+            <Badge tone="progress"><Tx>Counted</Tx></Badge>
           ) : (
-            <Badge tone="neutral">On the water list</Badge>
+            <Badge tone="neutral"><Tx>On the water list</Tx></Badge>
           )}
         </td>
 
@@ -601,7 +605,7 @@ function CheckInRowView({
                   setFlagging(false);
                 }}
                 aria-expanded={counting}
-                title="The count is different"
+                title={say("The count is different")}
                 className="focus-ring inline-flex size-8 items-center justify-center rounded-md border text-brand hover:bg-brand/5"
               >
                 <Scale className="size-4" />
@@ -613,7 +617,7 @@ function CheckInRowView({
                   setCounting(false);
                 }}
                 aria-expanded={flagging}
-                title="Something is wrong"
+                title={say("Something is wrong")}
                 className="focus-ring inline-flex size-8 items-center justify-center rounded-md border text-destructive hover:bg-destructive/5"
               >
                 <AlertTriangle className="size-4" />
@@ -633,18 +637,18 @@ function CheckInRowView({
                   setFlagging(false);
                 }}
                 aria-expanded={moving}
-                title="It came off a different box, or off none"
+                title={say("It came off a different box, or off none")}
                 className="focus-ring inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-secondary"
               >
                 <ArrowRightLeft className="size-3" />
-                Move
+                <Tx>Move</Tx>
               </button>
             ) : null}
             <Link
               href={`/app/cargo/${row.id}`}
               className="text-sm font-medium text-primary hover:underline"
             >
-              Open
+              <Tx>Open</Tx>
             </Link>
           </span>
         </td>
@@ -663,23 +667,23 @@ function CheckInRowView({
           <td colSpan={11} className="px-6 py-3 text-xs text-muted-foreground">
             <div className="flex flex-wrap gap-x-8 gap-y-1">
               <span>
-                Guangzhou counted{" "}
+                <Tx>Guangzhou counted</Tx>{" "}
                 <span className="tnum text-foreground">
-                  {row.expectedPackages} packages
+                  {row.expectedPackages} <Tx>packages</Tx>
                 </span>
                 {row.expectedPieces > 0
-                  ? `, ${row.expectedPieces} pieces`
+                  ? <>, <Tx values={[String(row.expectedPieces)]}>{"{0} pieces"}</Tx></>
                   : ""}
                 {row.expectedWeight ? `, ${row.expectedWeight}` : ""}
                 {row.expectedCbm ? `, ${row.expectedCbm}` : ""}
               </span>
               {done ? (
                 <span>
-                  Dar counted{" "}
+                  <Tx>Dar counted</Tx>{" "}
                   <span className="tnum text-foreground">
-                    {row.arrivedPackages} packages
+                    {row.arrivedPackages} <Tx>packages</Tx>
                   </span>
-                  {row.arrivedPieces ? `, ${row.arrivedPieces} pieces` : ""}
+                  {row.arrivedPieces ? <>, <Tx values={[String(row.arrivedPieces)]}>{"{0} pieces"}</Tx></> : ""}
                   {row.arrivedWeight ? `, ${row.arrivedWeight}` : ""}
                   {row.arrivedCbm ? `, ${row.arrivedCbm}` : ""}
                 </span>
@@ -691,7 +695,7 @@ function CheckInRowView({
 
       {counting ? (
         <RowDialog
-          title={`${row.reference} — the count Dar made`}
+          title={fill(say("{0} — the count Dar made"), row.reference)}
           subtitle={row.customer}
           onClose={() => setCounting(false)}
           wide
@@ -708,7 +712,7 @@ function CheckInRowView({
 
       {moving ? (
         <RowDialog
-          title={`${row.reference} — move it`}
+          title={fill(say("{0} — move it"), row.reference)}
           subtitle={row.customer}
           onClose={() => setMoving(false)}
         >
@@ -723,15 +727,15 @@ function CheckInRowView({
 
       {flagging ? (
         <RowDialog
-          title={`${row.reference} — something is wrong`}
+          title={fill(say("{0} — something is wrong"), row.reference)}
           subtitle={row.customer}
           onClose={() => setFlagging(false)}
         >
           <p className="mb-3 text-sm text-muted-foreground">
-            It did not come off the container, or it came off damaged. Either
+            <Tx>It did not come off the container, or it came off damaged. Either
             opens a case naming what was expected against what arrived — and
             they are not the same answer: missing means it is not here, damaged
-            means it is here and hurt.
+            means it is here and hurt.</Tx>
           </p>
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <MissingCargoButton cargoId={row.id} reference={row.reference} />
@@ -739,13 +743,13 @@ function CheckInRowView({
               href={`/app/exceptions?cargo=${row.id}`}
               className="text-sm font-medium text-primary hover:underline"
             >
-              Raise a different issue
+              <Tx>Raise a different issue</Tx>
             </Link>
           </div>
           <div className="rounded-lg border bg-card p-4">
             <p className="mb-3 flex items-center gap-2 text-sm font-medium">
               <PackageOpen className="size-4 text-destructive" />
-              It is here and it is damaged
+              <Tx>It is here and it is damaged</Tx>
             </p>
             <DamageTag
               cargoId={row.id}
@@ -773,6 +777,7 @@ function CargoTypeCell({
   current: string;
   options: string[];
 }) {
+  const say = useT();
   const [state, action] = useActionState<ActionState, FormData>(
     setCheckInCargoType,
     {}
@@ -790,16 +795,16 @@ function CargoTypeCell({
         key={current}
         name="cargoType"
         defaultValue={current}
-        aria-label={`Cargo type for ${reference}`}
+        aria-label={fill(say("Cargo type for {0}"), reference)}
         className={cn("h-8 min-w-40 text-xs", !current && "border-warning text-warning")}
         onChange={(event) => {
           if (event.currentTarget.value) formRef.current?.requestSubmit();
         }}
       >
-        {!current ? <option value="">Choose a type…</option> : null}
+        {!current ? <option value=""><Tx>Choose a type…</Tx></option> : null}
         {list.map((type) => (
           <option key={type} value={type}>
-            {type}
+            {<Tx>{type}</Tx>}
           </option>
         ))}
       </NativeSelect>

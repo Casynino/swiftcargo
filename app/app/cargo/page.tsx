@@ -204,7 +204,7 @@ export default async function CargoPage({
           <option value="">{T("Any status")}</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {CARGO_STATUS_META[s].label}
+              {<Tx>{CARGO_STATUS_META[s].label}</Tx>}
             </option>
           ))}
         </NativeSelect>
@@ -237,7 +237,7 @@ export default async function CargoPage({
                 <TableHead className="hidden lg:table-cell">{T("Description")}</TableHead>
                 <TableHead className="hidden md:table-cell">{T("Container")}</TableHead>
                 <TableHead className="text-right">{T("Pkgs")}</TableHead>
-                <TableHead className="text-right">CBM</TableHead>
+                <TableHead className="text-right"><Tx>CBM</Tx></TableHead>
                 <TableHead>{T("Status")}</TableHead>
                 <TableHead className="hidden xl:table-cell">{T("Booked")}</TableHead>
               </TableRow>

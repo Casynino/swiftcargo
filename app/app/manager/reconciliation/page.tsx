@@ -405,7 +405,7 @@ export default async function ManagerReconciliation({
               <option value="">{t(locale, "All accounts")}</option>
               {queue.accounts.map((account) => (
                 <option key={account.id} value={account.id}>
-                  {account.name}
+                  {<Tx>{account.name}</Tx>}
                 </option>
               ))}
             </NativeSelect>
@@ -421,7 +421,7 @@ export default async function ManagerReconciliation({
               <option value="">{t(locale, "Anyone")}</option>
               {queue.people.map((person) => (
                 <option key={person.id} value={person.id}>
-                  {person.name}
+                  {<Tx>{person.name}</Tx>}
                 </option>
               ))}
             </NativeSelect>

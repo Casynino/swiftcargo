@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 
 import { primeLocale, T } from "@/lib/server-t";
 import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 export const metadata: Metadata = { title: "Closed containers" };
 
 /**
@@ -186,7 +187,7 @@ export default async function ClosedContainersPage() {
                   <TableCell className="tnum text-right text-sm">
                     {row.cargo}
                     <span className="block text-xs text-muted-foreground">
-                      {row.customers} customer{row.customers === 1 ? "" : "s"}
+                      {row.customers} <Tx>{row.customers === 1 ? "customer" : "customers"}</Tx>
                     </span>
                   </TableCell>
                   <TableCell className="tnum text-right text-sm">
@@ -223,7 +224,7 @@ export default async function ClosedContainersPage() {
                     <Link
                       href={`/app/containers/${row.container.id}`}
                       className="flex items-center justify-center px-3 py-3 text-muted-foreground"
-                      aria-label={`Open ${row.container.reference}`}
+                      aria-label={fill(T("Open {0}"), row.container.reference)}
                     >
                       <ChevronRight className="size-4" />
                     </Link>

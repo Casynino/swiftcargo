@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/components/app/locale-provider";
+import { fill } from "@/lib/i18n";
 
 /**
  * One string in the reader's language, from anywhere in the tree.
@@ -9,8 +10,14 @@ import { useT } from "@/components/app/locale-provider";
  * and client tables alike, so they can neither call the server's T() nor
  * assume they sit inside a component that already has useT().
  */
-export function Tx({ children }: { children: string }) {
+export function Tx({ children, values }: { children: React.ReactNode; values?: string[] }) {
   const t = useT();
+  /* A label read out of a table is sometimes a figure or an element instead of
+     a word; those pass through as they are. */
+  if (typeof children !== "string") return <>{children}</>;
+  /* A sentence with names or amounts in it: translated whole, then filled, so
+     the figures inside a name are never mistaken for a count. */
+  if (values) return <>{fill(t(children), ...values)}</>;
   /* Titles are built with their count in them — "3 payments to verify". The
      dictionary holds those with {n} where the figure goes, so one entry
      covers every count; see translateMessage. */

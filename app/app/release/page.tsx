@@ -28,6 +28,7 @@ import { storageStart } from "@/lib/storage-clock";
 import { storagePosition } from "@/lib/storage-fee";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Pickup list" };
 
 const DAY_MS = 86_400_000;
@@ -310,7 +311,7 @@ export default async function ReleasePage({
                           : "tnum text-sm text-muted-foreground"
                     }
                   >
-                    {row.waitingLabel}
+                    {<Tx>{row.waitingLabel}</Tx>}
                   </TableCell>
                   {showMoney ? (
                     <TableCell className="tnum text-right text-sm">
@@ -321,13 +322,13 @@ export default async function ReleasePage({
                     {row.ready ? (
                       <Badge tone="good">{T("Ready")}</Badge>
                     ) : (
-                      <Badge tone="warn" title={row.check.blockedBy ?? undefined}>
+                      <Badge tone="warn" title={row.check.blockedBy ? T(row.check.blockedBy) : undefined}>
                         {T("Waiting")}
                       </Badge>
                     )}
                     {!row.ready && row.check.blockedBy ? (
                       <span className="mt-0.5 block max-w-xs truncate text-xs text-muted-foreground">
-                        {row.check.blockedBy}
+                        {<Tx>{row.check.blockedBy}</Tx>}
                       </span>
                     ) : null}
                   </TableCell>

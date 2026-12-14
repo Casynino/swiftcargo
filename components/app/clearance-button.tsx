@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { useT } from "@/components/app/locale-provider";
 import { translateMessage } from "@/components/app/tx";
+import { Tx } from "@/components/app/tx";
 
 /** The company's own storage terms, from CompanySetting — never typed here. */
 export type StorageTerms = {
@@ -77,7 +78,7 @@ export function ClearanceButton({
         className={size === "sm" ? "h-8 gap-1.5 rounded-full px-3 text-xs [&_svg]:size-3.5" : undefined}
       >
         <ShieldCheck />
-        {label ?? (containerId ? `${tx("Mark cleared")} (${waiting})` : tx("Mark cleared"))}
+        {label != null ? <Tx>{label}</Tx> : (containerId ? `${tx("Mark cleared")} (${waiting})` : tx("Mark cleared"))}
       </Button>
       {state.ok ? <FormMessage ok={state.ok} /> : null}
       {open ? (
@@ -180,8 +181,8 @@ function Step({
         <Icon className="size-4" />
       </span>
       <span>
-        <span className="block font-medium">{title}</span>
-        <span className="block text-muted-foreground">{detail}</span>
+        <span className="block font-medium">{<Tx>{title}</Tx>}</span>
+        <span className="block text-muted-foreground">{<Tx>{detail}</Tx>}</span>
       </span>
     </li>
   );

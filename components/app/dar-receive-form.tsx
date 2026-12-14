@@ -12,6 +12,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 const CONDITIONS = [
   ["GOOD", "Good"],
   ["MINOR_DAMAGE", "Minor damage"],
@@ -87,7 +88,7 @@ export function DarReceiveForm({
             </option>
             {warehouses.map((w) => (
               <option key={w.id} value={w.id}>
-                {w.name}
+                {<Tx>{w.name}</Tx>}
               </option>
             ))}
           </NativeSelect>
@@ -103,7 +104,7 @@ export function DarReceiveForm({
           >
             {CONDITIONS.map(([value, label]) => (
               <option key={value} value={value}>
-                {label}
+                {<Tx>{label}</Tx>}
               </option>
             ))}
           </NativeSelect>
@@ -111,10 +112,10 @@ export function DarReceiveForm({
 
         <div className="space-y-2">
           <Label htmlFor="packagesCount">
-            Packages counted
+            <Tx>Packages counted</Tx>
             {china ? (
               <span className="ml-2 font-normal text-muted-foreground">
-                China said {china.packagesCount}
+                <Tx>China said</Tx> {china.packagesCount}
               </span>
             ) : null}
           </Label>
@@ -132,10 +133,10 @@ export function DarReceiveForm({
 
         <div className="space-y-2">
           <Label htmlFor="piecesCount">
-            Pieces
+            <Tx>Pieces</Tx>
             {china?.piecesCount ? (
               <span className="ml-2 font-normal text-muted-foreground">
-                China said {china.piecesCount}
+                <Tx>China said</Tx> {china.piecesCount}
               </span>
             ) : null}
           </Label>
@@ -151,10 +152,10 @@ export function DarReceiveForm({
 
         <div className="space-y-2">
           <Label htmlFor="weightKg">
-            Weight (kg)
+            <Tx>Weight (kg)</Tx>
             {china?.weightKg ? (
               <span className="ml-2 font-normal text-muted-foreground">
-                China said {Number(china.weightKg).toFixed(2)}
+                <Tx>China said</Tx> {Number(china.weightKg).toFixed(2)}
               </span>
             ) : null}
           </Label>
@@ -171,10 +172,10 @@ export function DarReceiveForm({
 
         <div className="space-y-2">
           <Label htmlFor="cbm">
-            Volume (CBM)
+            <Tx>Volume (CBM)</Tx>
             {china ? (
               <span className="ml-2 font-normal text-muted-foreground">
-                China said {Number(china.cbm).toFixed(3)}
+                <Tx>China said</Tx> {Number(china.cbm).toFixed(3)}
               </span>
             ) : null}
           </Label>
@@ -204,8 +205,8 @@ export function DarReceiveForm({
           <p className="flex items-center gap-2 text-sm font-medium text-amber-900">
             <TriangleAlert className="size-4" />
             {mismatch
-              ? `China counted ${china?.packagesCount}, you counted ${count}`
-              : "This cargo is not in good condition"}
+              ? <><Tx values={[String(china?.packagesCount), String(count)]}>{"China counted {0}, you counted {1}"}</Tx></>
+              : <Tx>{"This cargo is not in good condition"}</Tx>}
           </p>
           <p className="text-xs text-amber-900/80">
             {tx("Saving this opens a case automatically and holds the cargo from release until somebody resolves it.")}
@@ -229,8 +230,8 @@ export function DarReceiveForm({
               multiple
             />
             <p className="text-xs text-amber-900/80">
-              Kept on the consignment beside Guangzhou&rsquo;s photos, and on
-              the case.
+              <Tx>Kept on the consignment beside Guangzhou&rsquo;s photos, and on
+              the case.</Tx>
             </p>
           </div>
         </div>
@@ -244,7 +245,7 @@ export function DarReceiveForm({
       <FormMessage error={state.error} ok={state.ok} />
       <SubmitButton>
         <PackageCheck />
-        {existing ? "Save receiving record" : "Confirm received at Dar"}
+        {existing ? <Tx>{"Save receiving record"}</Tx> : <Tx>{"Confirm received at Dar"}</Tx>}
       </SubmitButton>
     </form>
   );

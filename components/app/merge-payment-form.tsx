@@ -22,6 +22,7 @@ import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 import { Tx } from "@/components/app/tx";
+import { useT } from "@/components/app/locale-provider";
 export type MergeBill = {
   invoiceId: string;
   number: string;
@@ -256,9 +257,9 @@ export function MergePaymentForm({
       <section className="overflow-hidden rounded-xl border bg-card shadow-soft">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3">
           <div>
-            <h2 className="font-semibold">Which cargo are they paying for?</h2>
+            <h2 className="font-semibold"><Tx>Which cargo are they paying for?</Tx></h2>
             <p className="text-xs text-muted-foreground">
-              Tick everything this payment covers.
+              <Tx>Tick everything this payment covers.</Tx>
             </p>
           </div>
           <button
@@ -273,13 +274,13 @@ export function MergePaymentForm({
             }}
             className="rounded-full border px-3 py-1.5 text-xs font-semibold hover:bg-secondary"
           >
-            {picked.size === bills.length && bills.length > 0 ? "Clear" : "Select all"}
+            {picked.size === bills.length && bills.length > 0 ? <Tx>{"Clear"}</Tx> : <Tx>{"Select all"}</Tx>}
           </button>
         </header>
 
         {bills.length === 0 ? (
           <p className="px-5 py-6 text-sm text-muted-foreground">
-            Nothing here can be paid for right now.
+            <Tx>Nothing here can be paid for right now.</Tx>
           </p>
         ) : (
           <ul className="divide-y">
@@ -319,8 +320,8 @@ export function MergePaymentForm({
                           knows what it can take off. */}
                       {bill.storageOnBill > 0.005 ? (
                         <span className="mt-0.5 block text-[11px] font-medium text-warning">
-                          Includes {money(inPay(bill, bill.storageOnBill))} storage ·{" "}
-                          {bill.storageDays} day{bill.storageDays === 1 ? "" : "s"}
+                          <Tx>Includes</Tx> {money(inPay(bill, bill.storageOnBill))} <Tx>storage ·</Tx>{" "}
+                          {bill.storageDays} <Tx>{bill.storageDays === 1 ? "day" : "days"}</Tx>
                         </span>
                       ) : null}
                     </span>
@@ -342,7 +343,7 @@ export function MergePaymentForm({
                         onClick={() => setPricing(bill)}
                         className="inline-flex items-center gap-1 text-xs text-brand hover:underline"
                       >
-                        Edit price — category, CBM or rate
+                        <Tx>Edit price — category, CBM or rate</Tx>
                       </button>
                     </div>
                   ) : null}
@@ -367,7 +368,7 @@ export function MergePaymentForm({
                     </span>
                   </span>
                   <span className="block text-[11px] font-medium text-warning">
-                    Payment submitted · {w.claim} — waiting for Finance to verify
+                    <Tx>Payment submitted ·</Tx> {<Tx>{w.claim}</Tx>} <Tx>— waiting for Finance to verify</Tx>
                   </span>
                 </span>
               </li>
@@ -377,11 +378,11 @@ export function MergePaymentForm({
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-secondary/20 px-5 py-3">
           <div>
-            <p className="text-xs text-muted-foreground">{picked.size} selected</p>
+            <p className="text-xs text-muted-foreground">{picked.size} <Tx>selected</Tx></p>
             <p className="tnum text-lg font-bold">{money(allocated)}</p>
             {storageTotal > 0.005 ? (
               <p className="text-[11px] font-medium text-warning">
-                Includes {money(storageTotal)} storage
+                <Tx>Includes</Tx> {money(storageTotal)} <Tx>storage</Tx>
               </p>
             ) : null}
             {cross && ticked.length > 0 ? (
@@ -404,7 +405,7 @@ export function MergePaymentForm({
             )}
           >
             <SlidersHorizontal className="size-3.5" />
-            {part ? "Pay them in full" : "They are paying part of a bill"}
+            {part ? <Tx>{"Pay them in full"}</Tx> : <Tx>{"They are paying part of a bill"}</Tx>}
           </button>
         </footer>
 
@@ -422,8 +423,8 @@ export function MergePaymentForm({
 
         {part ? (
           <p className="border-t px-5 py-2 text-xs text-muted-foreground">
-            Type what arrived in Cargo charge. The oldest ticked bill is settled
-            first; whatever is short stays owing on the last one.
+            <Tx>Type what arrived in Cargo charge. The oldest ticked bill is settled
+            first; whatever is short stays owing on the last one.</Tx>
           </p>
         ) : null}
 
@@ -436,8 +437,8 @@ export function MergePaymentForm({
               className="inline-flex items-center gap-2 text-xs font-medium text-brand hover:underline"
             >
               <FileText className="size-3.5" />
-              Download the combined bill for all {bills.length + waiting.length}{" "}
-              consignments
+              <Tx>Download the combined bill for all</Tx> {bills.length + waiting.length}{" "}
+              <Tx>consignments</Tx>
             </a>
           </div>
         ) : null}
@@ -449,7 +450,7 @@ export function MergePaymentForm({
         <section className="space-y-4 rounded-xl border bg-card p-5 shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-semibold">
-              {canClear ? `What arrived from ${customerName}` : `What ${customerName.split(" ")[0]} says they sent`}
+              {canClear ? <><Tx values={[String(customerName)]}>{"What arrived from {0}"}</Tx></> : <><Tx values={[String(customerName.split(" ")[0])]}>{"What {0} says they sent"}</Tx></>}
             </h2>
             {canShillings ? (
               <div className="inline-flex rounded-full border p-0.5">
@@ -473,7 +474,7 @@ export function MergePaymentForm({
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    Paid in {option}
+                    <Tx>Paid in</Tx> {option}
                   </button>
                 ))}
               </div>
@@ -483,14 +484,14 @@ export function MergePaymentForm({
           {cross ? (
             <p className="rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-xs text-muted-foreground">
               {rates.length === 1
-                ? `At ${rates[0]!.toLocaleString()} — the rate on these bills, not today's.`
-                : "Each bill converted at the rate frozen onto it when it was raised — not today's."}
+                ? <><Tx values={[String(rates[0]!.toLocaleString())]}>{"At {0} — the rate on these bills, not today's."}</Tx></>
+                : <Tx>{"Each bill converted at the rate frozen onto it when it was raised — not today's."}</Tx>}
             </p>
           ) : null}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="cargoShown">Cargo charge ({pay})</Label>
+              <Label htmlFor="cargoShown"><Tx>Cargo charge (</Tx>{pay})</Label>
               <Input
                 id="cargoShown"
                 type="number"
@@ -503,12 +504,12 @@ export function MergePaymentForm({
                 }
               />
               {typed !== null ? (
-                <p className="text-xs text-muted-foreground">Typed by you.</p>
+                <p className="text-xs text-muted-foreground"><Tx>Typed by you.</Tx></p>
               ) : null}
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="transport">Transport they added</Label>
+              <Label htmlFor="transport"><Tx>Transport they added</Tx></Label>
               <Input
                 id="transport"
                 name="transport"
@@ -522,7 +523,7 @@ export function MergePaymentForm({
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="transportAccountId">Transport settled from</Label>
+              <Label htmlFor="transportAccountId"><Tx>Transport settled from</Tx></Label>
               {/* Greyed until there is a fare — a disabled field is not sent,
                   so nothing is asked for when there is nothing to pay. */}
               <NativeSelect
@@ -535,18 +536,18 @@ export function MergePaymentForm({
                 onChange={(e) => setTransportFrom(e.target.value)}
               >
                 <option value="" disabled>
-                  Cash or the Lipa number
+                  <Tx>Cash or the Lipa number</Tx>
                 </option>
                 {fareAccounts.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.name}
+                    {<Tx>{a.name}</Tx>}
                   </option>
                 ))}
               </NativeSelect>
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="accountId">Where did it land?</Label>
+              <Label htmlFor="accountId"><Tx>Where did it land?</Tx></Label>
               <NativeSelect
                 id="accountId"
                 name="accountId"
@@ -556,11 +557,11 @@ export function MergePaymentForm({
                 onChange={(e) => setAccountId(e.target.value)}
               >
                 <option value="" disabled>
-                  Choose the account
+                  <Tx>Choose the account</Tx>
                 </option>
                 {accountsHere.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.name}
+                    {<Tx>{a.name}</Tx>}
                   </option>
                 ))}
               </NativeSelect>
@@ -574,7 +575,7 @@ export function MergePaymentForm({
                     className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium hover:bg-secondary"
                   >
                     <FileText className="size-4" />
-                    Open invoice
+                    <Tx>Open invoice</Tx>
                   </a>
                   <a
                     href={`/app/finance/invoices/${only.invoiceId}/pdf`}
@@ -582,7 +583,7 @@ export function MergePaymentForm({
                     className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium hover:bg-secondary"
                   >
                     <Download className="size-4" />
-                    Download
+                    <Tx>Download</Tx>
                   </a>
                   {canClear ? (
                     <CreditButton
@@ -607,12 +608,12 @@ export function MergePaymentForm({
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                     <button type="button" onClick={() => setDialog("discount")} className="inline-flex items-center gap-1.5 text-brand hover:underline">
                       <Tag className="size-3.5" />
-                      Give a discount
+                      <Tx>Give a discount</Tx>
                     </button>
                     {canChangeRate ? (
                       <button type="button" onClick={() => setDialog("fx")} className="inline-flex items-center gap-1.5 text-brand hover:underline">
                         <ArrowLeftRight className="size-3.5" />
-                        Change the rate
+                        <Tx>Change the rate</Tx>
                       </button>
                     ) : null}
                   </div>
@@ -646,7 +647,7 @@ export function MergePaymentForm({
 
             <label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-warning/40 bg-warning/[0.06] px-3 py-2.5 text-sm sm:col-span-2">
               <Paperclip className="size-4 shrink-0 text-warning" />
-              <span className="font-medium text-warning">Proof</span>
+              <span className="font-medium text-warning"><Tx>Proof</Tx></span>
               <input
                 type="file"
                 name="proof"
@@ -659,15 +660,15 @@ export function MergePaymentForm({
           {fare > 0 ? (
             <dl className="tnum space-y-1 rounded-lg border px-3 py-2 text-xs">
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Cargo charge</dt>
+                <dt className="text-muted-foreground"><Tx>Cargo charge</Tx></dt>
                 <dd>{money(cargo)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Transport they added</dt>
+                <dt className="text-muted-foreground"><Tx>Transport they added</Tx></dt>
                 <dd>{money(fare)}</dd>
               </div>
               <div className="flex justify-between border-t pt-1 font-semibold">
-                <dt>They sent</dt>
+                <dt><Tx>They sent</Tx></dt>
                 <dd>{money(received)}</dd>
               </div>
             </dl>
@@ -675,7 +676,7 @@ export function MergePaymentForm({
 
           {ticked.length > 0 && gap > (pay === "TZS" ? 0 : 0.001) ? (
             <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-              That is {money(gap)} more than the ticked bills owe. Tick the other bill, or correct the figure.
+              <Tx>That is</Tx> {money(gap)} <Tx>more than the ticked bills owe. Tick the other bill, or correct the figure.</Tx>
             </div>
           ) : null}
           {ticked.length > 0 && cargo > 0 && gap < -(pay === "TZS" ? 0 : 0.001) ? (
@@ -698,7 +699,7 @@ export function MergePaymentForm({
           disabled={ticked.length === 0 || cargo <= 0 || gap > (pay === "TZS" ? 0 : 0.001)}
         >
           <Banknote className="mr-2 size-4" />
-          {label}
+          {<Tx>{label}</Tx>}
         </SubmitButton>
       </div>
     </form>
@@ -721,6 +722,7 @@ function RemoveStorage({
   label: string;
   onDone: () => void;
 }) {
+  const say = useT();
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<{ error?: string; ok?: string }, FormData>(
     waiveStorage,
@@ -747,7 +749,7 @@ function RemoveStorage({
             <input key={id} type="hidden" name="invoiceId" value={id} />
           ))}
           <p className="text-xs font-medium">
-            Take {label} of storage off {bills}? It will not be charged again.
+            <Tx>Take</Tx> {<Tx>{label}</Tx>} <Tx>of storage off</Tx> {bills}<Tx>? It will not be charged again.</Tx>
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -755,7 +757,7 @@ function RemoveStorage({
               required
               maxLength={300}
               autoFocus
-              placeholder="Why — e.g. agreed with the manager"
+              placeholder={say("Why — e.g. agreed with the manager")}
               className="h-8 min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs"
             />
             <button
@@ -764,14 +766,14 @@ function RemoveStorage({
               className="inline-flex h-8 items-center gap-1.5 rounded-full bg-destructive px-3 text-xs font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
             >
               <Ban className="size-3.5" />
-              {pending ? "Removing…" : "Remove storage"}
+              {pending ? <Tx>{"Removing…"}</Tx> : <Tx>{"Remove storage"}</Tx>}
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
               className="h-8 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
             >
-              Keep it
+              <Tx>Keep it</Tx>
             </button>
           </div>
           {state.error ? <p role="alert" className="text-xs text-destructive">{state.error}</p> : null}
@@ -779,7 +781,7 @@ function RemoveStorage({
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">
-            {label} of storage is on {bills}, charged after the free days.
+            {<Tx>{label}</Tx>} <Tx>of storage is on</Tx> {bills}<Tx>, charged after the free days.</Tx>
           </p>
           <button
             type="button"
@@ -787,7 +789,7 @@ function RemoveStorage({
             className="inline-flex h-8 items-center gap-1.5 rounded-full border border-destructive/40 px-3 text-xs font-medium text-destructive hover:bg-destructive/10"
           >
             <Ban className="size-3.5" />
-            Remove storage · {label}
+            <Tx>Remove storage ·</Tx> {<Tx>{label}</Tx>}
           </button>
         </div>
       )}

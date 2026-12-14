@@ -469,7 +469,7 @@ export function IntakeForm({
                   <div className="flex items-center gap-2">
                     {cbm !== null ? (
                       <span className="tnum text-sm font-semibold text-marine">
-                        {cbm.toFixed(3)} CBM
+                        {cbm.toFixed(3)} <Tx>CBM</Tx>
                       </span>
                     ) : null}
                     {lines.length > 1 ? (
@@ -546,7 +546,7 @@ export function IntakeForm({
                       <option key={type} value={type}>
                         {/* The rate book's own word stays beside the
                             translation: it is the name Finance prices by. */}
-                        {t(type) !== type ? `${t(type)} · ${type}` : type}
+                        {t(type) !== type ? `${t(type)} · ${type}` : <Tx>{type}</Tx>}
                       </option>
                     ))}
                   </NativeSelect>

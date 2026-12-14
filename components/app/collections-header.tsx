@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 /*
   The pending claims appear under two names, because they are not the same thing
   to the two desks. "Verify payments" is Finance working the queue; "With
@@ -94,7 +95,7 @@ export function CollectionsHeader({
                 : "bg-card text-foreground hover:bg-secondary"
             )}
           >
-            {label}
+            {<Tx>{label}</Tx>}
           </Link>
         ))}
       </div>

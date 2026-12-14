@@ -51,9 +51,9 @@ export default async function Page({
         ].map((card) => (
           <div key={card.note} className="rounded-xl border bg-card px-5 py-4">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-destructive">
-              {rows.length} sent back
+              {rows.length} <Tx>sent back</Tx>
             </p>
-            <p className="tnum mt-1 text-3xl font-semibold">{card.lead}</p>
+            <p className="tnum mt-1 text-3xl font-semibold">{<Tx>{card.lead}</Tx>}</p>
             <p className="tnum mt-1 text-xs text-muted-foreground"><Tx>{card.note}</Tx></p>
           </div>
         ))}

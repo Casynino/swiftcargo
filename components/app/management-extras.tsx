@@ -14,6 +14,7 @@ import { t, type Locale } from "@/lib/i18n";
 import type { InsightTone, ManagerOverview } from "@/lib/manager-overview";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 const DAY = 86_400_000;
 const Card = ({ className, children }: { className?: string; children: React.ReactNode }) => (
@@ -152,7 +153,7 @@ export async function ManagementMoneyExtras({ o, locale }: { o: ManagerOverview;
                 {inSlices.map((slice) => (
                   <li key={slice.label} className="flex items-center gap-2 text-sm">
                     <span className={cn("size-2 shrink-0 rounded-full", SWATCHES[slice.tone])} />
-                    <span className="min-w-0 flex-1 truncate">{slice.label}</span>
+                    <span className="min-w-0 flex-1 truncate">{<Tx>{slice.label}</Tx>}</span>
                     <span className="tnum shrink-0 font-semibold">{money(slice.value)}</span>
                     <span className="tnum w-10 shrink-0 text-right text-xs text-muted-foreground">{Math.round((slice.value / inTotal) * 100)}%</span>
                   </li>
@@ -274,7 +275,7 @@ export function ManagementCompanyExtras({ o, locale }: { o: ManagerOverview; loc
               { k: tr("Past due on credit"), v: customers.overdueOnCredit, cls: customers.overdueOnCredit > 0 ? "text-destructive" : "text-foreground" },
             ].map((row) => (
               <div key={row.k} className="flex items-baseline justify-between gap-3 py-2">
-                <dt className="text-sm text-muted-foreground">{row.k}</dt>
+                <dt className="text-sm text-muted-foreground">{<Tx>{row.k}</Tx>}</dt>
                 <dd className={cn("tnum text-base font-bold", row.cls)}>{row.v}</dd>
               </div>
             ))}
@@ -331,7 +332,7 @@ export function ManagementCompanyExtras({ o, locale }: { o: ManagerOverview; loc
                 <li key={item.id}>
                   <Link href={item.href} className="flex items-start gap-2.5 py-2.5 text-sm hover:opacity-80">
                     <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", BRIEF_DOT[item.tone])} />
-                    <span className="min-w-0 flex-1 leading-snug">{item.text}</span>
+                    <span className="min-w-0 flex-1 leading-snug">{<Tx>{item.text}</Tx>}</span>
                   </Link>
                 </li>
               ))}

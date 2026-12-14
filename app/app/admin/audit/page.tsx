@@ -23,6 +23,7 @@ import { requirePermission } from "@/lib/session";
 import { localeOf } from "@/lib/viewer-locale";
 
 import { primeLocale } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Audit log" };
 
 const PAGE_SIZE = 60;
@@ -236,7 +237,7 @@ export default async function AuditPage({
           <option value="">{t(locale, "Everybody")}</option>
           {actors.map((actor) => (
             <option key={actor.id} value={actor.id}>
-              {actor.name} · {t(locale, ROLE_LABELS[actor.role])}
+              {<Tx>{actor.name}</Tx>} · {t(locale, ROLE_LABELS[actor.role])}
             </option>
           ))}
         </NativeSelect>

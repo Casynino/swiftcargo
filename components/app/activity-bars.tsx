@@ -66,8 +66,8 @@ export function ActivityBars({
           ))
         ) : (
           <>
-            <span className="tnum">{points[0]?.label}</span>
-            <span className="tnum">{points[points.length - 1]?.label}</span>
+            <span className="tnum">{<Tx>{points[0]?.label}</Tx>}</span>
+            <span className="tnum">{<Tx>{points[points.length - 1]?.label}</Tx>}</span>
           </>
         )}
       </div>

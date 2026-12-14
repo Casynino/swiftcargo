@@ -15,6 +15,7 @@ import { requirePermission } from "@/lib/session";
 import { localeOf } from "@/lib/viewer-locale";
 
 import { primeLocale } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Sourcing request" };
 
 const STATUS_TONE: Record<string, "neutral" | "progress" | "good" | "warn" | "bad"> = {
@@ -157,7 +158,7 @@ export default async function SourcingRequestPage({
               <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-success">
                 {t(locale, "What we found")}
               </h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm">{request.outcome}</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm">{<Tx>{request.outcome}</Tx>}</p>
             </Card>
           ) : null}
 

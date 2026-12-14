@@ -22,6 +22,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Collected cargo" };
 
 const METHOD_LABELS: Record<string, string> = {
@@ -197,14 +198,14 @@ export default async function CollectedCargoPage({
                   </TableCell>
                   <TableCell>
                     <Badge tone="neutral">
-                      {METHOD_LABELS[release.method] ?? release.method}
+                      {METHOD_LABELS[release.method] != null ? <Tx>{METHOD_LABELS[release.method]}</Tx> : <Tx>{release.method}</Tx>}
                     </Badge>
                   </TableCell>
                   <TableCell className="tnum text-sm text-muted-foreground">
                     {formatDateTime(release.releasedAt)}
                     {release.releasedBy ? (
                       <span className="block text-xs">
-                        by {release.releasedBy.name}
+                        <Tx>by</Tx> {release.releasedBy.name}
                       </span>
                     ) : null}
                   </TableCell>

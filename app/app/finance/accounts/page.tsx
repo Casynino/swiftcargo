@@ -147,8 +147,7 @@ export default async function AccountsPage() {
             {formatMoney(grandUsd, "USD")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Read at today&rsquo;s rate · {positions.length} account
-            {positions.length === 1 ? "s" : "s"}, one currency each
+            <Tx>Read at today&rsquo;s rate ·</Tx> {positions.length} <Tx>{positions.length === 1 ? "accounts" : "accounts"}</Tx><Tx>, one currency each</Tx>
           </p>
         </div>
         <div className="flex gap-8">
@@ -161,7 +160,7 @@ export default async function AccountsPage() {
             ],
           ].map(([label, value]) => (
             <div key={String(label)}>
-              <p className="text-[11px] text-muted-foreground">{label}</p>
+              <p className="text-[11px] text-muted-foreground">{<Tx>{label}</Tx>}</p>
               <p className="tnum mt-0.5 text-xl font-semibold">{value}</p>
             </div>
           ))}
@@ -237,8 +236,8 @@ export default async function AccountsPage() {
                   {account.lastCountDifference !== null &&
                   account.lastCountDifference !== 0 ? (
                     <p className="mt-2 text-xs text-warning">
-                      Last count{" "}
-                      {account.lastCountDifference > 0 ? "over" : "short"} by{" "}
+                      <Tx>Last count</Tx>{" "}
+                      {account.lastCountDifference > 0 ? <Tx>{"over"}</Tx> : <Tx>{"short"}</Tx>} <Tx>by</Tx>{" "}
                       {formatMoney(
                         Math.abs(account.lastCountDifference),
                         account.currency
@@ -269,8 +268,7 @@ export default async function AccountsPage() {
                         ) : null}
                       </span>
                       <span className="tnum text-muted-foreground">
-                        {account.movements} movement
-                        {account.movements === 1 ? "" : "s"}
+                        {account.movements} <Tx>{account.movements === 1 ? "movement" : "movements"}</Tx>
                         {ago(account.lastMovedAt)
                           ? ` · ${ago(account.lastMovedAt)}`
                           : ""}
@@ -293,8 +291,8 @@ export default async function AccountsPage() {
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {counts[0]
-                ? `Last counted ${formatDateTime(counts[0].countedAt)} by ${counts[0].countedBy?.name ?? "—"}`
-                : "Never counted"}
+                ? <><Tx values={[String(formatDateTime(counts[0].countedAt)), String(counts[0].countedBy?.name ?? "—")]}>{"Last counted {0} by {1}"}</Tx></>
+                : <Tx>{"Never counted"}</Tx>}
             </p>
           </div>
 
@@ -342,7 +340,7 @@ export default async function AccountsPage() {
                 <TableHead className="hidden xl:table-cell">
                   {T("Recorded by")}
                 </TableHead>
-                <TableHead className="text-right">In</TableHead>
+                <TableHead className="text-right"><Tx>In</Tx></TableHead>
                 <TableHead className="text-right">{T("Out")}</TableHead>
               </TableRow>
             </TableHeader>
@@ -369,12 +367,12 @@ export default async function AccountsPage() {
                     <Tx>{m.description}</Tx>
                     {m.tag ? (
                       <span className="ml-2 rounded bg-warning/15 px-1.5 py-0.5 text-[11px] text-warning">
-                        {m.tag}
+                        {<Tx>{m.tag}</Tx>}
                       </span>
                     ) : null}
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap text-sm text-muted-foreground lg:table-cell">
-                    {m.type}
+                    {<Tx>{m.type}</Tx>}
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap text-xs text-muted-foreground xl:table-cell">
                     {m.by ?? "—"}
@@ -421,8 +419,7 @@ async function UnassignedBanner() {
         <Wallet className="mt-0.5 size-4 shrink-0 text-warning" />
         <div>
           <p className="font-medium">
-            {unassigned._count} verified payment
-            {unassigned._count === 1 ? "" : "s"} with no account
+            {unassigned._count} <Tx>{unassigned._count === 1 ? "verified payment" : "verified payments"}</Tx> <Tx>with no account</Tx>
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {T("The money arrived and nobody said where it landed. It cannot be reconciled against a bank until somebody does.")}

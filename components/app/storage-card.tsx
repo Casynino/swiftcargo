@@ -9,6 +9,7 @@ import { chargeStorage, type ActionState } from "@/lib/actions/invoices";
 import { cn } from "@/lib/utils";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 /**
  * WHAT THE FLOOR SPACE HAS COST, AND WHAT WE HAVE DONE ABOUT IT.
  *
@@ -83,7 +84,7 @@ export function StorageCard({
             running ? "text-destructive" : "text-success"
           )}
         >
-          {running ? "Fee running" : "Within the free days"}
+          {running ? <Tx>{"Fee running"}</Tx> : <Tx>{"Within the free days"}</Tx>}
         </span>
       </div>
 
@@ -91,31 +92,31 @@ export function StorageCard({
         <div className="flex items-center justify-between gap-3">
           <p className="tnum text-sm">
             {tx("Day")} <span className="text-lg font-semibold">{daysHeld}</span>{" "}
-            <span className="text-muted-foreground">of {freeDays} free</span>
+            <span className="text-muted-foreground"><Tx>of</Tx> {freeDays} <Tx>free</Tx></span>
           </p>
           {running ? (
             <p className="tnum text-sm font-bold text-destructive">
-              {chargeableDays} {chargeableDays === 1 ? "day" : "days"} late
+              {chargeableDays} {chargeableDays === 1 ? <Tx>{"day"}</Tx> : <Tx>{"days"}</Tx>} <Tx>late</Tx>
             </p>
           ) : null}
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
           {waived
-            ? `cleared ${since} · storage taken off: ${waived}`
-            : `cleared ${since} · added to the bill by itself, a day at a time, until pickup`}
+            ? <><Tx values={[String(since), String(waived)]}>{"cleared {0} · storage taken off: {1}"}</Tx></>
+            : <><Tx values={[String(since)]}>{"cleared {0} · added to the bill by itself, a day at a time, until pickup"}</Tx></>}
         </p>
       </div>
 
       <div className="space-y-3 px-4 py-3">
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
           <span className="text-muted-foreground">
-            Calculated{" "}
+            <Tx>Calculated</Tx>{" "}
             <span className="tnum font-semibold text-foreground">
               {calculated}
             </span>
           </span>
           <span className="text-muted-foreground">
-            On the bill{" "}
+            <Tx>On the bill</Tx>{" "}
             <span className="tnum font-semibold text-foreground">
               {onTheBill ?? "—"}
             </span>

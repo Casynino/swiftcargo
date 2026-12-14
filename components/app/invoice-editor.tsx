@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 /**
  * ADJUST THIS INVOICE.
  *
@@ -77,7 +78,7 @@ export function InvoiceEditor({
           className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-brand hover:underline"
         >
           <Pencil className="size-4" />
-          {open ? "Close" : "Edit"}
+          {open ? <Tx>{"Close"}</Tx> : <Tx>{"Edit"}</Tx>}
         </button>
       </div>
       {state.ok && !open ? <p className="border-t px-5 py-2.5 text-sm text-success">{state.ok}</p> : null}
@@ -96,9 +97,9 @@ export function InvoiceEditor({
                     {tx("Charge storage after the free days")}
                     <span className="block text-xs text-muted-foreground">
                       {storage.chargeableDays > 0
-                        ? `${storage.clock} so far — ${storage.chargeableDays} day(s) past the free days. It goes on the bill by itself and grows each day until pickup.`
-                        : "Still inside the free days. After that it goes on the bill by itself."}{" "}
-                      Untick to waive it; either way it is recorded against your name.
+                        ? <><Tx values={[String(storage.clock), String(storage.chargeableDays)]}>{"{0} so far — {1} day(s) past the free days. It goes on the bill by itself and grows each day until pickup."}</Tx></>
+                        : <Tx>{"Still inside the free days. After that it goes on the bill by itself."}</Tx>}{" "}
+                      <Tx>Untick to waive it; either way it is recorded against your name.</Tx>
                     </span>
                   </span>
                 </label>
@@ -123,9 +124,9 @@ export function InvoiceEditor({
                 className="tnum h-11 font-mono"
               />
               <p className="text-xs text-muted-foreground">
-                The rate book says {standardRate !== null ? `USD ${standardRate.toFixed(2)}` : "nothing recorded"}
-                {freight !== null ? ` · ${Number(rate).toFixed(2)} × ${cbm!.toFixed(3)} CBM = USD ${freight.toFixed(2)} before VAT` : ""}.
-                Anything else is recorded as a variance against the rate book, with your reason.
+                <Tx>The rate book says</Tx> {standardRate !== null ? `USD ${standardRate.toFixed(2)}` : <Tx>{"nothing recorded"}</Tx>}
+                {freight !== null ? ` · ${Number(rate).toFixed(2)} × ${cbm!.toFixed(3)} CBM = USD ${freight.toFixed(2)} before VAT` : ""}<Tx>.
+                Anything else is recorded as a variance against the rate book, with your reason.</Tx>
               </p>
             </div>
           </div>
@@ -140,7 +141,7 @@ export function InvoiceEditor({
               <Label htmlFor="discount">{tx("Discount (USD)")}</Label>
               <Input id="discount" name="discount" type="number" step="0.01" min={0} max={total} placeholder="0.00" className="tnum h-11 font-mono" />
               <p className="text-xs text-muted-foreground">
-                {discount > 0 ? `USD ${discount.toFixed(2)} already off. ` : ""}Added as its own line, against your name.
+                {discount > 0 ? <><Tx values={[String(discount.toFixed(2))]}>{"USD {0} already off."}</Tx> </> : ""}<Tx>Added as its own line, against your name.</Tx>
               </p>
             </div>
             <div className="space-y-1.5">

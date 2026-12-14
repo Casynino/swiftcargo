@@ -34,6 +34,7 @@ import { distinctMark } from "@/lib/customer-name";
 
 import { useLocale, useT } from "@/components/app/locale-provider";
 import { Tm, Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 type Waiting = {
   id: string;
   reference: string;
@@ -135,7 +136,7 @@ export function LoadPanel({
               <TableHead>{tx("Cargo")}</TableHead>
               <TableHead>{tx("Goods")}</TableHead>
               <TableHead className="text-right">{tx("Pkgs")}</TableHead>
-              <TableHead className="text-right">CBM</TableHead>
+              <TableHead className="text-right"><Tx>CBM</Tx></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -146,7 +147,7 @@ export function LoadPanel({
                     type="checkbox"
                     name="cargoIds"
                     value={item.id}
-                    aria-label={`Load ${item.reference}`}
+                    aria-label={fill(tx("Load {0}"), item.reference)}
                     className="size-4 align-middle"
                     checked={selected.has(item.id)}
                     onChange={(e) => {
@@ -171,7 +172,7 @@ export function LoadPanel({
                   ) : null}
                 </TableCell>
                 <TableCell className="max-w-[12rem] truncate text-sm text-muted-foreground">
-                  {item.category ?? item.description}
+                  {item.category != null ? <Tx>{item.category}</Tx> : item.description}
                 </TableCell>
                 <TableCell className="tnum text-right text-sm">
                   {item.packages}
@@ -253,8 +254,8 @@ export function SealPanel({
         {tx("Sealing closes the box for good")}
       </p>
       <p className="text-xs text-muted-foreground">
-        All {lineCount} consignment(s) inside move to “container loaded” together. Until Dar starts booking it in,
-        Guangzhou can still take it back, add what was forgotten or take something out.
+        <Tx>All</Tx> {lineCount} <Tx>consignment(s) inside move to “container loaded” together. Until Dar starts booking it in,
+        Guangzhou can still take it back, add what was forgotten or take something out.</Tx>
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
@@ -263,7 +264,7 @@ export function SealPanel({
             id="containerNumber"
             name="containerNumber"
             defaultValue={containerNumber ?? ""}
-            placeholder="MSCU1234567"
+            placeholder={tx("MSCU1234567")}
           />
         </div>
         <div className="space-y-2">
@@ -412,7 +413,7 @@ function JourneyStrip({ status }: { status: string }) {
                   : "rounded-full bg-secondary px-2 py-0.5 text-muted-foreground"
             }
           >
-            {locale === "zh" ? j.zh : j.label}
+            {locale === "zh" ? j.zh : <Tx>{j.label}</Tx>}
           </span>
           {i < JOURNEY.length - 1 ? <span aria-hidden className="h-px w-3 bg-border" /> : null}
         </li>
@@ -611,7 +612,7 @@ export function VoyageForm({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="eta">ETA</Label>
+          <Label htmlFor="eta"><Tx>ETA</Tx></Label>
           <Input id="eta" name="eta" type="date" min="2000-01-01" max="2099-12-31" defaultValue={shipment?.eta ?? ""} />
         </div>
       </div>
@@ -626,9 +627,9 @@ export function VoyageForm({
       {sailed ? (
         <div className="space-y-2">
           <Label htmlFor="voyage-reason">
-            Why the change?{" "}
+            <Tx>Why the change?</Tx>{" "}
             <span className="font-normal text-muted-foreground">
-              needed to alter a vessel, voyage or departure already recorded
+              <Tx>needed to alter a vessel, voyage or departure already recorded</Tx>
             </span>
           </Label>
           <Input
@@ -735,7 +736,7 @@ export function LoadedTable({
                 deserves — the loader wants the goods and the count. */}
             <TableHead>{tx("Goods")}</TableHead>
             <TableHead className="text-right">{tx("Pkgs")}</TableHead>
-            <TableHead className="text-right">CBM</TableHead>
+            <TableHead className="text-right"><Tx>CBM</Tx></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -747,7 +748,7 @@ export function LoadedTable({
                     type="checkbox"
                     name="cargoIds"
                     value={line.cargoId}
-                    aria-label={`Take ${line.reference} off`}
+                    aria-label={fill(tx("Take {0} off"), line.reference)}
                     className="size-4 align-middle"
                     checked={selected.has(line.cargoId)}
                     onChange={(e) => {
@@ -778,7 +779,7 @@ export function LoadedTable({
                 ) : null}
               </TableCell>
               <TableCell className="max-w-[12rem] truncate text-sm text-muted-foreground">
-                {line.category ?? "—"}
+                {line.category != null ? <Tx>{line.category}</Tx> : "—"}
               </TableCell>
               {/*
                 WHAT WAS EXPECTED, AND WHAT CAME OFF.

@@ -24,6 +24,7 @@ import { requirePermission } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { fill } from "@/lib/i18n";
 import { Tx } from "@/components/app/tx";
 export async function generateMetadata({
   params,
@@ -203,10 +204,10 @@ export default async function ContainerFinancePage({
         title={container.reference}
         description={[
           container.shipment?.originPort ?? T("Guangzhou"),
-          `${container.cargoLines.length} consignments`,
+          fill(T("{0} consignments"), container.cargoLines.length),
           container.shipment?.vessel,
           container.shipment?.departureDate
-            ? `left ${formatDate(container.shipment.departureDate)}`
+            ? fill(T("left {0}"), formatDate(container.shipment.departureDate))
             : null,
         ]
           .filter(Boolean)
@@ -215,7 +216,7 @@ export default async function ContainerFinancePage({
         actions={
           <>
             <Badge tone={container.status === "CLOSED" ? "neutral" : "good"}>
-              {CONTAINER_STATUS_LABELS[container.status]}
+              {<Tx>{CONTAINER_STATUS_LABELS[container.status]}</Tx>}
             </Badge>
             <Button asChild size="sm" variant="outline">
               <Link href={`/app/containers/${container.id}`}>{T("Open container")}</Link>
@@ -249,7 +250,7 @@ export default async function ContainerFinancePage({
                   card.tone
                 )}
               >
-                {lead}
+                {<Tx>{lead}</Tx>}
               </p>
               <p className="tnum text-[11px] text-muted-foreground">
                 {formatMoney(card.usd, "USD")}
@@ -302,7 +303,7 @@ export default async function ContainerFinancePage({
                         </Link>
                       </TableCell>
                       <TableCell className="text-xs">
-                        {HOW[p.method]}
+                        {<Tx>{HOW[p.method]}</Tx>}
                         {p.transactionRef ? (
                           <span className="tnum block text-[11px] text-muted-foreground">
                             {p.transactionRef}
@@ -312,7 +313,7 @@ export default async function ContainerFinancePage({
                       <TableCell className="text-xs text-muted-foreground">
                         {p.account
                           ? `${p.account.bankName} (${p.account.currency})`
-                          : "Nobody said"}
+                          : <Tx>{"Nobody said"}</Tx>}
                         {p.receipts[0] ? (
                           <span className="tnum block text-[11px]">
                             {p.receipts[0].number}
@@ -328,7 +329,7 @@ export default async function ContainerFinancePage({
                             otherwise reads as an overpayment. */}
                         {delivery > 0.005 ? (
                           <span className="block text-[11px] text-muted-foreground">
-                            includes {formatMoney(delivery, p.currency)} delivery
+                            <Tx>includes</Tx> {formatMoney(delivery, p.currency)} <Tx>delivery</Tx>
                           </span>
                         ) : null}
                       </TableCell>
@@ -370,7 +371,7 @@ export default async function ContainerFinancePage({
                       {formatDate(e.expenseDate ?? e.paidDate ?? e.createdAt)}
                     </TableCell>
                     <TableCell className="text-sm">
-                      {e.expenseType?.name ?? "Cost"}
+                      {e.expenseType?.name ?? <Tx>{"Cost"}</Tx>}
                       <span className="tnum block text-[11px] text-muted-foreground">
                         {e.reference}
                         {e.description ? ` · ${e.description}` : ""}
@@ -379,7 +380,7 @@ export default async function ContainerFinancePage({
                     <TableCell className="text-xs text-muted-foreground">
                       {e.account
                         ? `${e.account.bankName} (${e.account.currency})`
-                        : "Not paid yet"}
+                        : <Tx>{"Not paid yet"}</Tx>}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {e.recordedBy?.name ?? "—"}

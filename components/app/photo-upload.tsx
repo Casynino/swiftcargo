@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 const KINDS = [
   ["PACKAGE", "Package"],
   ["SHIPPING_MARK", "Shipping mark"],
@@ -71,7 +72,7 @@ export function PhotoPanel({
               </a>
               <div className="p-2">
                 <p className="text-xs font-medium">
-                  {KINDS.find(([k]) => k === photo.kind)?.[1] ?? photo.kind}
+                  <Tx>{KINDS.find(([k]) => k === photo.kind)?.[1] ?? photo.kind}</Tx>
                 </p>
                 <p className="text-[11px] text-muted-foreground">
                   {photo.takenAt}
@@ -95,7 +96,7 @@ export function PhotoPanel({
                 <NativeSelect id="kind" name="kind" defaultValue="PACKAGE">
                   {KINDS.map(([value, label]) => (
                     <option key={value} value={value}>
-                      {label}
+                      {<Tx>{label}</Tx>}
                     </option>
                   ))}
                 </NativeSelect>

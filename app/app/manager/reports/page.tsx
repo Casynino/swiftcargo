@@ -237,7 +237,7 @@ export default async function ManagerReport({
       </div>
 
       <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-        {t(locale, "Covering")} {picked.current.label}
+        {t(locale, "Covering")} {<Tx>{picked.current.label}</Tx>}
         {picked.key !== "custom" ? ` · ${t(locale, "against")} ${picked.previous.label}` : ""}
       </p>
 

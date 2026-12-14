@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 
 import { useT } from "@/components/app/locale-provider";
 import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 export type ClaimRow = {
   id: string;
   customer: string;
@@ -144,15 +145,15 @@ export function ClaimList({
       <div className="rounded-xl border bg-card px-5 py-12 text-center">
         <p className="font-medium">
           {mode === "verify"
-            ? "Nothing is waiting on you"
+            ? <Tx>{"Nothing is waiting on you"}</Tx>
             : mode === "waiting"
-              ? "Nothing is with Finance"
-              : "Nothing was sent back"}
+              ? <Tx>{"Nothing is with Finance"}</Tx>
+              : <Tx>{"Nothing was sent back"}</Tx>}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "sentback"
-            ? "Every claim Finance looked at was accepted."
-            : "Every payment somebody submitted has been checked."}
+            ? <Tx>{"Every claim Finance looked at was accepted."}</Tx>
+            : <Tx>{"Every payment somebody submitted has been checked."}</Tx>}
         </p>
       </div>
     );
@@ -176,7 +177,7 @@ export function ClaimList({
         {picked.size > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              {picked.size} picked
+              {picked.size} <Tx>picked</Tx>
             </span>
             {mode === "verify" && mayVerify ? (
               <form action={bulkVerify}>
@@ -185,7 +186,7 @@ export function ClaimList({
                 ))}
                 <SubmitButton size="sm" className="bg-success text-white hover:bg-success/90">
                   <CheckCircle2 className="mr-1.5 size-4" />
-                  Verify {picked.size}
+                  <Tx>Verify</Tx> {picked.size}
                 </SubmitButton>
               </form>
             ) : null}
@@ -195,13 +196,13 @@ export function ClaimList({
               ))}
               <SubmitButton size="sm" variant="outline">
                 <Ban className="mr-1.5 size-4" />
-                {mode === "verify" ? "Cancel" : "Delete"} {picked.size}
+                {mode === "verify" ? <Tx>{"Cancel"}</Tx> : <Tx>{"Delete"}</Tx>} {picked.size}
               </SubmitButton>
             </form>
           </div>
         ) : (
           <span className="text-xs text-muted-foreground">
-            {rows.length} can be {mode === "verify" ? "verified" : "deleted"} together
+            <Tx>{mode === "verify" ? `${rows.length} can be verified together` : `${rows.length} can be deleted together`}</Tx>
           </span>
         )}
       </div>
@@ -284,7 +285,7 @@ function ClaimRowItem({
             className="size-5 shrink-0 rounded accent-[hsl(var(--brand))]"
             checked={picked}
             onChange={onPick}
-            aria-label={`Pick ${row.reference}`}
+            aria-label={fill(tx("Pick {0}"), row.reference)}
           />
         )}
 
@@ -301,7 +302,7 @@ function ClaimRowItem({
             {[row.reference, row.cargo, row.invoice, row.account ?? "no account"].join(
               " · "
             )}{" "}
-            · Submitted by{" "}
+            <Tx>· Submitted by</Tx>{" "}
             <span className="text-foreground">{row.submittedBy}</span> ·{" "}
             {row.submittedAt}
             {row.transactionRef ? ` · ${row.transactionRef}` : ""}
@@ -315,18 +316,18 @@ function ClaimRowItem({
                 className="inline-flex items-center gap-1 rounded bg-brand/10 px-1.5 py-0.5 text-[11px] text-brand hover:underline"
               >
                 <Paperclip className="size-3" />
-                view proof
+                <Tx>view proof</Tx>
               </a>
             ) : (
               /* Named in red because verifying a payment with nothing to look
                  at is verifying somebody's word. */
               <span className="inline-flex items-center gap-1 rounded bg-destructive/10 px-1.5 py-0.5 text-[11px] text-destructive">
                 <Paperclip className="size-3" />
-                no proof attached
+                <Tx>no proof attached</Tx>
               </span>
             )}
             {row.reason ? (
-              <span className="text-xs text-warning">Sent back: {row.reason}</span>
+              <span className="text-xs text-warning"><Tx>Sent back:</Tx> {row.reason}</span>
             ) : null}
           </p>
         </div>
@@ -336,13 +337,13 @@ function ClaimRowItem({
           {row.paidAsLabel ? (
             <p className="tnum text-[11px] text-muted-foreground">{row.paidAsLabel}</p>
           ) : null}
-          <p className="tnum text-xs text-muted-foreground">owed {row.owedLabel}</p>
+          <p className="tnum text-xs text-muted-foreground"><Tx>owed</Tx> {row.owedLabel}</p>
           {row.overpayment ? (
-            <p className="max-w-56 text-[11px] font-medium text-destructive">Overpaid · {row.overpayment}</p>
+            <p className="max-w-56 text-[11px] font-medium text-destructive"><Tx>Overpaid ·</Tx> {row.overpayment}</p>
           ) : null}
           {row.clearingAsked ? (
             <p className="mt-1 inline-block rounded-md bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning">
-              Also clears {row.clearingAsked} short
+              <Tx>Also clears</Tx> {row.clearingAsked} <Tx>short</Tx>
             </p>
           ) : null}
           {/* WHAT CAME OFF THE BILL BEFORE THIS REACHED FINANCE.
@@ -354,7 +355,7 @@ function ClaimRowItem({
           {row.bill?.discount ? (
             <div className="mt-1.5 max-w-64 rounded-md border border-brand/30 bg-brand/5 px-2 py-1.5 text-[11px]">
               <p className="font-semibold text-brand">
-                <Tx>Discount</Tx> · {row.bill.discount.label}
+                <Tx>Discount</Tx> · {<Tx>{row.bill.discount.label}</Tx>}
               </p>
               <p className="text-muted-foreground">{row.bill.discount.reason}</p>
               {row.bill.discount.by ? (
@@ -385,7 +386,7 @@ function ClaimRowItem({
             onClick={() => setOpen("edit")}
           >
             <Pencil className="mr-1 size-3.5" />
-            {mode === "sentback" ? "Fix and send again" : "Edit"}
+            {mode === "sentback" ? <Tx>{"Fix and send again"}</Tx> : <Tx>{"Edit"}</Tx>}
           </Button>
           {mode === "verify" && mayVerify ? (
             <>
@@ -415,7 +416,7 @@ function ClaimRowItem({
             onClick={() => setOpen("cancel")}
           >
             <Ban className="mr-1 size-3.5" />
-            {mode === "verify" ? "Cancel it" : "Delete"}
+            {mode === "verify" ? <Tx>{"Cancel it"}</Tx> : <Tx>{"Delete"}</Tx>}
           </Button>
         </div>
         )}
@@ -492,7 +493,7 @@ function ClaimRowItem({
                 name="accountId"
                 defaultValue={currency === row.currency ? (row.accountId ?? "") : ""}
               >
-                <option value="">— not said —</option>
+                <option value=""><Tx>— not said —</Tx></option>
                 {accounts
                   .filter((acc) => acc.currency === currency || acc.id === row.accountId)
                   .map((acc) => (
@@ -531,7 +532,7 @@ function ClaimRowItem({
             <FormMessage error={editState.error} />
             <div className="flex flex-wrap gap-2">
               <SubmitButton size="sm">
-                {mode === "sentback" ? "Fix and send again" : "Save the correction"}
+                {mode === "sentback" ? <Tx>{"Fix and send again"}</Tx> : <Tx>{"Save the correction"}</Tx>}
               </SubmitButton>
               <Button type="button" size="sm" variant="ghost" onClick={close}>
                 {tx("Leave it")}
@@ -565,15 +566,15 @@ function ClaimRowItem({
       {open === "cancel" ? (
         <Modal title={mode === "verify" ? "Cancel this payment" : "Delete this payment"} onClose={close}>
           <p className="text-sm text-muted-foreground">
-            {row.customer} · {row.reference} · {row.amountLabel}. It stops
-            counting and leaves this list. The record is kept.
+            {row.customer} · {row.reference} · {row.amountLabel}<Tx>. It stops
+            counting and leaves this list. The record is kept.</Tx>
           </p>
           <form action={cancel} className="space-y-4">
             <input type="hidden" name="paymentIds" value={row.id} />
             <FormMessage error={cancelState.error} />
             <div className="flex flex-wrap gap-2">
               <SubmitButton size="sm" variant="destructive">
-                {mode === "verify" ? "Cancel it" : "Delete"}
+                {mode === "verify" ? <Tx>{"Cancel it"}</Tx> : <Tx>{"Delete"}</Tx>}
               </SubmitButton>
               <Button type="button" size="sm" variant="ghost" onClick={close}>
                 {tx("Keep it")}
@@ -623,7 +624,7 @@ function ClaimRowItem({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-sm font-medium">{<Tx>{label}</Tx>}</span>
       {children}
     </label>
   );

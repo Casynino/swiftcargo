@@ -17,6 +17,8 @@ import {
   type CreditCandidate,
   type CreditRequestState,
 } from "@/lib/actions/credit";
+import { Tx } from "@/components/app/tx";
+import { useT } from "@/components/app/locale-provider";
 
 const TERMS = [7, 14, 30, 60] as const;
 
@@ -34,6 +36,7 @@ const TERMS = [7, 14, 30, 60] as const;
  * itself.
  */
 export function AskForCredit({ canApprove }: { canApprove: boolean }) {
+  const say = useT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<CreditCandidate[]>([]);
@@ -73,7 +76,7 @@ export function AskForCredit({ canApprove }: { canApprove: boolean }) {
   const trigger = (
     <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
       <CalendarClock />
-      {label}
+      {<Tx>{label}</Tx>}
     </Button>
   );
 
@@ -115,12 +118,12 @@ export function AskForCredit({ canApprove }: { canApprove: boolean }) {
             className="w-full max-w-3xl overflow-hidden rounded-xl border border-warning/30 bg-card text-left shadow-lg"
           >
             <div className="flex items-center justify-between border-b border-warning/20 bg-warning/[0.06] px-5 py-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-warning">{label}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-warning">{<Tx>{label}</Tx>}</p>
               <button
                 type="button"
                 onClick={close}
                 className="rounded p-0.5 text-muted-foreground hover:text-foreground"
-                aria-label="Close"
+                aria-label={say("Close")}
               >
                 <X className="size-4" />
               </button>
@@ -134,9 +137,9 @@ export function AskForCredit({ canApprove }: { canApprove: boolean }) {
                     autoFocus
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Customer name, tracking number, invoice or phone…"
+                    placeholder={say("Customer name, tracking number, invoice or phone…")}
                     className="pl-9"
-                    aria-label="Find the bill"
+                    aria-label={say("Find the bill")}
                   />
                 </label>
 
@@ -144,12 +147,12 @@ export function AskForCredit({ canApprove }: { canApprove: boolean }) {
                   {error ? (
                     <li className="px-4 py-3 text-sm text-destructive">{error}</li>
                   ) : loading && rows.length === 0 ? (
-                    <li className="px-4 py-3 text-sm text-muted-foreground">Looking…</li>
+                    <li className="px-4 py-3 text-sm text-muted-foreground"><Tx>Looking…</Tx></li>
                   ) : rows.length === 0 ? (
                     <li className="px-4 py-3 text-sm text-muted-foreground">
                       {query.trim()
-                        ? "Nothing matches that. Try the tracking number."
-                        : "Every open bill is either settled or already free to collect."}
+                        ? <Tx>{"Nothing matches that. Try the tracking number."}</Tx>
+                        : <Tx>{"Every open bill is either settled or already free to collect."}</Tx>}
                     </li>
                   ) : (
                     rows.map((row) => {
@@ -184,11 +187,11 @@ export function AskForCredit({ canApprove }: { canApprove: boolean }) {
                             <span className="hidden shrink-0 rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground transition-colors group-hover:border-warning/40 group-hover:text-warning sm:inline">
                               {row.alreadyAsked
                                 ? canApprove
-                                  ? "Asked · release it"
-                                  : "Already asked"
+                                  ? <Tx>{"Asked · release it"}</Tx>
+                                  : <Tx>{"Already asked"}</Tx>
                                 : canApprove
-                                  ? "Release it"
-                                  : "Ask"}
+                                  ? <Tx>{"Release it"}</Tx>
+                                  : <Tx>{"Ask"}</Tx>}
                             </span>
                           </button>
                         </li>
@@ -210,7 +213,7 @@ export function AskForCredit({ canApprove }: { canApprove: boolean }) {
                     onClick={() => setPicked(null)}
                     className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
                   >
-                    pick another
+                    <Tx>pick another</Tx>
                   </button>
                 </div>
                 <CreditRequestForm bill={picked} onDone={close} />
@@ -236,6 +239,7 @@ function CreditRequestForm({
   bill: CreditCandidate;
   onDone: () => void;
 }) {
+  const say = useT();
   const [state, action] = useActionState<CreditRequestState, FormData>(requestCredit, {});
 
   if (state.ok) {
@@ -243,7 +247,7 @@ function CreditRequestForm({
       <div className="space-y-3">
         <FormMessage ok={state.ok} />
         <Button type="button" size="sm" variant="outline" onClick={onDone}>
-          Done
+          <Tx>Done</Tx>
         </Button>
       </div>
     );
@@ -253,20 +257,20 @@ function CreditRequestForm({
     <form action={action} className="max-w-md space-y-3">
       <input type="hidden" name="invoiceId" value={bill.invoiceId} />
       <p className="text-sm font-semibold">
-        Ask Finance for credit · {bill.owedLabel}
+        <Tx>Ask Finance for credit ·</Tx> {bill.owedLabel}
         {bill.cargoOwedLabel && bill.cargoOwedLabel !== bill.owedLabel ? (
           <span className="block text-xs font-normal text-muted-foreground">
-            The whole consignment owes {bill.cargoOwedLabel} — a release lets all of it go.
+            <Tx>The whole consignment owes</Tx> {bill.cargoOwedLabel} <Tx>— a release lets all of it go.</Tx>
           </span>
         ) : null}
       </p>
       <label className="flex items-center gap-2 text-sm text-muted-foreground">
         <Clock className="size-4" />
-        Terms
+        <Tx>Terms</Tx>
         <NativeSelect name="creditDays" defaultValue="14" className="h-9 w-40">
           {TERMS.map((d) => (
             <option key={d} value={d}>
-              {d} days
+              <Tx>{`${d} days`}</Tx>
             </option>
           ))}
         </NativeSelect>
@@ -276,26 +280,26 @@ function CreditRequestForm({
         required
         minLength={3}
         autoFocus
-        placeholder="Why are they asking? Finance reads this."
+        placeholder={say("Why are they asking? Finance reads this.")}
         className="h-9"
       />
       <FormMessage error={state.error} />
       <div className="flex items-center gap-3">
         <SubmitButton size="sm" pendingLabel="Sending…">
-          Send to Finance
+          <Tx>Send to Finance</Tx>
         </SubmitButton>
         <button
           type="button"
           onClick={onDone}
           className="text-xs text-muted-foreground hover:text-foreground"
         >
-          Never mind
+          <Tx>Never mind</Tx>
         </button>
       </div>
       {/* Said plainly, because the alternative is somebody telling a customer
           the cargo is ready when nothing has been agreed. */}
       <p className="text-xs text-muted-foreground">
-        Finance decides. Until they release it the cargo stays where it is and the bill stays owed.
+        <Tx>Finance decides. Until they release it the cargo stays where it is and the bill stays owed.</Tx>
       </p>
     </form>
   );
@@ -332,7 +336,7 @@ export function ReleaseRequest({
         onClick={() => setOpen(true)}
       >
         <CalendarClock />
-        Release
+        <Tx>Release</Tx>
       </Button>
       {open ? (
         <CreditDialog
@@ -380,7 +384,7 @@ export function AskCreditButton({
         className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
       >
         <CalendarClock className="size-4" />
-        Ask for credit
+        <Tx>Ask for credit</Tx>
       </button>
       {open && typeof document !== "undefined"
         ? createPortal(

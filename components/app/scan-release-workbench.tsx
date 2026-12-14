@@ -15,6 +15,7 @@ import { resolveForRelease, type ScanResult, type ScanTarget } from "@/lib/actio
 import { cn } from "@/lib/utils";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 /** A cleared-or-blocked consignment, for the by-hand fallback only. */
 export type ReleaseCandidate = {
   id: string;
@@ -481,7 +482,7 @@ function Fact({
 }) {
   return (
     <div className={cn("bg-card px-4 py-3", wide && "col-span-2 sm:col-span-3")}>
-      <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</dt>
+      <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{<Tx>{label}</Tx>}</dt>
       <dd
         className={cn(
           "tnum mt-0.5 text-sm font-semibold",

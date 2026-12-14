@@ -52,7 +52,7 @@ export default async function NotificationsPage() {
                     </p>
                     {n.body ? (
                       <p className="mt-0.5 text-sm text-muted-foreground">
-                        {n.body}
+                        {<Tx>{n.body}</Tx>}
                       </p>
                     ) : null}
                     <p className="mt-1 text-xs text-muted-foreground">

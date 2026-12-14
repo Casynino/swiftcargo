@@ -1,5 +1,5 @@
-import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 /**
  * What a screen looks like before its figures arrive.
@@ -68,7 +68,7 @@ export function PageSkeleton({
 }) {
   return (
     <div role="status" aria-busy="true" className="space-y-6">
-      <span className="sr-only">{t(null, "Loading…")}</span>
+      <span className="sr-only"><Tx>Loading…</Tx></span>
       <Header back={variant === "record"} />
       {variant === "desk" ? (
         <>

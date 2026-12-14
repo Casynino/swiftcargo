@@ -250,7 +250,7 @@ export default async function RateBookPage() {
               <Tx>{card.label}</Tx>
             </dt>
             <dd className="tnum mt-1 text-lg font-semibold">{card.value}</dd>
-            <p className="mt-0.5 text-xs text-muted-foreground">{card.sub}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{<Tx>{card.sub}</Tx>}</p>
           </div>
         ))}
       </dl>

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { areaPath, scalePoints, smoothPath } from "@/lib/chart";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 export type Series = {
   name: string;
@@ -209,7 +210,7 @@ export function AreaChart({
 
         {hover !== null ? (
           <div className="pointer-events-none absolute left-0 top-0 rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-soft">
-            <p className="font-medium">{labels[hover]}</p>
+            <p className="font-medium">{<Tx>{labels[hover]}</Tx>}</p>
             {series.map((s) => (
               <p key={s.name} className="tnum text-muted-foreground">
                 {s.name}: {render(s.values[hover] ?? 0, format, currency)}
@@ -222,7 +223,7 @@ export function AreaChart({
       <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
         {labels.map((l, i) => (
           <span key={`${l}-${i}`} className="flex-1 truncate text-center">
-            {l}
+            {<Tx>{l}</Tx>}
           </span>
         ))}
       </div>

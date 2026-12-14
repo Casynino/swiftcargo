@@ -40,6 +40,7 @@ import { storageStart } from "@/lib/storage-clock";
 
 import { primeLocale, T } from "@/lib/server-t";
 import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 export const metadata: Metadata = { title: "Payment follow-up" };
 
 /** One square in the row. Same size as every other, coloured by what it does. */
@@ -64,7 +65,7 @@ function IconLink({
       )}
     >
       <Icon className="size-4" />
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{<Tx>{label}</Tx>}</span>
     </Link>
   );
 }
@@ -391,10 +392,10 @@ export default async function CollectionsPage({
         >
           <span>
             <span className="font-semibold text-warning">{unpricedLanded}</span>{" "}
-            consignment{unpricedLanded === 1 ? " has" : "s have"} arrived in Dar with no
-            invoice yet — confirm the price to start collecting.
+            <Tx>{unpricedLanded === 1 ? "consignment has" : "consignments have"}</Tx> <Tx>arrived in Dar with no
+            invoice yet — confirm the price to start collecting.</Tx>
           </span>
-          <span className="font-medium text-brand">Confirm prices →</span>
+          <span className="font-medium text-brand"><Tx>Confirm prices →</Tx></span>
         </Link>
       ) : null}
 
@@ -437,7 +438,7 @@ export default async function CollectionsPage({
                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                 )}
               >
-                {SORTS[key]}
+                {<Tx>{SORTS[key]}</Tx>}
               </Link>
             ))}
           </div>
@@ -459,7 +460,7 @@ export default async function CollectionsPage({
                           : "text-foreground hover:bg-secondary"
                     )}
                   >
-                    {VIEWS[key]}
+                    {<Tx>{VIEWS[key]}</Tx>}
                     <span className="tnum text-xs opacity-70">{n}</span>
                   </Link>
                 );
@@ -518,10 +519,10 @@ export default async function CollectionsPage({
         <p className="flex flex-wrap gap-x-5 gap-y-1 border-t px-4 py-3 text-xs text-muted-foreground">
           <span className="tnum">
             <span className="font-semibold text-foreground">{shown.length}</span>{" "}
-            on this list
+            <Tx>on this list</Tx>
           </span>
           <span className="tnum">
-            Due today{" "}
+            <Tx>Due today</Tx>{" "}
             <span className="font-semibold text-foreground">
               {formatMoney(
                 rows
@@ -532,7 +533,7 @@ export default async function CollectionsPage({
             </span>
           </span>
           <span className="tnum">
-            Due this week{" "}
+            <Tx>Due this week</Tx>{" "}
             <span className="font-semibold text-foreground">
               {formatMoney(
                 rows
@@ -600,7 +601,7 @@ export default async function CollectionsPage({
                     {row.daysSince}d
                     {row.late > 0 ? (
                       <Badge tone="bad" className="ml-1.5">
-                        {row.late}d late
+                        {row.late}<Tx>d late</Tx>
                       </Badge>
                     ) : null}
                   </TableCell>
@@ -613,7 +614,7 @@ export default async function CollectionsPage({
                     <span className="block text-xs font-normal text-muted-foreground">
                       {formatMoney(row.owing, row.invoice.currency)}
                       {row.paid > 0
-                        ? ` · ${formatMoney(row.paid, row.invoice.currency)} paid`
+                        ? <> · <Tx values={[String(formatMoney(row.paid, row.invoice.currency))]}>{"{0} paid"}</Tx></>
                         : ""}
                     </span>
                   </TableCell>
@@ -628,10 +629,10 @@ export default async function CollectionsPage({
                       }
                     >
                       {row.pending
-                        ? "Payment to verify"
+                        ? <Tx>{"Payment to verify"}</Tx>
                         : row.lastContact
-                          ? "Payment to collect"
-                          : "Never called — tell them"}
+                          ? <Tx>{"Payment to collect"}</Tx>
+                          : <Tx>{"Never called — tell them"}</Tx>}
                     </span>
                     <Link
                       href={`/app/finance/invoices/${row.invoice.id}`}
@@ -655,7 +656,7 @@ export default async function CollectionsPage({
                       <IconLink
                         href={`/app/cargo/${row.invoice.cargo.id}`}
                         icon={Package}
-                        label={`The cargo — ${row.invoice.cargo.reference}`}
+                        label={fill(T("The cargo — {0}"), row.invoice.cargo.reference)}
                         tone="text-marine border-marine/40 hover:bg-marine/10"
                       />
                       <WhatsAppButton
@@ -673,8 +674,8 @@ export default async function CollectionsPage({
                         )}
                         label={
                           row.lastContact
-                            ? `Chase ${row.invoice.customer.fullName}`
-                            : `Tell ${row.invoice.customer.fullName}`
+                            ? fill(T("Chase {0}"), row.invoice.customer.fullName)
+                            : fill(T("Tell {0}"), row.invoice.customer.fullName)
                         }
                         message={composeMessage(billLetter(
                           messageStage({

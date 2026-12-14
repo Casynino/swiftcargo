@@ -6,6 +6,7 @@ import { AlertTriangle, RotateCcw } from "lucide-react";
 import { useSmartBack } from "@/components/app/smart-back";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
+import { Tx } from "@/components/app/tx";
 
 /**
  * A screen that failed to draw, inside the shell so the menu still works.
@@ -52,7 +53,7 @@ export default function AppError({
         <Button asChild variant="outline">
           {/* A plain anchor, not a client link: the router that just failed is
               the one a client link would ask to try again. */}
-          <a href={back.href}>{back.label === "Back" ? t(null, "Go back") : back.label}</a>
+          <a href={back.href}>{back.label === "Back" ? t(null, "Go back") : <Tx>{back.label}</Tx>}</a>
         </Button>
       </div>
     </div>

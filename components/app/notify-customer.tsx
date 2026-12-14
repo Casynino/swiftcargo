@@ -86,11 +86,11 @@ export function NotifyCustomer({
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
           <div className="min-w-0">
-            <p className="text-sm font-medium">Tell {customerName}</p>
+            <p className="text-sm font-medium"><Tx>Tell</Tx> {customerName}</p>
             <p className="text-xs text-muted-foreground">
               {lastContact
-                ? `Last contacted about "${lastContact.label}" on ${lastContact.when} by ${lastContact.by}.`
-                : "Nobody has messaged them about this consignment yet."}
+                ? <><Tx values={[String(lastContact.label), String(lastContact.when), String(lastContact.by)]}>{"Last contacted about \"{0}\" on {1} by {2}."}</Tx></>
+                : <Tx>{"Nobody has messaged them about this consignment yet."}</Tx>}
             </p>
           </div>
           <Button
@@ -100,7 +100,7 @@ export function NotifyCustomer({
             disabled={!phone}
           >
             <MessageCircle />
-            {phone ? "Notify on WhatsApp" : "No phone number"}
+            {phone ? <Tx>{"Notify on WhatsApp"}</Tx> : <Tx>{"No phone number"}</Tx>}
           </Button>
         </CardContent>
       </Card>
@@ -112,7 +112,7 @@ export function NotifyCustomer({
       <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
         <CardTitle className="flex items-center gap-2 text-base">
           <MessageCircle className="size-4 text-brand" />
-          Notify {customerName}
+          <Tx>Notify</Tx> {customerName}
         </CardTitle>
         <Button
           type="button"
@@ -145,7 +145,7 @@ export function NotifyCustomer({
               {options.map((option) => (
                 <option key={option.kind} value={option.kind}>
                   <Tx>{option.label}</Tx>
-                  {option.suggested ? " — where it is now" : ""}
+                  {option.suggested ? <> — <Tx>where it is now</Tx></> : ""}
                 </option>
               ))}
             </NativeSelect>
@@ -253,7 +253,7 @@ export function SendInvoice({
             <NativeSelect id="send-channel" name="channel" value={channel} onChange={(e) => setChannel(e.target.value)}>
               {CHANNELS.map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {<Tx>{label}</Tx>}
                 </option>
               ))}
             </NativeSelect>
@@ -279,7 +279,7 @@ export function SendInvoice({
           </SubmitButton>
         </div>
         <p className="text-xs text-muted-foreground">
-          Recorded against {displayPhone}. Recording puts this on the customer&rsquo;s contact history so the next person who speaks to them knows what they were told.
+          <Tx>Recorded against</Tx> {displayPhone}<Tx>. Recording puts this on the customer&rsquo;s contact history so the next person who speaks to them knows what they were told.</Tx>
         </p>
       </form>
     </section>

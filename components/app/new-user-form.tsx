@@ -13,6 +13,7 @@ import { STAFF_ROLE_OPTIONS } from "@/components/app/user-row";
 import { createUser, type ActionState } from "@/lib/actions/users";
 import { ROLE_LABELS } from "@/lib/constants";
 import { t, type Locale } from "@/lib/i18n";
+import { Tx } from "@/components/app/tx";
 
 const ROLE_FLOOR: Partial<Record<Role, WarehouseKind>> = {
   CHINA_WAREHOUSE: "CHINA",
@@ -106,7 +107,7 @@ export function NewUserForm({
             </option>
             {floors.map((w) => (
               <option key={w.id} value={w.id}>
-                {w.name}
+                {<Tx>{w.name}</Tx>}
               </option>
             ))}
           </NativeSelect>

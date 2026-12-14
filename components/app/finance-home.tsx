@@ -200,7 +200,7 @@ export async function FinanceHome() {
               <thead className="sticky top-0 bg-card">
                 <tr className="border-b text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                   {["Container", "Expected revenue", "Collected", "Outstanding", "Expenses", "Expected profit", "Margin"].map((h, i) => (
-                    <th key={h} className={cn("px-4 py-2 font-medium", i > 0 && "text-right")}>{h}</th>
+                    <th key={h} className={cn("px-4 py-2 font-medium", i > 0 && "text-right")}>{<Tx>{h}</Tx>}</th>
                   ))}
                 </tr>
               </thead>
@@ -211,7 +211,7 @@ export async function FinanceHome() {
                       <Link href={`/app/finance/containers/${c.id}`} className="tnum font-medium hover:underline">{c.reference}</Link>
                       {c.spent.usd === 0 ? (
                         <span className="ml-2 inline-flex items-center gap-1 rounded bg-destructive/10 px-1.5 py-0.5 text-[11px] text-destructive">
-                          <TriangleAlert className="size-3" />no costs recorded
+                          <TriangleAlert className="size-3" /><Tx>no costs recorded</Tx>
                         </span>
                       ) : null}
                     </td>
@@ -246,9 +246,9 @@ export async function FinanceHome() {
               </div>
               <p data-tile-value className={cn("tnum mt-3 text-2xl font-bold", c.tone)}>{tzs(c.lead)}</p>
               <p data-tile-hint className="tnum mt-2 w-fit rounded-md bg-background/60 px-2 py-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                on the invoice <span className="text-foreground">{usd(c.usd)}</span>
+                <Tx>on the invoice</Tx> <span className="text-foreground">{usd(c.usd)}</span>
               </p>
-              <p data-tile-foot className="mt-auto pt-4 text-sm font-medium">{c.foot}</p>
+              <p data-tile-foot className="mt-auto pt-4 text-sm font-medium"><Tx>{c.foot}</Tx></p>
               <p data-tile-hint className="mt-0.5 text-xs text-muted-foreground"><Tx>{c.note}</Tx></p>
             </Link>
           ))}
@@ -262,7 +262,7 @@ export async function FinanceHome() {
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="font-semibold">{T("Where the cash sits")}</h3>
-                <p className="text-xs text-muted-foreground">{holding.length} of {balances.length} accounts holding</p>
+                <p className="text-xs text-muted-foreground">{holding.length} <Tx>of</Tx> {balances.length} <Tx>accounts holding</Tx></p>
               </div>
               <Link href="/app/finance/accounts" className="text-xs text-primary hover:underline">{T("All")}</Link>
             </div>
@@ -293,7 +293,7 @@ export async function FinanceHome() {
               </div>
               <p className="text-right">
                 <span className={cn("tnum block text-sm font-semibold", netMonth >= 0 ? "text-success" : "text-destructive")}>{netMonth >= 0 ? "+" : ""}{tzs(netMonth)}</span>
-                <span className="text-[11px] text-muted-foreground">this month</span>
+                <span className="text-[11px] text-muted-foreground"><Tx>this month</Tx></span>
               </p>
             </div>
             <div className="mt-6 flex h-40 items-end gap-2">
@@ -320,7 +320,7 @@ export async function FinanceHome() {
                 <h3 className="font-semibold">{T("What we are owed, by age")}</h3>
                 <p className="text-xs text-muted-foreground">{T("From the day the bill became real")}</p>
               </div>
-              <span className="text-xs text-muted-foreground">oldest <span className="font-semibold text-foreground">{oldest}d</span></span>
+              <span className="text-xs text-muted-foreground"><Tx>oldest</Tx> <span className="font-semibold text-foreground">{oldest}d</span></span>
             </div>
             <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-secondary">
               {bands.map((b) => <div key={b.label} className={b.tone} style={{ width: `${owed.tzs ? (b.owed / owed.tzs) * 100 : 0}%` }} />)}
@@ -328,8 +328,8 @@ export async function FinanceHome() {
             <ul className="mt-3 space-y-2 text-sm">
               {bands.map((b) => (
                 <li key={b.label} className={cn("grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2 sm:gap-3", b.rows.length === 0 && "opacity-50")}>
-                  <span className="flex min-w-0 items-center gap-2"><span className={cn("size-2 shrink-0 rounded-full", b.tone)} /><span className="truncate" title={b.label}><Tx>{b.label}</Tx></span></span>
-                  <span className="tnum text-xs text-muted-foreground">{b.rows.length} bills</span>
+                  <span className="flex min-w-0 items-center gap-2"><span className={cn("size-2 shrink-0 rounded-full", b.tone)} /><span className="truncate" title={T(b.label)}><Tx>{b.label}</Tx></span></span>
+                  <span className="tnum text-xs text-muted-foreground">{b.rows.length} <Tx>bills</Tx></span>
                   <span className={cn("tnum text-xs", b.rows.length && b.text)}>{tzs(b.owed)}</span>
                   <span className="tnum w-9 text-right text-xs text-muted-foreground">{owed.tzs && b.owed ? `${Math.round((b.owed / owed.tzs) * 100)}%` : "—"}</span>
                 </li>
@@ -391,11 +391,11 @@ export async function FinanceHome() {
                 <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
                   <span className="min-w-0">
                     <Link href={`/app/cargo/${p.invoice.cargo.id}`} className="tnum block text-sm font-medium hover:underline">{p.invoice.cargo.reference}</Link>
-                    <span className="tnum block truncate text-xs text-muted-foreground">{p.receipts[0]?.number ?? p.reference} · {p.account?.bankName ?? "No account"}</span>
+                    <span className="tnum block truncate text-xs text-muted-foreground">{p.receipts[0]?.number ?? p.reference} · {p.account?.bankName ?? <Tx>{"No account"}</Tx>}</span>
                   </span>
                   <span className="text-right">
                     <span className="tnum block text-sm font-semibold text-success">{p.currency === "USD" ? usd(Number(p.amount)) : tzs(Number(p.amount))}</span>
-                    <span className="tnum block text-[11px] text-muted-foreground">{p.creditedAmount ? `settled ${usd(Number(p.creditedAmount))}` : p.account?.kind === "CASH" ? "Cash" : ""}</span>
+                    <span className="tnum block text-[11px] text-muted-foreground">{p.creditedAmount ? <><Tx values={[String(usd(Number(p.creditedAmount)))]}>{"settled {0}"}</Tx></> : p.account?.kind === "CASH" ? <Tx>{"Cash"}</Tx> : ""}</span>
                   </span>
                 </li>
               ))}

@@ -37,6 +37,8 @@ import { can } from "@/lib/rbac";
 import { requirePermission } from "@/lib/session";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 export const metadata: Metadata = { title: "Receiving dock" };
 
 /**
@@ -127,9 +129,9 @@ function Queue({
   return rows.length === 0 ? (
           <EmptyState
             icon="Ship"
-            title={query ? T("Nothing matches") : emptyTitle}
+            title={query ? T("Nothing matches") : T(emptyTitle)}
             description={
-              query ? T("Try the vessel, or our own container number.") : emptyDescription
+              query ? T("Try the vessel, or our own container number.") : T(emptyDescription)
             }
           />
         ) : (
@@ -268,7 +270,7 @@ function Queue({
                               : "neutral"
                         }
                       >
-                        {where}
+                        {<Tx>{where}</Tx>}
                       </Badge>
                     </TableCell>
                     <TableCell className="hidden text-sm text-muted-foreground lg:table-cell">
@@ -282,20 +284,20 @@ function Queue({
                         <>
                           {formatDate(since)}
                           <span className="block text-xs">
-                            {here ? "landed" : "departed"}
+                            {here ? <Tx>{"landed"}</Tx> : <Tx>{"departed"}</Tx>}
                           </span>
                         </>
                       ) : (
                         <>
                           {formatDate(container.shipment?.eta)}
-                          <span className="block text-xs">expected</span>
+                          <span className="block text-xs"><Tx>expected</Tx></span>
                         </>
                       )}
                     </TableCell>
                     <TableCell className="tnum text-right text-sm">
                       {total}
                       <span className="block text-xs text-muted-foreground">
-                        {packages} pkg · {formatCbm(cbm)}
+                        {packages} <Tx>pkg ·</Tx> {formatCbm(cbm)}
                       </span>
                     </TableCell>
                     <TableCell className="tnum text-sm">
@@ -311,7 +313,7 @@ function Queue({
                                   : "text-muted-foreground"
                               }
                             >
-                              {left === 0 ? "Complete" : `${left} left`}
+                              {left === 0 ? <Tx>{"Complete"}</Tx> : <><Tx values={[String(left)]}>{"{0} left"}</Tx></>}
                             </span>
                             <span className="tnum font-medium">
                               {done} / {total}
@@ -333,7 +335,7 @@ function Queue({
                           </div>
                           {gone > 0 ? (
                             <span className="mt-1 block text-xs text-destructive">
-                              {gone} missing
+                              {gone} <Tx>missing</Tx>
                             </span>
                           ) : null}
                         </div>
@@ -355,7 +357,7 @@ function Queue({
                       {here ? `${arrivedPkgs} / ${packages}` : "—"}
                     </TableCell>
                     <TableCell className="hidden text-sm text-muted-foreground 2xl:table-cell">
-                      {checkers.length > 0 ? checkers.join(", ") : "Nobody yet"}
+                      {checkers.length > 0 ? checkers.join(", ") : <Tx>{"Nobody yet"}</Tx>}
                     </TableCell>
                     <TableCell className="tnum hidden text-right text-sm text-muted-foreground 2xl:table-cell">
                       {waited === null ? "—" : `${waited}d`}
@@ -419,7 +421,7 @@ function Queue({
                           clerk checks the boxes against. */}
                       <Link
                         href={`/app/containers/${container.id}/packing-list`}
-                        aria-label={`Packing list for ${container.reference}`}
+                        aria-label={fill(T("Packing list for {0}"), container.reference)}
                         className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                       >
                         <FileText className="size-4" />
@@ -604,7 +606,7 @@ export default async function DarReceivePage({
           icon={ClipboardCheck}
           tone={toCheck > 0 ? "signal" : "success"}
           ring={{ value: checkedIn, total: Math.max(1, checkedIn + toCheck) }}
-          hint={`cleared, across ${readyToCheck.length} container(s) · ${progress}% done`}
+          hint={fill(T("cleared, across {0} container(s) · {1}% done"), readyToCheck.length, progress)}
         />
         <KpiCard
           index={1}
@@ -620,7 +622,7 @@ export default async function DarReceivePage({
           numeric={atSea.length}
           icon={Ship}
           tone="marine"
-          hint={`${arrivingCbm.toFixed(2)} CBM arriving`}
+          hint={fill(T("{0} CBM arriving"), arrivingCbm.toFixed(2))}
         />
         <KpiCard
           index={3}
@@ -642,12 +644,12 @@ export default async function DarReceivePage({
             <TriangleAlert className="mt-0.5 size-5 shrink-0 text-destructive" />
             <div>
               <p className="text-sm font-medium">
-                {next.reference} was cleared {nextWaited}{" "}
-                {nextWaited === 1 ? "day" : "days"} ago
+                {next.reference} <Tx>was cleared</Tx> {nextWaited}{" "}
+                {nextWaited === 1 ? <Tx>{"day"}</Tx> : <Tx>{"days"}</Tx>} <Tx>ago</Tx>
               </p>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                {nextUnchecked} of {next.cargoLines.length} consignment(s) still
-                to check in. Storage is already running on them.
+                {nextUnchecked} <Tx>of</Tx> {next.cargoLines.length} <Tx>consignment(s) still
+                to check in. Storage is already running on them.</Tx>
               </p>
             </div>
           </div>
@@ -700,7 +702,7 @@ export default async function DarReceivePage({
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        {matching.length} of {working.length} inbound
+        {matching.length} <Tx>of</Tx> {working.length} <Tx>inbound</Tx>
       </p>
 
       {/* Closed off, and kept in reach. A consignment that turns up a week
@@ -725,16 +727,16 @@ export default async function DarReceivePage({
                     {container.reference}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {container.shipment?.vessel ?? "Vessel not recorded"} ·{" "}
-                    {container.cargoLines.length} consignment(s)
+                    {container.shipment?.vessel ?? <Tx>{"Vessel not recorded"}</Tx>} ·{" "}
+                    {container.cargoLines.length} <Tx>consignment(s)</Tx>
                   </span>
                 </span>
                 <Badge tone="good">
                   {container.cargoLines.every(
                     (l) => l.cargo.darReceiving?.verified
                   )
-                    ? "Verified"
-                    : "Checked in"}
+                    ? <Tx>{"Verified"}</Tx>
+                    : <Tx>{"Checked in"}</Tx>}
                 </Badge>
               </Link>
             ))}

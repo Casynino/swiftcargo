@@ -46,14 +46,14 @@ export default async function PrintReportPage({
           <div className="flex items-center gap-3">
             <Image src="/brand/swift-cargo.png" alt="" width={44} height={44} className="object-contain" />
             <div>
-              <p className="font-bold uppercase tracking-wider">Swift Cargo</p>
+              <p className="font-bold uppercase tracking-wider"><Tx>Swift Cargo</Tx></p>
               <p className="text-xs text-neutral-600"><Tx>{table.title}</Tx></p>
             </div>
           </div>
           <div className="text-right text-xs text-neutral-600">
-            <p className="font-semibold text-black">{p.reportRange.label}</p>
-            <p>In {p.cur === "TZS" ? "shillings" : "dollars"}{books.today ? ` · USD 1 = TZS ${books.today.toLocaleString()}` : ""}</p>
-            <p>Printed {new Date().toLocaleString("en-GB")}</p>
+            <p className="font-semibold text-black">{<Tx>{p.reportRange.label}</Tx>}</p>
+            <p><Tx>In</Tx> {p.cur === "TZS" ? <Tx>{"shillings"}</Tx> : <Tx>{"dollars"}</Tx>}{books.today ? ` · USD 1 = TZS ${books.today.toLocaleString()}` : ""}</p>
+            <p><Tx>Printed</Tx> {new Date().toLocaleString("en-GB")}</p>
           </div>
         </header>
         <p className="mb-4 text-xs text-neutral-600"><Tx>{table.description}</Tx></p>

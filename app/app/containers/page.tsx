@@ -34,6 +34,8 @@ import { can } from "@/lib/rbac";
 import { requirePermission } from "@/lib/session";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
+import { fill as fillText } from "@/lib/i18n";
 export const metadata: Metadata = { title: "Shipments" };
 
 const STATUSES = Object.keys(CONTAINER_STATUS_LABELS) as ContainerStatus[];
@@ -232,7 +234,7 @@ export default async function ContainersPage({
           numeric={atSea}
           icon={Ship}
           tone="marine"
-          hint={`${ROUTE.transitDaysMin}–${ROUTE.transitDaysMax} days to ${ROUTE.destinationCity}`}
+          hint={fillText(T("{0}–{1} days to {2}"), ROUTE.transitDaysMin, ROUTE.transitDaysMax, ROUTE.destinationCity)}
           href="/app/containers?status=IN_TRANSIT"
         />
         <KpiCard
@@ -344,9 +346,9 @@ export default async function ContainersPage({
                 <TableHead className="text-right">{T("Customers")}</TableHead>
                 <TableHead className="hidden text-right md:table-cell">{T("Packages")}</TableHead>
                 <TableHead className="hidden text-right lg:table-cell">{T("Weight")}</TableHead>
-                <TableHead className="text-right">CBM</TableHead>
+                <TableHead className="text-right"><Tx>CBM</Tx></TableHead>
                 <TableHead className="hidden lg:table-cell">{T("Departed")}</TableHead>
-                <TableHead className="hidden lg:table-cell">ETA</TableHead>
+                <TableHead className="hidden lg:table-cell"><Tx>ETA</Tx></TableHead>
                 <TableHead>{T("Status")}</TableHead>
                 <TableHead className="w-10" />
               </TableRow>
@@ -400,7 +402,7 @@ export default async function ContainersPage({
                         href={`/app/containers/${c.id}/packing-list`}
                         className="tnum text-sm text-muted-foreground hover:underline"
                       >
-                        {c.packingList?.number ?? "Provisional"}
+                        {c.packingList?.number ?? <Tx>{"Provisional"}</Tx>}
                       </Link>
                     </TableCell>
                     <TableCell className="hidden text-sm text-muted-foreground xl:table-cell">
@@ -423,7 +425,7 @@ export default async function ContainersPage({
                       {formatCbm(cbm)}
                       {fill !== null ? (
                         <span className="block text-xs text-muted-foreground">
-                          {fill}% full
+                          {fill}<Tx>% full</Tx>
                         </span>
                       ) : null}
                     </TableCell>
@@ -451,7 +453,7 @@ export default async function ContainersPage({
                     <TableCell className="w-10 text-right">
                       <Link
                         href={`/app/containers/${c.id}`}
-                        aria-label={`Open ${c.reference}`}
+                        aria-label={fillText(T("Open {0}"), c.reference)}
                         className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground group-hover:text-foreground"
                       >
                         <ChevronRight className="size-4" />

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 /**
  * Volume by period, server-rendered.
@@ -71,7 +72,7 @@ export function BarChart({
       <div className="mt-2 flex justify-between gap-1.5 text-[11px] text-muted-foreground">
         {data.map((d, i) => (
           <span key={`${d.label}-l-${i}`} className="flex-1 truncate text-center">
-            {d.label}
+            {<Tx>{d.label}</Tx>}
           </span>
         ))}
       </div>

@@ -22,6 +22,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Warehouse reports" };
 
 /**
@@ -190,7 +191,7 @@ export default async function ReportsPage() {
                       {fill !== null ? `${fill}%` : "—"}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {container.status.toLowerCase()}
+                      <Tx>{container.status.toLowerCase()}</Tx>
                     </TableCell>
                   </TableRow>
                 );

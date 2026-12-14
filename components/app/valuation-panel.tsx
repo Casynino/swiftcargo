@@ -14,6 +14,7 @@ import { formatCbm, formatDate, formatMoney } from "@/lib/format";
 import type { Valuation } from "@/lib/valuation";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 const BASIS_LABEL: Record<string, string> = {
   PER_CBM: "per CBM",
   PER_KG: "per kg",
@@ -50,15 +51,15 @@ export function ValuationPanel({
     <Card>
       <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
         <div>
-          <CardTitle className="text-base">Value at today&apos;s rates</CardTitle>
+          <CardTitle className="text-base"><Tx>Value at today&apos;s rates</Tx></CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
             {invoiced
-              ? "For comparison only — the invoice below is what the customer owes."
-              : "An estimate from the rate book. Nothing is owed until an invoice is issued."}
+              ? <Tx>{"For comparison only — the invoice below is what the customer owes."}</Tx>
+              : <Tx>{"An estimate from the rate book. Nothing is owed until an invoice is issued."}</Tx>}
           </p>
         </div>
         <Badge tone={unpriced > 0 ? "warn" : "neutral"}>
-          {unpriced > 0 ? `${unpriced} unpriced` : "All lines priced"}
+          {unpriced > 0 ? <><Tx values={[String(unpriced)]}>{"{0} unpriced"}</Tx></> : <Tx>{"All lines priced"}</Tx>}
         </Badge>
       </CardHeader>
 
@@ -68,7 +69,7 @@ export function ValuationPanel({
             <TableRow>
               <TableHead>{T("Goods")}</TableHead>
               <TableHead>{T("Cargo type")}</TableHead>
-              <TableHead className="text-right">CBM</TableHead>
+              <TableHead className="text-right"><Tx>CBM</Tx></TableHead>
               <TableHead className="text-right">{T("Rate")}</TableHead>
               <TableHead className="text-right">{T("Amount")}</TableHead>
             </TableRow>
@@ -85,7 +86,7 @@ export function ValuationPanel({
                   ) : null}
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
-                  {line.cargoType ?? "—"}
+                  {line.cargoType != null ? <Tx>{line.cargoType}</Tx> : "—"}
                 </TableCell>
                 <TableCell className="tnum text-right text-sm">
                   {line.basis === "PER_KG"
@@ -132,7 +133,7 @@ export function ValuationPanel({
 
         <div className="flex items-center justify-between border-t pt-3">
           <span className="text-sm font-medium">
-            {unpriced > 0 ? "Priced lines only" : "Freight subtotal"}
+            {unpriced > 0 ? <Tx>{"Priced lines only"}</Tx> : <Tx>{"Freight subtotal"}</Tx>}
           </span>
           <span className="tnum text-xl font-semibold">
             {formatMoney(subtotal, currency)}
@@ -144,12 +145,12 @@ export function ValuationPanel({
             otherwise settle. Shown only when it differs from today's. */}
         {atReceiving && atReceiving.total !== subtotal.toString() ? (
           <p className="text-xs text-muted-foreground">
-            At the rates in force when China received it on{" "}
-            {formatDate(atReceiving.on)}, this came to{" "}
+            <Tx>At the rates in force when China received it on</Tx>{" "}
+            {formatDate(atReceiving.on)}<Tx>, this came to</Tx>{" "}
             <span className="tnum font-medium text-foreground">
               {formatMoney(atReceiving.total, atReceiving.currency)}
             </span>
-            . The rate book has moved since.
+            <Tx>. The rate book has moved since.</Tx>
           </p>
         ) : null}
       </CardContent>

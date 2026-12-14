@@ -5,6 +5,7 @@ import { Check, Scale, TriangleAlert, Undo2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 /* A rounding is not worth a second look; this much might be a typed digit. */
 const LARGE_TZS = 50_000;
 
@@ -64,9 +65,9 @@ export function ShortfallNotice({
           {armed ? <Check className="size-4" /> : <TriangleAlert className="size-4" />}
           {armed
             ? decides
-              ? `Clearing ${figures} — written off when verified`
-              : `Asking Finance to clear ${figures}`
-            : `Short ${figures}`}
+              ? <><Tx values={[String(figures)]}>{"Clearing {0} — written off when verified"}</Tx></>
+              : <><Tx values={[String(figures)]}>{"Asking Finance to clear {0}"}</Tx></>
+            : <><Tx values={[String(figures)]}>{"Short {0}"}</Tx></>}
         </p>
         {canClear ? (
           armed ? (
@@ -92,7 +93,7 @@ export function ShortfallNotice({
       </div>
       {!armed ? (
         <p className="mt-1 text-xs opacity-80">
-          {canClear ? "Or leave it" : "It stays"} owing{billNumber ? ` on ${billNumber}` : " on the last ticked bill"}.
+          <Tx>{canClear ? "Or leave it owing on" : "It stays owing on"}</Tx> {billNumber ?? <Tx>the last ticked bill</Tx>}.
         </p>
       ) : null}
       {large ? (

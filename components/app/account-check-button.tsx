@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { checkAccount, type ReviewActionState } from "@/lib/actions/reconciliation";
 import { t, type Locale } from "@/lib/i18n";
+import { Tx } from "@/components/app/tx";
 
 /**
  * Where the second number comes from, in the account's own words. Naming the
@@ -101,7 +102,7 @@ export function AccountCheckButton({
         }
       >
         <Scale className={variant === "primary" ? "size-4" : "size-3"} />
-        {label ?? t(locale, "Check")}
+        {label != null ? <Tx>{label}</Tx> : t(locale, "Check")}
       </button>
 
       {open ? (
@@ -144,7 +145,7 @@ export function AccountCheckButton({
                   >
                     {accounts.map((a) => (
                       <option key={a.id} value={a.id}>
-                        {a.name}
+                        {<Tx>{a.name}</Tx>}
                       </option>
                     ))}
                   </select>
@@ -157,7 +158,7 @@ export function AccountCheckButton({
                   comparison happens in one eyeful. */}
               <div className="flex items-baseline justify-between gap-3 rounded-lg bg-muted/40 px-3 py-2">
                 <span className="text-[11px] text-muted-foreground">{t(locale, "The register says")}</span>
-                <span className="tnum text-sm font-semibold">{account.balanceText}</span>
+                <span className="tnum text-sm font-semibold">{<Tx>{account.balanceText}</Tx>}</span>
               </div>
 
               <div className="mt-3 space-y-1">

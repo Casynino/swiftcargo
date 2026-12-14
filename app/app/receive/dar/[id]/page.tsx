@@ -27,6 +27,8 @@ import { BoxScanner } from "@/components/app/box-scanner";
 import { cargoTypeOptions } from "@/lib/valuation";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 export const metadata: Metadata = { title: "Check in cargo" };
 
 /**
@@ -233,15 +235,13 @@ export default async function CheckInContainerPage({
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Check in ${container.reference}`}
-        description={`${container.shipment?.vessel ?? "Vessel not recorded"}${
-          container.shipment?.voyage ? ` / ${container.shipment.voyage}` : ""
-        } · arrived ${formatDate(container.shipment?.actualArrival)}`}
+        title={fill(T("Check in {0}"), container.reference)}
+        description={fill(T("{0}{1} · arrived {2}"), container.shipment?.vessel ?? "Vessel not recorded", container.shipment?.voyage ? ` / ${container.shipment.voyage}` : "", formatDate(container.shipment?.actualArrival))}
         back={{ href: "/app/receive/dar", label: "Receiving dock" }}
         actions={
           <>
             <Badge tone={waiting === 0 ? "good" : "progress"}>
-              {done} of {container.cargoLines.length} checked in
+              {done} <Tx>of</Tx> {container.cargoLines.length} <Tx>checked in</Tx>
             </Badge>
             <Button asChild variant="outline">
               <Link href={`/app/containers/${container.id}/packing-list`}>
@@ -268,8 +268,8 @@ export default async function CheckInContainerPage({
             {T("Scan boxes off the container")}
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Scan the sticker on every box as it comes off. Each box is marked as arrived with your name and the time;
-            a box from another container, one scanned twice or one already handed over is flagged straight away.
+            <Tx>Scan the sticker on every box as it comes off. Each box is marked as arrived with your name and the time;
+            a box from another container, one scanned twice or one already handed over is flagged straight away.</Tx>
           </p>
         </CardHeader>
         <CardContent>

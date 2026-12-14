@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { stopWorkAs } from "@/lib/actions/developer";
 import { requireStaff } from "@/lib/session";
 import { viewerLocale } from "@/lib/viewer-locale";
+import { Tx } from "@/components/app/tx";
 
 /**
  * The staff shell requires only a session and that it is not a customer's.
@@ -53,10 +54,10 @@ export default async function AppLayout({
           title={`Everything you do is recorded as ${user.impersonatedBy.name} (Developer)`}
           className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 z-40 flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full bg-warning py-1 pl-3 pr-1 text-xs font-medium text-white shadow-lg lg:bottom-4 lg:right-4"
         >
-          <span className="min-w-0 truncate">Working as {user.name}</span>
+          <span className="min-w-0 truncate"><Tx>Working as</Tx> {user.name}</span>
           <form action={stopWorkAs} className="shrink-0">
             <button type="submit" className="rounded-full bg-white/25 px-3 py-1.5 font-semibold hover:bg-white/35">
-              Stop
+              <Tx>Stop</Tx>
             </button>
           </form>
         </div>

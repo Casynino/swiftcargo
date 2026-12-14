@@ -17,6 +17,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 
 import { primeLocale } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Packing lists" };
 
 export default async function PackingListsPage() {
@@ -51,11 +52,11 @@ export default async function PackingListsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Number</TableHead>
-                <TableHead>Container</TableHead>
-                <TableHead className="hidden md:table-cell">Seal</TableHead>
-                <TableHead className="hidden lg:table-cell">Issued by</TableHead>
-                <TableHead>Issued</TableHead>
+                <TableHead><Tx>Number</Tx></TableHead>
+                <TableHead><Tx>Container</Tx></TableHead>
+                <TableHead className="hidden md:table-cell"><Tx>Seal</Tx></TableHead>
+                <TableHead className="hidden lg:table-cell"><Tx>Issued by</Tx></TableHead>
+                <TableHead><Tx>Issued</Tx></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

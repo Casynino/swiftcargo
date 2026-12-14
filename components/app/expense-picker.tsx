@@ -53,6 +53,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 
 type Scope = "OFFICE" | "CONTAINER" | "SPECIAL" | "EXECUTIVE";
 type Family = "SAILING" | "OFFICE" | "EXECUTIVE";
@@ -370,7 +371,7 @@ export function RecordExpense({
   if (!open) {
     return (
       <div className="flex flex-wrap items-center gap-3">
-        {said ? <p className="text-sm text-success">{said}</p> : null}
+        {said ? <p className="text-sm text-success">{<Tx>{said}</Tx>}</p> : null}
         <Button
           onClick={() => {
             setSaid(null);
@@ -379,7 +380,7 @@ export function RecordExpense({
           className={triggerClassName}
         >
           <Plus />
-          {label ?? tx("Record a cost")}
+          {label != null ? <Tx>{label}</Tx> : tx("Record a cost")}
         </Button>
       </div>
     );
@@ -603,7 +604,7 @@ export function RecordExpense({
                             <ul className="mt-1.5 space-y-1">
                               {box.costs.slice(0, 6).map((c) => (
                                 <li key={c.id} className="flex justify-between gap-3 text-xs">
-                                  <span className="min-w-0 truncate">{c.label}</span>
+                                  <span className="min-w-0 truncate">{<Tx>{c.label}</Tx>}</span>
                                   <span className="tnum shrink-0 text-muted-foreground">
                                     {money(c.amount, c.currency)} · {day(c.at)}
                                   </span>
@@ -663,7 +664,7 @@ export function RecordExpense({
                             <ul className="mt-1.5 space-y-1">
                               {person.draws.slice(0, 8).map((d) => (
                                 <li key={d.id} className="flex justify-between gap-3 text-xs">
-                                  <span className="min-w-0 truncate">{d.label}</span>
+                                  <span className="min-w-0 truncate">{<Tx>{d.label}</Tx>}</span>
                                   <span className="tnum shrink-0 text-muted-foreground">
                                     {money(d.amount, d.currency)} · {day(d.at)}
                                   </span>
@@ -860,7 +861,7 @@ function HowMuch({
           <Glyph name={iconOf(chosen)} className="size-4 text-muted-foreground" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{chosen?.label || tx("A new cost")}</span>
+          <span className="block truncate text-sm font-medium">{chosen?.label ? <Tx>{chosen?.label}</Tx> : tx("A new cost")}</span>
           <span className="block truncate text-xs text-muted-foreground">
             {[
               chosen?.typeName && chosen.typeName.toLowerCase() !== chosen.label.toLowerCase()
@@ -945,7 +946,7 @@ function HowMuch({
             <option value="">{tx("Not paid yet")}</option>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.label}
+                {<Tx>{a.label}</Tx>}
               </option>
             ))}
           </NativeSelect>
@@ -1135,7 +1136,7 @@ function RailRow({
       {icon}
       <span className="min-w-0 flex-1">
         <span className="block truncate">{name}</span>
-        {meta ? <span className="block truncate text-[11px] font-normal text-muted-foreground">{meta}</span> : null}
+        {meta ? <span className="block truncate text-[11px] font-normal text-muted-foreground">{<Tx>{meta}</Tx>}</span> : null}
       </span>
       <span className="tnum shrink-0 text-xs text-muted-foreground">{count}</span>
     </button>
@@ -1178,7 +1179,7 @@ function ItemRow({
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{tx(item.label)}</span>
         <span className={cn("block truncate text-xs", emphasis ? "text-warning" : "text-muted-foreground")}>
-          {sub}
+          {<Tx>{sub}</Tx>}
         </span>
       </span>
       {item.monthly ? (
@@ -1200,7 +1201,7 @@ function AddRow({ text, onClick }: { text: string; onClick: () => void }) {
       className="flex items-center gap-2 border-t px-4 py-3 text-left text-sm font-medium transition-colors hover:bg-secondary/60"
     >
       <Plus className="size-4" />
-      {text}
+      {<Tx>{text}</Tx>}
     </button>
   );
 }

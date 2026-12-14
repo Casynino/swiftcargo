@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, X } from "lucide-react";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 
 /**
  * "Can this person do that?" — answered from the same permission table the
@@ -34,7 +35,7 @@ export function WhoCanDo({
           <select value={who} onChange={(e) => setWho(e.target.value)} className={field}>
             {people.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} — {p.roleLabel}
+                {<Tx>{p.name}</Tx>} — {<Tx>{p.roleLabel}</Tx>}
               </option>
             ))}
           </select>
@@ -44,7 +45,7 @@ export function WhoCanDo({
           <select value={perm} onChange={(e) => setPerm(e.target.value)} className={field}>
             {permissions.map((p) => (
               <option key={p} value={p}>
-                {p}
+                {<Tx>{p}</Tx>}
               </option>
             ))}
           </select>
@@ -62,7 +63,7 @@ export function WhoCanDo({
           <span>
             <strong>{person.name}</strong> {yes ? tx("can do this.") : tx("cannot do this.")}{" "}
             <span className="text-muted-foreground">
-              {tx("By role:")} {person.roleLabel}
+              {tx("By role:")} {<Tx>{person.roleLabel}</Tx>}
             </span>
           </span>
         </div>

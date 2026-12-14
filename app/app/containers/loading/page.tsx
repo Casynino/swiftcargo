@@ -25,6 +25,8 @@ import { requirePermission } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 import { P, primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 export const metadata: Metadata = { title: "Loading containers" };
 
 const TYPE_LABEL: Record<ContainerType, string> = {
@@ -308,7 +310,7 @@ export default async function LoadingContainersPage({
           numeric={shippedBoxes.length}
           icon={Ship}
           tone="success"
-          hint={`${shippedBoxes.reduce((s, b) => s + b.lines.length, 0)} consignments at sea`}
+          hint={fill(T("{0} consignments at sea"), shippedBoxes.reduce((s, b) => s + b.lines.length, 0))}
           href="/app/containers/loading?view=shipped"
         />
       </div>
@@ -325,7 +327,7 @@ export default async function LoadingContainersPage({
                 : "bg-card hover:bg-secondary"
             )}
           >
-            {VIEWS[key]}
+            {<Tx>{VIEWS[key]}</Tx>}
             <span className="tnum text-xs opacity-70">{counts[key]}</span>
           </Link>
         ))}
@@ -347,7 +349,7 @@ export default async function LoadingContainersPage({
         return (
           <section key={group} className="space-y-3">
             <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-              {GROUPS[group].label}
+              {<Tx>{GROUPS[group].label}</Tx>}
               <span className="tnum rounded bg-secondary px-1.5 py-0.5 normal-case tracking-normal">
                 {list.length}
               </span>
@@ -378,9 +380,9 @@ export default async function LoadingContainersPage({
                         {box.container.reference}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {TYPE_LABEL[box.container.type]}
+                        {<Tx>{TYPE_LABEL[box.container.type]}</Tx>}
                         {box.container.sealNumber
-                          ? ` · seal ${box.container.sealNumber}`
+                          ? <> · <Tx values={[String(box.container.sealNumber)]}>{"seal {0}"}</Tx></>
                           : ""}
                       </p>
                     </div>
@@ -395,12 +397,12 @@ export default async function LoadingContainersPage({
                       }
                     >
                       {group === "open"
-                        ? "Open"
+                        ? <Tx>{"Open"}</Tx>
                         : group === "sealed"
-                          ? "Sealed"
+                          ? <Tx>{"Sealed"}</Tx>
                           : box.container.status === "IN_TRANSIT"
-                            ? "In transit"
-                            : "Departed"}
+                            ? <Tx>{"In transit"}</Tx>
+                            : <Tx>{"Departed"}</Tx>}
                     </Badge>
 
                     {/* How full, as a bar. "18.9 CBM" means nothing on its own;
@@ -410,7 +412,7 @@ export default async function LoadingContainersPage({
                         <span className="tnum font-medium">
                           {formatCbm(box.cbm)}{" "}
                           <span className="text-muted-foreground">
-                            of {box.capacity} CBM
+                            <Tx>of</Tx> {box.capacity} <Tx>CBM</Tx>
                           </span>
                         </span>
                         <span className="tnum text-muted-foreground">
@@ -441,7 +443,7 @@ export default async function LoadingContainersPage({
                       ].map(([label, value]) => (
                         <div key={label as string}>
                           <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                            {label}
+                            {<Tx>{label}</Tx>}
                           </dt>
                           <dd className="tnum text-sm font-semibold">{value}</dd>
                         </div>
@@ -452,9 +454,9 @@ export default async function LoadingContainersPage({
                       {group === "shipped" ? (
                         <>
                           <span className="block">
-                            {box.container.shipment?.vessel ?? "Vessel not recorded"}
+                            {box.container.shipment?.vessel ?? <Tx>{"Vessel not recorded"}</Tx>}
                           </span>
-                          left{" "}
+                          <Tx>left</Tx>{" "}
                           {formatDate(
                             box.container.shipment?.departureDate ??
                               box.container.sealedAt
@@ -463,18 +465,18 @@ export default async function LoadingContainersPage({
                       ) : group === "sealed" ? (
                         <>
                           <span className="block">
-                            sealed {formatDate(box.container.sealedAt)}
+                            <Tx>sealed</Tx> {formatDate(box.container.sealedAt)}
                           </span>
-                          {box.container.shipment?.vessel ?? "no vessel yet"}
+                          {box.container.shipment?.vessel ?? <Tx>{"no vessel yet"}</Tx>}
                         </>
                       ) : (
                         <>
                           <span className="block">
-                            opened {formatDate(box.container.createdAt)}
+                            <Tx>opened</Tx> {formatDate(box.container.createdAt)}
                           </span>
                           {box.container.cargoDeadline
-                            ? `closes ${formatDate(box.container.cargoDeadline)}`
-                            : "no closing date"}
+                            ? <><Tx values={[String(formatDate(box.container.cargoDeadline))]}>{"closes {0}"}</Tx></>
+                            : <Tx>{"no closing date"}</Tx>}
                         </>
                       )}
                     </div>
@@ -543,8 +545,8 @@ export default async function LoadingContainersPage({
                           <tfoot>
                             <tr className="border-t bg-secondary/30 font-medium">
                               <td className="px-5 py-2.5" colSpan={3}>
-                                {box.lines.length} consignments ·{" "}
-                                {box.customers} customers
+                                {box.lines.length} <Tx>consignments ·</Tx>{" "}
+                                {box.customers} <Tx>customers</Tx>
                               </td>
                               <td className="tnum px-3 py-2.5 text-right">
                                 {box.packages}
@@ -567,7 +569,7 @@ export default async function LoadingContainersPage({
                     <div className="flex justify-end border-t px-5 py-3">
                       <Button asChild size="sm" variant="outline">
                         <Link href={`/app/containers/${box.container.id}`}>
-                          {group === "open" ? "Load cargo" : "Open container"}
+                          {group === "open" ? <Tx>{"Load cargo"}</Tx> : <Tx>{"Open container"}</Tx>}
                           <ArrowRight className="ml-1.5 size-4" />
                         </Link>
                       </Button>
@@ -582,7 +584,7 @@ export default async function LoadingContainersPage({
 
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Boxes className="size-4" />
-        Containers that have landed in Dar are on{" "}
+        <Tx>Containers that have landed in Dar are on</Tx>{" "}
         <Link
           href="/app/containers/arrived"
           className="text-brand hover:underline"

@@ -19,6 +19,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 
 import { useT } from "@/components/app/locale-provider";
 import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
 const METHODS = [
   ["CASH", "Cash"],
   ["BANK_TRANSFER", "Bank transfer"],
@@ -164,13 +165,13 @@ export function TakePaymentPanel({
           <span>
             <span className="block font-medium">
               {mode === "one"
-                ? `This customer has ${others.length} other unpaid consignment${others.length === 1 ? "" : "s"}.`
-                : `Taking one payment across ${picked.length} bill${picked.length === 1 ? "" : "s"}.`}
+                ? <><Tx values={[String(others.length), String(others.length === 1 ? "" : "s")]}>{"This customer has {0} other unpaid consignment{1}."}</Tx></>
+                : <><Tx values={[String(picked.length), String(picked.length === 1 ? "" : "s")]}>{"Taking one payment across {0} bill{1}."}</Tx></>}
             </span>
             <span className="mt-0.5 block text-sm text-muted-foreground">
               {mode === "one"
-                ? "Paying for several at once? Take it as one payment."
-                : "Oldest bill first. Press again to go back to this bill only."}
+                ? <Tx>{"Paying for several at once? Take it as one payment."}</Tx>
+                : <Tx>{"Oldest bill first. Press again to go back to this bill only."}</Tx>}
             </span>
           </span>
         </button>
@@ -187,7 +188,7 @@ export function TakePaymentPanel({
       <CardHeader className="space-y-3 pb-4">
         <div className="flex items-center justify-between gap-3">
           <CardTitle className="text-base">{tx("Actions")}</CardTitle>
-          {notify}
+          {<Tx>{notify}</Tx>}
         </div>
         <div className="flex items-center justify-between gap-3 rounded-lg border border-brand/30 bg-brand/[0.04] px-3 py-2">
           <span className="flex items-center gap-2 text-sm font-medium">
@@ -244,7 +245,7 @@ export function TakePaymentPanel({
                           : list.filter((x) => x !== b.id)
                       )
                     }
-                    aria-label={`Include ${b.number}`}
+                    aria-label={fill(tx("Include {0}"), b.number)}
                   />
                   <span className="tnum flex-1 truncate">
                     {b.number}
@@ -284,7 +285,7 @@ export function TakePaymentPanel({
                     setAmount(target.toFixed(currency === "TZS" ? 0 : 2))
                   }
                 >
-                  Fill in the full {money(target, currency)}
+                  <Tx>Fill in the full</Tx> {money(target, currency)}
                 </button>
               ) : null}
             </div>
@@ -305,8 +306,8 @@ export function TakePaymentPanel({
           {over ? (
             <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
               <p>
-                That is {money(entered - target, currency)} more than{" "}
-                {mode === "one" ? bill.number : "the ticked bills"} still owe.
+                <Tx>That is</Tx> {money(entered - target, currency)} <Tx>more than</Tx>{" "}
+                {mode === "one" ? bill.number : <Tx>{"the ticked bills"}</Tx>} <Tx>still owe.</Tx>
               </p>
               {mode === "one" ? (
                 <>
@@ -332,7 +333,7 @@ export function TakePaymentPanel({
 
           {rateNum || currency !== bill.currency ? (
             <div className="space-y-2 rounded-md border bg-surface-2/50 p-3">
-              <p className="tnum text-sm">{settles}</p>
+              <p className="tnum text-sm">{<Tx>{settles}</Tx>}</p>
               {editingRate ? (
                 <div className="flex items-end gap-2">
                   <div className="space-y-1.5">
@@ -368,7 +369,7 @@ export function TakePaymentPanel({
                         setEditingRate(false);
                       }}
                     >
-                      Back to {Number(billRate).toLocaleString()}
+                      <Tx>Back to</Tx> {Number(billRate).toLocaleString()}
                     </Button>
                   ) : null}
                 </div>
@@ -447,7 +448,7 @@ export function TakePaymentPanel({
               <NativeSelect id="method" name="method" defaultValue="CASH">
                 {METHODS.map(([value, label]) => (
                   <option key={value} value={value}>
-                    {label}
+                    {<Tx>{label}</Tx>}
                   </option>
                 ))}
               </NativeSelect>
@@ -513,11 +514,11 @@ export function TakePaymentPanel({
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
               {canReleaseOnCredit
-                ? "Counted straight away, with a receipt."
-                : "Recorded now, counted once Finance verifies it."}
+                ? <Tx>{"Counted straight away, with a receipt."}</Tx>
+                : <Tx>{"Recorded now, counted once Finance verifies it."}</Tx>}
             </p>
             <SubmitButton pendingLabel="Recording…" disabled={over && (mode === "many" || !acceptOver)}>
-              {mode === "one" ? "Record payment" : "Record one payment"}
+              {mode === "one" ? <Tx>{"Record payment"}</Tx> : <Tx>{"Record one payment"}</Tx>}
             </SubmitButton>
           </div>
         </form>

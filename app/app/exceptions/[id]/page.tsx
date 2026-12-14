@@ -88,7 +88,7 @@ export default async function ExceptionPage({
                     : "neutral"
               }
             >
-              {EXCEPTION_PRIORITY_LABELS[item.priority]}
+              {<Tx>{EXCEPTION_PRIORITY_LABELS[item.priority]}</Tx>}
             </Badge>
             <Badge
               tone={
@@ -97,7 +97,7 @@ export default async function ExceptionPage({
                   : "progress"
               }
             >
-              {EXCEPTION_STATUS_LABELS[item.status]}
+              {<Tx>{EXCEPTION_STATUS_LABELS[item.status]}</Tx>}
             </Badge>
           </>
         }
@@ -188,7 +188,7 @@ export default async function ExceptionPage({
               <dl className="grid gap-4">
                 <Field
                   label={T("Type")}
-                  value={item.type.replace(/_/g, " ").toLowerCase()}
+                  value={T(item.type.replace(/_/g, " ").toLowerCase())}
                 />
                 <Field
                   label={T("Department")}

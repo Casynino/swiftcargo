@@ -187,7 +187,7 @@ export function CustomerRateForm({
               <option value="">{tx("Every cargo type")}</option>
               {cargoTypes.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {<Tx>{t}</Tx>}
                 </option>
               ))}
             </NativeSelect>
@@ -256,8 +256,8 @@ export function ExchangeRateForm({ current }: { current: string | null }) {
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="confirm" required className="mt-0.5 size-4 accent-[hsl(var(--brand))]" />
         <span>
-          I confirm this rate. New bills and payments use it from now on; bills
-          already issued keep the rate they were issued at.
+          <Tx>I confirm this rate. New bills and payments use it from now on; bills
+          already issued keep the rate they were issued at.</Tx>
         </span>
       </label>
       <FormMessage error={state.error} ok={state.ok} />
@@ -315,10 +315,10 @@ export function IssueInvoiceForm({ invoiceId }: { invoiceId: string }) {
         <Label htmlFor="dueDays">{tx("Payable within")}</Label>
         <NativeSelect id="dueDays" name="dueDays" defaultValue="7" className="w-40">
           <option value="0">{tx("On receipt")}</option>
-          <option value="3">3 days</option>
-          <option value="7">7 days</option>
-          <option value="14">14 days</option>
-          <option value="30">30 days</option>
+          <option value="3"><Tx>3 days</Tx></option>
+          <option value="7"><Tx>7 days</Tx></option>
+          <option value="14"><Tx>14 days</Tx></option>
+          <option value="30"><Tx>30 days</Tx></option>
         </NativeSelect>
       </div>
       <SubmitButton>{tx("Issue to customer")}</SubmitButton>
@@ -501,7 +501,7 @@ export function RecordPaymentForm({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="amount" className="text-xs">
-            Cargo charge ({currency})
+            <Tx>Cargo charge (</Tx>{currency})
           </Label>
           <Input
             id="amount"
@@ -545,7 +545,7 @@ export function RecordPaymentForm({
       {over ? (
         <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs">
           <p>
-            That is more than the bill still owes ({currency} {owedHere.toLocaleString()}).
+            <Tx>That is more than the bill still owes (</Tx>{currency} {owedHere.toLocaleString()}).
           </p>
           <label className="flex items-center gap-2">
             <input
@@ -595,7 +595,7 @@ export function RecordPaymentForm({
           today's rate and never the shillings themselves. */}
       {settles ? (
         <p className="tnum rounded-md border bg-secondary/40 px-3 py-2 text-xs text-muted-foreground">
-          {settles}
+          {<Tx>{settles}</Tx>}
         </p>
       ) : null}
 
@@ -639,14 +639,14 @@ export function RecordPaymentForm({
 
       <p className="rounded-md bg-secondary px-3 py-2 text-xs text-muted-foreground">
         {canVerify
-          ? "Recorded by Finance, it counts straight away and the receipt is issued."
-          : "This is a claim, not a confirmation. Finance checks it against the bank before it counts against the bill."}
+          ? <Tx>{"Recorded by Finance, it counts straight away and the receipt is issued."}</Tx>
+          : <Tx>{"This is a claim, not a confirmation. Finance checks it against the bank before it counts against the bill."}</Tx>}
       </p>
 
       <FormMessage error={state.error} ok={state.ok} />
       <SubmitButton className="w-full" disabled={over && !acceptOver}>
         <Banknote />
-        {canVerify ? "Record payment" : "Submit to Finance"}
+        {canVerify ? <Tx>{"Record payment"}</Tx> : <Tx>{"Submit to Finance"}</Tx>}
       </SubmitButton>
     </form>
   );

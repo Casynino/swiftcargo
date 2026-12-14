@@ -52,7 +52,7 @@ export function ReportTableView({
                       typeof cell === "number" && cell < 0 && !printable && "text-destructive"
                     )}
                   >
-                    {fmt(cell, table.columns[i]?.money)}
+                    {typeof cell === "string" && !printable ? <Tx>{cell}</Tx> : fmt(cell, table.columns[i]?.money)}
                   </td>
                 ))}
               </tr>
@@ -64,7 +64,7 @@ export function ReportTableView({
             <tr className={cn("border-t-2 font-semibold", printable && "border-black")}>
               {table.total.map((cell, i) => (
                 <td key={i} className={cn("tnum px-4 py-2", (table.columns[i]?.money || table.columns[i]?.numeric) && "text-right")}>
-                  {fmt(cell, table.columns[i]?.money)}
+                  {typeof cell === "string" && !printable ? <Tx>{cell}</Tx> : fmt(cell, table.columns[i]?.money)}
                 </td>
               ))}
             </tr>

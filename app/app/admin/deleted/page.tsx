@@ -419,7 +419,7 @@ export default async function DeletedRecordsPage() {
                               ) : null}
                             </p>
                             <p className="tnum shrink-0 text-xs text-muted-foreground">
-                              {line.quantity} · {formatCbm(line.cbm)} CBM
+                              {line.quantity} · {formatCbm(line.cbm)} <Tx>CBM</Tx>
                               {line.weightKg ? ` · ${formatWeight(line.weightKg)}` : ""}
                             </p>
                           </div>
@@ -522,7 +522,7 @@ function Empty({ text, icon }: { text: string; icon?: boolean }) {
   return (
     <div className="rounded-xl border border-dashed px-6 py-8 text-center">
       {icon ? <Trash2 className="mx-auto size-6 text-muted-foreground/50" /> : null}
-      <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{text}</p>
+      <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{<Tx>{text}</Tx>}</p>
     </div>
   );
 }

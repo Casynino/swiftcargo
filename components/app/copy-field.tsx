@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { fill } from "@/lib/i18n";
+import { useT } from "@/components/app/locale-provider";
 
 /**
  * A value that exists to be sent to somebody else.
@@ -13,6 +15,7 @@ import { Button } from "@/components/ui/button";
  * box one character wrong.
  */
 export function CopyField({ value, label }: { value: string; label: string }) {
+  const say = useT();
   const [copied, setCopied] = useState(false);
 
   return (
@@ -24,7 +27,7 @@ export function CopyField({ value, label }: { value: string; label: string }) {
         type="button"
         variant="ghost"
         size="icon"
-        aria-label={`Copy ${label}`}
+        aria-label={fill(say("Copy {0}"), label)}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(value);

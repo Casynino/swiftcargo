@@ -23,6 +23,7 @@ import { managerOverview } from "@/lib/manager-overview";
 import type { SessionUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { localeOf } from "@/lib/viewer-locale";
+import { Tx } from "@/components/app/tx";
 
 /**
  * THE MANAGEMENT HOME — the owner's and the manager's.
@@ -105,11 +106,11 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
         <span className={cn("grid size-8 place-items-center rounded-lg ring-1 ring-inset", CHIP[tone] ?? "bg-secondary text-foreground/70 ring-border")}>
           <Icon className="size-4" />
         </span>
-        <span className="truncate">{label}</span>
+        <span className="truncate">{<Tx>{label}</Tx>}</span>
         {ring ? <span className="ml-auto">{ring}</span> : null}
       </div>
       <p data-tile-value className={cn("tnum mt-3 truncate text-2xl font-bold tracking-tight", tone)}>{value}</p>
-      <div data-tile-foot className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">{foot}</div>
+      <div data-tile-foot className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">{<Tx>{foot}</Tx>}</div>
     </div>
   );
 
@@ -183,12 +184,12 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
     <section className={cn("min-w-0 rounded-xl border bg-card p-5 shadow-soft", className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-semibold">{title}</h2>
-          {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+          <h2 className="font-semibold">{<Tx>{title}</Tx>}</h2>
+          {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{<Tx>{hint}</Tx>}</p> : null}
         </div>
         {action ? (
           <Link href={action.href} className="shrink-0 text-xs font-medium text-brand hover:underline">
-            {action.label} →
+            {<Tx>{action.label}</Tx>} →
           </Link>
         ) : null}
       </div>
@@ -270,8 +271,8 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
               { k: tr("Net cash today"), v: tzs(netToday), c: netToday < 0 ? "text-destructive" : "text-success" },
             ].map((r) => (
               <div key={r.k} className="flex items-baseline justify-between gap-3 px-5 py-3.5 text-sm first:border-t-0">
-                <dt className="text-muted-foreground">{r.k}</dt>
-                <dd className={cn("tnum text-base font-bold", r.c)}>{r.v}</dd>
+                <dt className="text-muted-foreground">{<Tx>{r.k}</Tx>}</dt>
+                <dd className={cn("tnum text-base font-bold", r.c)}>{<Tx>{r.v}</Tx>}</dd>
               </div>
             ))}
           </dl>
@@ -384,7 +385,7 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
               { k: tr("Profit growth"), v: home.health.profitGrowth, good: (x: number) => x >= 0 },
             ].map((r) => (
               <div key={r.k} className="flex items-baseline justify-between gap-3 py-3">
-                <dt className="text-muted-foreground">{r.k}</dt>
+                <dt className="text-muted-foreground">{<Tx>{r.k}</Tx>}</dt>
                 <dd className={cn("tnum text-base font-bold", r.v === null ? "text-muted-foreground" : r.good(r.v) ? "text-success" : "text-destructive")}>
                   {r.v === null ? "—" : `${r.v.toFixed(1)}%`}
                 </dd>
@@ -451,7 +452,7 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
             {home.ageBands.map((b, i) => (
               <li key={b.key} className="flex items-center gap-2 text-sm">
                 <span className={cn("size-2 shrink-0 rounded-full", AGE_TONE[i])} />
-                <span className="min-w-0 flex-1 text-muted-foreground">{b.label}</span>
+                <span className="min-w-0 flex-1 text-muted-foreground">{<Tx>{b.label}</Tx>}</span>
                 <span className="tnum hidden text-xs text-muted-foreground 2xl:inline">{`${count(b.bills)} ${tr("bills")}`}</span>
                 <span className="tnum shrink-0 whitespace-nowrap text-right font-semibold">{tzs(b.tzs)}</span>
                 <span className="tnum w-9 text-right text-xs text-muted-foreground">{ageTotal > 0 ? Math.round((b.tzs / ageTotal) * 100) : 0}%</span>
@@ -546,7 +547,7 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
                 {stageRows.map((r) => (
                   <li key={r.label}>
                     <div className="flex items-baseline justify-between text-sm">
-                      <span>{r.label}</span>
+                      <span>{<Tx>{r.label}</Tx>}</span>
                       <span className="tnum font-semibold">{count(r.value)}</span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-foreground/10">

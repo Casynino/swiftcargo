@@ -56,9 +56,9 @@ export function BandHeading({
           className="mb-2 block h-[2px] w-10 rounded-full bg-gradient-to-r from-signal to-transparent"
         />
         <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          {title}
+          {<Tx>{title}</Tx>}
         </h2>
-        {hint ? <p className="mt-1 text-xs leading-snug text-muted-foreground">{hint}</p> : null}
+        {hint ? <p className="mt-1 text-xs leading-snug text-muted-foreground">{<Tx>{hint}</Tx>}</p> : null}
       </div>
       {action ? (
         <Link
@@ -188,7 +188,7 @@ export function Figure({
        `flex-1`; one that stacks something under the figure does not. */
     <div className={cn("flex flex-col", className)}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[13px] font-medium leading-snug text-muted-foreground">{label}</p>
+        <p className="text-[13px] font-medium leading-snug text-muted-foreground">{<Tx>{label}</Tx>}</p>
         {Icon ? (
           <span
             className={cn(
@@ -209,7 +209,7 @@ export function Figure({
         {value}
       </p>
       {hint ? (
-        <p className="mt-auto pt-2.5 text-xs leading-snug text-muted-foreground">{hint}</p>
+        <p className="mt-auto pt-2.5 text-xs leading-snug text-muted-foreground">{<Tx>{hint}</Tx>}</p>
       ) : null}
     </div>
   );
@@ -268,8 +268,8 @@ export function MarginRing({
         </span>
       </div>
       <div className="min-w-0">
-        <p className="text-[13px] font-semibold text-white">{label}</p>
-        <p className="mt-0.5 text-xs leading-snug text-white/65">{caption}</p>
+        <p className="text-[13px] font-semibold text-white">{<Tx>{label}</Tx>}</p>
+        <p className="mt-0.5 text-xs leading-snug text-white/65">{<Tx>{caption}</Tx>}</p>
       </div>
     </div>
   );
@@ -318,7 +318,7 @@ export function AccountRail({
   const widest = Math.max(1, ...rows.map((row) => Math.abs(row.value)));
 
   if (rows.length === 0) {
-    return <p className={cn("text-xs leading-snug text-muted-foreground", className)}>{empty}</p>;
+    return <p className={cn("text-xs leading-snug text-muted-foreground", className)}>{<Tx>{empty}</Tx>}</p>;
   }
 
   return (
@@ -336,7 +336,7 @@ export function AccountRail({
               <span className="min-w-0 flex-1 truncate text-xs font-medium">{row.name}</span>
               {row.flag ? (
                 <span className="shrink-0 rounded bg-destructive/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-destructive">
-                  {row.flag}
+                  {<Tx>{row.flag}</Tx>}
                 </span>
               ) : null}
               <span
@@ -345,7 +345,7 @@ export function AccountRail({
                   negative ? "text-destructive" : "text-foreground"
                 )}
               >
-                {row.display}
+                {<Tx>{row.display}</Tx>}
               </span>
             </div>
             <div className="mt-1.5 flex items-center gap-2 pl-4">
@@ -353,7 +353,7 @@ export function AccountRail({
                 <span aria-hidden className="block h-full rounded-full" style={{ width, background: colour }} />
               </span>
               <span className="shrink-0 text-[11px] uppercase tracking-wide text-muted-foreground">
-                {row.kind} · {row.meta}
+                {<Tx>{row.kind}</Tx>} · {<Tx>{row.meta}</Tx>}
               </span>
             </div>
           </>
@@ -428,12 +428,12 @@ export function RailStat({
               <Icon className="size-3.5" />
             </span>
           ) : null}
-          <p className="truncate text-xs text-muted-foreground">{label}</p>
+          <p className="truncate text-xs text-muted-foreground">{<Tx>{label}</Tx>}</p>
         </div>
         <p className={cn("tnum mt-1.5 text-[20px] font-bold leading-none tracking-tight", HEADLINE[tone])}>
-          {headline}
+          {<Tx>{headline}</Tx>}
         </p>
-        {hint ? <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{hint}</p> : null}
+        {hint ? <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{<Tx>{hint}</Tx>}</p> : null}
       </div>
       {ringPct !== undefined ? (
         /* The shared ring draws at most a full circle and prints its own
@@ -488,7 +488,7 @@ export function CorridorBar({
   empty: string;
 }) {
   if (total <= 0) {
-    return <p className="mt-4 text-sm leading-snug text-muted-foreground">{empty}</p>;
+    return <p className="mt-4 text-sm leading-snug text-muted-foreground">{<Tx>{empty}</Tx>}</p>;
   }
 
   const shares = segments.map((segment) => (segment.count / total) * 100);
@@ -499,7 +499,7 @@ export function CorridorBar({
         <span className="tnum text-[40px] font-bold leading-none tracking-tight">
           {total.toLocaleString("en-US")}
         </span>
-        <span className="text-sm text-muted-foreground">{totalLabel}</span>
+        <span className="text-sm text-muted-foreground">{<Tx>{totalLabel}</Tx>}</span>
       </div>
 
       <div
@@ -541,7 +541,7 @@ export function CorridorBar({
         ))}
       </ul>
 
-      <p className="mt-auto pt-4 text-xs leading-snug text-muted-foreground">{caption}</p>
+      <p className="mt-auto pt-4 text-xs leading-snug text-muted-foreground">{<Tx>{caption}</Tx>}</p>
     </div>
   );
 }
@@ -638,7 +638,7 @@ export function MoneyFlowChart({
       <div className="mt-1.5 flex justify-between text-[11px] text-muted-foreground">
         {labels.map((label, index) => (
           <span key={`${label}-${index}`} className="tnum">
-            {label}
+            {<Tx>{label}</Tx>}
           </span>
         ))}
       </div>

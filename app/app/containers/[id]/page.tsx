@@ -69,6 +69,7 @@ import { requirePermission } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 import { P, primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export async function generateMetadata({
   params,
 }: {
@@ -541,8 +542,7 @@ export default async function ContainerPage({
               <span className="block text-sm font-semibold text-foreground">
                 {formatCbm(waitingCbm)}
               </span>
-              {floorTotal} waiting · {waitingCustomers} customer
-              {waitingCustomers === 1 ? "" : "s"}
+              {floorTotal} <Tx>waiting ·</Tx> {waitingCustomers} <Tx>{waitingCustomers === 1 ? "customer" : "customers"}</Tx>
             </span>
           ) : null}
         </CardHeader>
@@ -565,8 +565,8 @@ export default async function ContainerPage({
           ) : null}
           {floorTotal > waiting.length ? (
             <p className="text-xs text-muted-foreground">
-              Showing the {waiting.length} oldest of {floorTotal} waiting. Search
-              for the rest.
+              <Tx>Showing the</Tx> {waiting.length} <Tx>oldest of</Tx> {floorTotal} <Tx>waiting. Search
+              for the rest.</Tx>
             </p>
           ) : null}
           <LoadPanel
@@ -889,10 +889,8 @@ export default async function ContainerPage({
                     <span className="block text-sm font-semibold text-foreground">
                       {formatCbm(loadedCbm)}
                     </span>
-                    {container.cargoLines.length} consignment
-                    {container.cargoLines.length === 1 ? "" : "s"} ·{" "}
-                    {totals.packages} pkg · {customers.size} customer
-                    {customers.size === 1 ? "" : "s"}
+                    {container.cargoLines.length} <Tx>{container.cargoLines.length === 1 ? "consignment" : "consignments"}</Tx> ·{" "}
+                    {totals.packages} <Tx>pkg ·</Tx> {customers.size} <Tx>{customers.size === 1 ? "customer" : "customers"}</Tx>
                   </span>
                 ) : null}
               </CardHeader>
@@ -961,10 +959,8 @@ export default async function ContainerPage({
                   <span className="block text-sm font-semibold text-foreground">
                     {formatCbm(loadedCbm)}
                   </span>
-                  {container.cargoLines.length} consignment
-                  {container.cargoLines.length === 1 ? "" : "s"} ·{" "}
-                  {totals.packages} pkg · {customers.size} customer
-                  {customers.size === 1 ? "" : "s"}
+                  {container.cargoLines.length} <Tx>{container.cargoLines.length === 1 ? "consignment" : "consignments"}</Tx> ·{" "}
+                  {totals.packages} <Tx>pkg ·</Tx> {customers.size} <Tx>{customers.size === 1 ? "customer" : "customers"}</Tx>
                 </span>
               ) : null}
             </CardHeader>
@@ -1150,7 +1146,7 @@ export default async function ContainerPage({
             ].map(([label, value, mono]) => (
               <div key={label as string}>
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {label}
+                  {<Tx>{label}</Tx>}
                 </p>
                 <p className={cn("mt-0.5 text-sm", mono && "tnum font-medium")}>
                   {value}

@@ -99,20 +99,19 @@ export function ContainerExpenses({
         <div>
           <h2 className="font-semibold">{tx("Expenses on this container")}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            {rows.filter((r) => !r.cancelled).length} expense
-            {rows.filter((r) => !r.cancelled).length === 1 ? "" : "s"}
+            {rows.filter((r) => !r.cancelled).length} <Tx>{rows.filter((r) => !r.cancelled).length === 1 ? "expense" : "expenses"}</Tx>
             {missing.length > 0
-              ? ` · ${missing.length} usual cost${missing.length === 1 ? "" : "s"} still to record`
-              : " · nothing usual is missing"}
+              ? <> · <Tx>{`${missing.length} usual cost${missing.length === 1 ? "" : "s"} still to record`}</Tx></>
+              : <> · <Tx>nothing usual is missing</Tx></>}
           </p>
         </div>
         <div className="text-right">
           <p className="tnum text-2xl font-semibold text-destructive">
-            {totalLabel}
+            {<Tx>{totalLabel}</Tx>}
           </p>
           {totalSecondary ? (
             <p className="tnum text-xs text-muted-foreground">
-              {totalSecondary}
+              {<Tx>{totalSecondary}</Tx>}
             </p>
           ) : null}
         </div>
@@ -192,13 +191,13 @@ function ExpenseRow({
         >
           {row.name}
           <span className="text-xs font-normal text-muted-foreground">
-            {row.account ?? "not paid yet"}
+            {row.account ?? <Tx>{"not paid yet"}</Tx>}
           </span>
         </p>
         <p className="tnum text-xs text-muted-foreground">{row.reference}</p>
         {row.cancelledReason ? (
           <p className="mt-0.5 text-sm text-warning">
-            Cancelled — {row.cancelledReason}
+            <Tx>Cancelled —</Tx> {row.cancelledReason}
           </p>
         ) : null}
       </div>

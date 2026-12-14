@@ -23,6 +23,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export const metadata: Metadata = { title: "Website requests" };
 
 const TONE: Record<string, "neutral" | "progress" | "good" | "warn" | "bad"> = {
@@ -45,7 +46,7 @@ function Facts({ items }: { items: [string, string | null | undefined][] }) {
     <dl className="mt-2 grid gap-x-6 gap-y-1 text-xs text-muted-foreground sm:grid-cols-2">
       {shown.map(([label, value]) => (
         <div key={label} className="flex gap-1.5">
-          <dt className="shrink-0">{label}:</dt>
+          <dt className="shrink-0">{<Tx>{label}</Tx>}:</dt>
           <dd className="tnum text-foreground">{value}</dd>
         </div>
       ))}
@@ -138,7 +139,7 @@ export default async function RequestsPage() {
                       <p className="flex flex-wrap items-center gap-2">
                         <span className="tnum font-medium">{pickup.reference}</span>
                         <Badge tone={TONE[pickup.status]}>
-                          {pickup.status.replace(/_/g, " ").toLowerCase()}
+                          <Tx>{pickup.status.replace(/_/g, " ").toLowerCase()}</Tx>
                         </Badge>
                         {pickup.assignedTo ? (
                           <Badge tone="neutral">{pickup.assignedTo.name}</Badge>
@@ -240,9 +241,9 @@ export default async function RequestsPage() {
                       <p className="flex flex-wrap items-center gap-2">
                         <span className="tnum font-medium">{booking.reference}</span>
                         <Badge tone={TONE[booking.status]}>
-                          {booking.status.replace(/_/g, " ").toLowerCase()}
+                          <Tx>{booking.status.replace(/_/g, " ").toLowerCase()}</Tx>
                         </Badge>
-                        <Badge tone="neutral">{SERVICE_LABEL[booking.type]}</Badge>
+                        <Badge tone="neutral">{<Tx>{SERVICE_LABEL[booking.type]}</Tx>}</Badge>
                         {booking.assignedTo ? (
                           <Badge tone="neutral">{booking.assignedTo.name}</Badge>
                         ) : null}
@@ -307,7 +308,7 @@ export default async function RequestsPage() {
                       />
                       {booking.handling ? (
                         <p className="mt-2 rounded-md bg-secondary px-3 py-2 text-xs">
-                          Handling: {booking.handling}
+                          <Tx>Handling:</Tx> {<Tx>{booking.handling}</Tx>}
                         </p>
                       ) : null}
                       {booking.requirements ? (
@@ -383,7 +384,7 @@ export default async function RequestsPage() {
                       <p className="flex items-center gap-2">
                         <span className="tnum font-medium">{quote.reference}</span>
                         <Badge tone={TONE[quote.status]}>
-                          {quote.status.replace(/_/g, " ").toLowerCase()}
+                          <Tx>{quote.status.replace(/_/g, " ").toLowerCase()}</Tx>
                         </Badge>
                       </p>
                       <p className="mt-1 text-sm">
@@ -391,10 +392,10 @@ export default async function RequestsPage() {
                         {quote.contactEmail ? ` · ${quote.contactEmail}` : ""}
                       </p>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {quote.service} · {quote.commodity ?? "unspecified goods"}
+                        {<Tx>{quote.service}</Tx>} · {quote.commodity ?? <Tx>{"unspecified goods"}</Tx>}
                         {quote.estimatedCbm ? ` · ${formatCbm(quote.estimatedCbm)}` : ""}
-                        {quote.hazardous ? " · hazardous" : ""}
-                        {quote.fragile ? " · fragile" : ""}
+                        {quote.hazardous ? <> · <Tx>hazardous</Tx></> : ""}
+                        {quote.fragile ? <> · <Tx>fragile</Tx></> : ""}
                       </p>
                       {quote.notes ? (
                         <p className="mt-2 rounded-md bg-secondary px-3 py-2 text-xs">
@@ -422,12 +423,12 @@ export default async function RequestsPage() {
       </section>
 
       <p className="text-xs text-muted-foreground">
-        A pickup request is never cargo. When the goods are physically on the
-        Guangzhou floor, take them in at the{" "}
+        <Tx>A pickup request is never cargo. When the goods are physically on the
+        Guangzhou floor, take them in at the</Tx>{" "}
         <Link href="/app/receive/new" className="underline">
-          receiving counter
+          <Tx>receiving counter</Tx>
         </Link>{" "}
-        and link the consignment back to the request.
+        <Tx>and link the consignment back to the request.</Tx>
       </p>
     </div>
   );

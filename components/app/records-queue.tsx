@@ -180,7 +180,7 @@ export function RecordsQueue({
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="px-4 py-6 text-center text-xs text-muted-foreground">{emptyLabel}</p>
+        <p className="px-4 py-6 text-center text-xs text-muted-foreground">{<Tx>{emptyLabel}</Tx>}</p>
       ) : (
         /* Capped at roughly eight rows: the growth is here, so the limit is
            here. min-h-0 + flex-1 lets it fill the card when the panel beside it
@@ -228,7 +228,7 @@ export function RecordsQueue({
                   </p>
                 </div>
                 <div className="mt-0.5 flex items-baseline justify-between gap-2">
-                  <p className="truncate text-xs text-muted-foreground">{row.meta}</p>
+                  <p className="truncate text-xs text-muted-foreground">{<Tx>{row.meta}</Tx>}</p>
                   {row.badge ? (
                     <span
                       className={cn(
@@ -236,7 +236,7 @@ export function RecordsQueue({
                         row.badge.className
                       )}
                     >
-                      {row.badge.label}
+                      {<Tx>{row.badge.label}</Tx>}
                     </span>
                   ) : null}
                 </div>

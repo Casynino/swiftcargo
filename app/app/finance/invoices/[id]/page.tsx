@@ -41,6 +41,7 @@ import { requirePermission } from "@/lib/session";
 import { storageStart } from "@/lib/storage-clock";
 
 import { primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 export async function generateMetadata({
   params,
 }: {
@@ -265,7 +266,7 @@ export default async function InvoicePage({
 
       {invoice.status === "CANCELLED" ? (
         <p className="rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive print:hidden">
-          Cancelled {formatDate(invoice.cancelledAt)}{invoice.cancelledReason ? ` — ${invoice.cancelledReason}` : ""}
+          <Tx>Cancelled</Tx> {formatDate(invoice.cancelledAt)}{invoice.cancelledReason ? ` — ${invoice.cancelledReason}` : ""}
         </p>
       ) : null}
 
@@ -338,8 +339,8 @@ export default async function InvoicePage({
                         </span>
                         <span className="block text-xs text-muted-foreground">
                           {payment.submittedByCustomer
-                            ? "Submitted by the customer"
-                            : `Recorded by ${payment.recordedBy?.name ?? "staff"}`}
+                            ? <Tx>{"Submitted by the customer"}</Tx>
+                            : <><Tx values={[String(payment.recordedBy?.name ?? "staff")]}>{"Recorded by {0}"}</Tx></>}
                           {payment.transactionRef ? ` · ${payment.transactionRef}` : ""}
                         </span>
                         {payment.proofs.length > 0 ? (
@@ -372,7 +373,7 @@ export default async function InvoicePage({
                               </span>
                               {payment.overpaymentReason ? (
                                 <span className="block text-[11px] text-destructive">
-                                  Overpaid: {payment.overpaymentReason}
+                                  <Tx>Overpaid:</Tx> {payment.overpaymentReason}
                                 </span>
                               ) : null}
                             </>
@@ -382,7 +383,7 @@ export default async function InvoicePage({
                         })()}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {payment.writtenOff ? "written off — no money moved" : payment.method.replace("_", " ").toLowerCase()}
+                        {payment.writtenOff ? <Tx>{"written off — no money moved"}</Tx> : payment.method.replace("_", " ").toLowerCase()}
                       </TableCell>
                       <TableCell>
                         <Badge
@@ -394,7 +395,7 @@ export default async function InvoicePage({
                                 : "bad"
                           }
                         >
-                          {PAYMENT_STATUS_LABELS[payment.status]}
+                          {<Tx>{PAYMENT_STATUS_LABELS[payment.status]}</Tx>}
                         </Badge>
                         {payment.rejectedReason ? (
                           <span className="block text-xs text-muted-foreground">
@@ -448,7 +449,7 @@ export default async function InvoicePage({
             className="block rounded-xl border border-brand/40 bg-brand/5 p-4 text-sm hover:bg-brand/10"
           >
             <span className="font-medium">
-              {invoice.customer.fullName} has {otherUnpaid} other unpaid consignment{otherUnpaid === 1 ? "" : "s"}
+              {invoice.customer.fullName} <Tx>has</Tx> {otherUnpaid} <Tx>{otherUnpaid === 1 ? "other unpaid consignment" : "other unpaid consignments"}</Tx>
             </span>
             <span className="mt-0.5 block text-xs text-muted-foreground">{T("Paying for several at once? Take it as one payment.")}</span>
           </Link>

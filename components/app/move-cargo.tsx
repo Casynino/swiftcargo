@@ -63,7 +63,7 @@ export function MoveCargo({
             <option value="">{tx("Move it to…")}</option>
             {containers.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.reference}
+                {<Tx>{c.reference}</Tx>}
               </option>
             ))}
           </NativeSelect>
@@ -77,8 +77,8 @@ export function MoveCargo({
             {tx("Move")}
           </SubmitButton>
           <p className="w-full text-xs text-muted-foreground">
-            Its draft bill and its history move with it, and both containers&rsquo;
-            figures follow.
+            <Tx>Its draft bill and its history move with it, and both containers&rsquo;
+            figures follow.</Tx>
           </p>
           <FormMessage error={moveState.error} ok={moveState.ok} />
         </form>
@@ -104,8 +104,8 @@ export function MoveCargo({
           {tx("Take it off the manifest")}
         </SubmitButton>
         <p className="w-full text-xs text-muted-foreground">
-          For a consignment that was on the paper and not in the box. It goes back
-          to being Guangzhou&rsquo;s until somebody finds it.
+          <Tx>For a consignment that was on the paper and not in the box. It goes back
+          to being Guangzhou&rsquo;s until somebody finds it.</Tx>
         </p>
         <FormMessage error={offState.error} ok={offState.ok} />
       </form>

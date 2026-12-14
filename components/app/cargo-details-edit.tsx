@@ -244,7 +244,7 @@ function Dialog({
                       </option>
                       {options.map((type) => (
                         <option key={type} value={type}>
-                          {type}
+                          {<Tx>{type}</Tx>}
                         </option>
                       ))}
                     </NativeSelect>
@@ -267,7 +267,7 @@ function Dialog({
                 : cargoTypes
               ).map((type) => (
                 <option key={type} value={type}>
-                  {type}
+                  {<Tx>{type}</Tx>}
                 </option>
               ))}
             </NativeSelect>

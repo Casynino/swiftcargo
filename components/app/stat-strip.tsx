@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { Tx } from "@/components/app/tx";
+import { T } from "@/lib/server-t";
 export type StatChip = {
   label: string;
   value: string;
@@ -50,7 +51,7 @@ export function StatStrip({
         const Icon = chip.icon;
         const body = (
           <span
-            title={chip.hint}
+            title={chip.hint ? T(chip.hint) : undefined}
             className={cn(
               "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border bg-card px-3 py-1.5 text-xs shadow-soft transition-colors",
               chip.href && "hover:border-brand/40 hover:bg-muted/60"

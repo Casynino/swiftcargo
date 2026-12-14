@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { t, type Locale } from "@/lib/i18n";
+import { Tx } from "@/components/app/tx";
 
 export type CompanySettingsValues = {
   name: string;
@@ -319,8 +320,8 @@ function Panel({
 }) {
   return (
     <section className="rounded-xl border bg-card p-5 shadow-soft">
-      <h2 className="font-semibold">{title}</h2>
-      {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+      <h2 className="font-semibold">{<Tx>{title}</Tx>}</h2>
+      {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{<Tx>{hint}</Tx>}</p> : null}
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -340,10 +341,10 @@ function Field({
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} className="text-xs">
-        {label}
+        {<Tx>{label}</Tx>}
       </Label>
       {children}
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-xs text-muted-foreground">{<Tx>{hint}</Tx>}</p> : null}
     </div>
   );
 }

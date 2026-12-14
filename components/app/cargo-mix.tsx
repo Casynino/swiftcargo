@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { t, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 export type MixSlice = {
   name: string;
@@ -56,7 +57,7 @@ export function CargoMix({
     return (
       <section className="flex flex-col rounded-xl border bg-card p-5 shadow-soft">
         <h2 className="font-semibold">{t(locale, "What you are sending")}</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">{periodLabel}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{<Tx>{periodLabel}</Tx>}</p>
         <p className="mt-6 text-sm text-muted-foreground">{t(locale, "Nothing received yet in this period.")}</p>
       </section>
     );
@@ -78,9 +79,9 @@ export function CargoMix({
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold">{t(locale, "What you are sending")}</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">{periodLabel}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{<Tx>{periodLabel}</Tx>}</p>
         </div>
-        <p className="tnum text-right text-xs text-muted-foreground">{totalCbm.toFixed(2)} CBM</p>
+        <p className="tnum text-right text-xs text-muted-foreground">{totalCbm.toFixed(2)} <Tx>CBM</Tx></p>
       </div>
 
       <div className="flex items-center justify-center py-2">

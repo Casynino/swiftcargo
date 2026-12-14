@@ -177,10 +177,10 @@ export default async function ConversationPage({
         actions={
           <>
             <Badge tone={PRIORITY_TONE[conversation.priority]}>
-              {conversation.priority.toLowerCase()}
+              <Tx>{conversation.priority.toLowerCase()}</Tx>
             </Badge>
             <Badge tone="progress">
-              {conversation.status.replace(/_/g, " ").toLowerCase()}
+              <Tx>{conversation.status.replace(/_/g, " ").toLowerCase()}</Tx>
             </Badge>
           </>
         }
@@ -202,11 +202,11 @@ export default async function ConversationPage({
                         : "bg-secondary"
                   )}
                 >
-                  <p className="whitespace-pre-wrap text-sm">{message.body}</p>
+                  <p className="whitespace-pre-wrap text-sm">{<Tx>{message.body}</Tx>}</p>
                   <p className="mt-1.5 text-xs text-muted-foreground">
                     {message.internal ? (
                       <span className="font-medium text-amber-800">
-                        Internal note ·{" "}
+                        <Tx>Internal note ·</Tx>{" "}
                       </span>
                     ) : null}
                     {message.author?.name ?? conversation.customer.fullName} ·{" "}
@@ -368,7 +368,7 @@ export default async function ConversationPage({
                           </Badge>
                           {journey.notice ? (
                             <span className="mt-1.5 block text-xs text-muted-foreground">
-                              {journey.notice}
+                              {<Tx>{journey.notice}</Tx>}
                             </span>
                           ) : null}
                         </>
@@ -475,7 +475,7 @@ export default async function ConversationPage({
                           <span className="flex items-center gap-2 text-xs text-muted-foreground">
                             {formatDate(payment.paidAt ?? payment.createdAt)}
                             <Badge tone={PAYMENT_TONE[payment.status] ?? "neutral"}>
-                              {payment.status.toLowerCase()}
+                              <Tx>{payment.status.toLowerCase()}</Tx>
                             </Badge>
                           </span>
                         </li>

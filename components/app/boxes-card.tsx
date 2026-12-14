@@ -89,10 +89,10 @@ export async function BoxesCard({
             {T("Boxes · one code each")}
           </CardTitle>
           <p className="mt-1 text-xs text-muted-foreground">
-            {live.length} box{live.length === 1 ? "" : "es"} · {count((b) => b.darReceivedAt)} received at Dar ·{" "}
-            {count((b) => b.collectedAt)} handed over
-            {count((b) => b.damagedAt) ? ` · ${count((b) => b.damagedAt)} damaged` : ""}
-            {count((b) => b.missingAt && !b.darReceivedAt) ? ` · ${count((b) => b.missingAt && !b.darReceivedAt)} missing` : ""}
+            {live.length} <Tx>{live.length === 1 ? "box" : "boxes"}</Tx> · {count((b) => b.darReceivedAt)} <Tx>received at Dar ·</Tx>{" "}
+            {count((b) => b.collectedAt)} <Tx>handed over</Tx>
+            {count((b) => b.damagedAt) ? <> · {count((b) => b.damagedAt)} <Tx>damaged</Tx></> : ""}
+            {count((b) => b.missingAt && !b.darReceivedAt) ? <> · {count((b) => b.missingAt && !b.darReceivedAt)} <Tx>missing</Tx></> : ""}
           </p>
         </div>
         {canPrint ? (
@@ -143,25 +143,25 @@ export async function BoxesCard({
                       <span className="block">{b.package.description ?? "—"}</span>
                     </td>
                     <td className="py-2 pr-3">
-                      <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", tone)}>{label}</span>
+                      <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", tone)}>{<Tx>{label}</Tx>}</span>
                       {b.package.container && !b.darReceivedAt ? (
                         <span className="tnum block pt-1 text-xs text-muted-foreground">{b.package.container.reference}</span>
                       ) : null}
                     </td>
                     <td className="py-2 pr-3 text-xs text-muted-foreground">
-                      {b.darReceivedAt ? <p>Received {formatDateTime(b.darReceivedAt)} · {who(b.darReceivedById)}</p> : null}
-                      {b.collectedAt ? <p>Handed over {formatDateTime(b.collectedAt)} · {who(b.collectedById)}</p> : null}
+                      {b.darReceivedAt ? <p><Tx>Received</Tx> {formatDateTime(b.darReceivedAt)} · {who(b.darReceivedById)}</p> : null}
+                      {b.collectedAt ? <p><Tx>Handed over</Tx> {formatDateTime(b.collectedAt)} · {who(b.collectedById)}</p> : null}
                       {b.damagedAt ? (
                         <p className="text-amber-700 dark:text-amber-300">
-                          Damaged {formatDateTime(b.damagedAt)} · {who(b.damagedById)} — {b.damageNote}
+                          <Tx>Damaged</Tx> {formatDateTime(b.damagedAt)} · {who(b.damagedById)} — {b.damageNote}
                         </p>
                       ) : null}
                       {b.missingAt ? (
                         <p className="text-red-700 dark:text-red-300">
-                          Reported missing {formatDateTime(b.missingAt)} · {who(b.missingById)}
+                          <Tx>Reported missing</Tx> {formatDateTime(b.missingAt)} · {who(b.missingById)}
                         </p>
                       ) : null}
-                      {b.voidedAt ? <p>Taken off its line {formatDateTime(b.voidedAt)}</p> : null}
+                      {b.voidedAt ? <p><Tx>Taken off its line</Tx> {formatDateTime(b.voidedAt)}</p> : null}
                     </td>
                     <td className="py-2 text-right">
                       {!b.voidedAt ? (
@@ -197,7 +197,7 @@ export async function BoxesCard({
                 <li key={scan.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                   <span>
                     <span className={cn("font-semibold", resultTone[scan.result] ?? "")}>{scan.action.replace(/-/g, " ")}</span>
-                    {scan.box ? <span className="text-muted-foreground"> · box {scan.box.sequence}</span> : null}
+                    {scan.box ? <span className="text-muted-foreground"> <Tx>· box</Tx> {scan.box.sequence}</span> : null}
                     <span className="text-muted-foreground"> · {scan.workflow.replace(/-/g, " ")}</span>
                     {scan.detail ? <span className="block text-muted-foreground"><Tx>{scan.detail}</Tx></span> : null}
                   </span>

@@ -164,7 +164,7 @@ export function WarehouseForm({
 
         <FormMessage error={state.error} ok={state.ok} />
         <div className="flex gap-2">
-          <SubmitButton>{warehouse ? "Save" : "Add warehouse"}</SubmitButton>
+          <SubmitButton>{warehouse ? <Tx>{"Save"}</Tx> : <Tx>{"Add warehouse"}</Tx>}</SubmitButton>
           {!warehouse ? (
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               {tx("Cancel")}
@@ -237,7 +237,7 @@ export function ScheduleForm({
             {weeks.map((week) => (
               <option key={week.weekOf} value={week.weekOf} disabled={week.taken}>
                 <Tx>{week.label}</Tx>
-                {week.taken ? " — already published" : ""}
+                {week.taken ? <> — <Tx>already published</Tx></> : ""}
               </option>
             ))}
           </NativeSelect>
@@ -257,7 +257,7 @@ export function ScheduleForm({
           </div>
           <div className="space-y-2">
             <Label htmlFor="shippingLine">{tx("Shipping line")}</Label>
-            <Input id="shippingLine" name="shippingLine" placeholder="MSC" />
+            <Input id="shippingLine" name="shippingLine" placeholder={tx("MSC")} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="origin">{tx("Origin")}</Label>
@@ -272,7 +272,7 @@ export function ScheduleForm({
             <NativeSelect id="status" name="status" defaultValue="OPEN_FOR_BOOKING">
               {SAILING_STATUSES.map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {<Tx>{label}</Tx>}
                 </option>
               ))}
             </NativeSelect>
@@ -326,9 +326,9 @@ export function ScheduleForm({
           </div>
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="estimatedArrival">
-              Estimated arrival{" "}
+              <Tx>Estimated arrival</Tx>{" "}
               <span className="font-normal text-muted-foreground">
-                (left blank: departure plus the days at sea)
+                <Tx>(left blank: departure plus the days at sea)</Tx>
               </span>
             </Label>
             <Input
@@ -356,7 +356,7 @@ export function ScheduleForm({
           <input type="checkbox" name="published" defaultChecked />
           {tx("Show on the public website")}
           <span className="text-xs text-muted-foreground">
-            — unticked, this week comes off the schedule altogether
+            <Tx>— unticked, this week comes off the schedule altogether</Tx>
           </span>
         </label>
 

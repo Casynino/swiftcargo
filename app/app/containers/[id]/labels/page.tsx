@@ -12,6 +12,9 @@ import { canAny } from "@/lib/rbac";
 import { requireStaff } from "@/lib/session";
 
 import { primeLocale } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
+import { T } from "@/lib/server-t";
 export const metadata: Metadata = { title: "Box labels" };
 
 /**
@@ -54,11 +57,11 @@ export default async function ContainerLabelsPage({
         <div>
           <SmartBack fallbackHref={`/app/containers/${container.id}`} fallbackLabel={container.reference} />
           <p className="mt-1 text-xs text-muted-foreground">
-            {stickers.length} box label{stickers.length === 1 ? "" : "s"} in {container.reference}. One code per
-            physical box. {LABEL_MM.width} × {LABEL_MM.height} mm.
+            {stickers.length} <Tx>{stickers.length === 1 ? "box label" : "box labels"}</Tx> <Tx>{"in##container"}</Tx> {container.reference}<Tx>. One code per
+            physical box.</Tx> {LABEL_MM.width} × {LABEL_MM.height} mm.
           </p>
         </div>
-        <PrintButton label={`Print ${stickers.length} label${stickers.length === 1 ? "" : "s"}`} />
+        <PrintButton label={fill(T("Print {0} label{1}"), stickers.length, stickers.length === 1 ? "" : "s")} />
       </div>
       <div className="-mx-4 overflow-x-auto px-4 print:mx-0 print:overflow-visible print:px-0">
         <div className="mx-auto flex w-max flex-col items-center gap-4 print:gap-0">

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 const STATUSES = [
   ["SUBMITTED", "Submitted"],
   ["UNDER_REVIEW", "Under review"],
@@ -48,7 +49,7 @@ export function RequestControls({
       >
         {STATUSES.map(([value, label]) => (
           <option key={value} value={value}>
-            {label}
+            {<Tx>{label}</Tx>}
           </option>
         ))}
       </NativeSelect>

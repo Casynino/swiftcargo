@@ -17,6 +17,7 @@ import {
 import { t, type Locale } from "@/lib/i18n";
 import type { PayrollFigure } from "@/lib/payroll";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/app/tx";
 
 /*
   Finance's half of the salary run: build it, edit the exceptions, send it up.
@@ -131,7 +132,7 @@ export function PayrollBuild({
         <NativeSelect name="year" defaultValue={String(year)} aria-label={t(locale, "Year")} className="h-9 w-28 text-sm">
           {[year, year - 1].map((y) => (
             <option key={y} value={y}>
-              {y}
+              {<Tx>{y}</Tx>}
             </option>
           ))}
         </NativeSelect>
@@ -422,7 +423,7 @@ export function PayrollSubmit({
             <option value="">{t(locale, "Choose the account")}</option>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.name}
+                {<Tx>{a.name}</Tx>}
               </option>
             ))}
           </NativeSelect>
@@ -444,7 +445,7 @@ export function PayrollSubmit({
       <p className="text-xs text-muted-foreground">
         {account ? (
           <>
-            <span className="font-semibold text-foreground">{netLabel}</span> {t(locale, "leaves")} {account.name}
+            <span className="font-semibold text-foreground">{<Tx>{netLabel}</Tx>}</span> {t(locale, "leaves")} {account.name}
             {" · "}
           </>
         ) : null}

@@ -99,7 +99,7 @@ function NewTicketForm() {
         <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
           {state.ok}{" "}
           <Link href={`/app/support/${state.id}`} className="font-medium underline">
-            Open {state.reference}
+            <Tx>Open</Tx> {state.reference}
           </Link>
         </p>
       ) : null}
@@ -120,13 +120,13 @@ function NewTicketForm() {
 
           <div className="space-y-2">
             <Label htmlFor="cargoReference">
-              Cargo{" "}
-              <span className="font-normal text-muted-foreground">optional</span>
+              <Tx>Cargo</Tx>{" "}
+              <span className="font-normal text-muted-foreground"><Tx>optional</Tx></span>
             </Label>
             <Input
               id="cargoReference"
               name="cargoReference"
-              placeholder="SWC-2026-000125"
+              placeholder={tx("SWC-2026-000125")}
               className="font-mono"
               autoComplete="off"
             />
@@ -232,7 +232,7 @@ export function TicketWorkflow({
               <option value="">{tx("Unassigned")}</option>
               {staff.map((person) => (
                 <option key={person.id} value={person.id}>
-                  {person.name}
+                  {<Tx>{person.name}</Tx>}
                 </option>
               ))}
             </NativeSelect>
@@ -247,7 +247,7 @@ export function TicketWorkflow({
               />
               <p className="text-sm text-muted-foreground">
                 {staff.find((p) => p.id === ticket.assignedToId)?.name ??
-                  "Unassigned"}
+                  <Tx>{"Unassigned"}</Tx>}
               </p>
             </>
           )}

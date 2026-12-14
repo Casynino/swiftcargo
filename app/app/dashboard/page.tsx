@@ -59,6 +59,8 @@ import { viewerLocale } from "@/lib/viewer-locale";
 
 import { primeLocale } from "@/lib/server-t";
 import { Tx } from "@/components/app/tx";
+import { fill } from "@/lib/i18n";
+import { T } from "@/lib/server-t";
 export const metadata: Metadata = { title: "Dashboard" };
 
 function Glyph({ name, className }: { name: string; className?: string }) {
@@ -142,7 +144,7 @@ function TodayBox({
     <div className="rounded-xl border bg-card px-4 py-3 shadow-soft">
       <p className="flex items-center gap-2 truncate text-sm text-muted-foreground">
         <Icon className="size-4 shrink-0" />
-        {label}
+        {<Tx>{label}</Tx>}
       </p>
       <p className="tnum mt-1 text-2xl font-bold tracking-tight">{value}</p>
     </div>
@@ -324,7 +326,7 @@ export default async function DashboardPage() {
           big queue cards repeated the same counts a third time. */}
       {cards.length > 0 && !chinaHome ? (
         <section>
-          <SectionLabel>What needs you today</SectionLabel>
+          <SectionLabel><Tx>What needs you today</Tx></SectionLabel>
           <div className="phone-tiles grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {cards.map((card, i) => (
               <QueueCard key={card.href + card.label} card={card} index={i} />
@@ -336,7 +338,7 @@ export default async function DashboardPage() {
       {purse ? (
         <section>
           <SectionLabel action={{ href: "/app/finance/collections", label: "Collections" }}>
-            The money · right now
+            <Tx>The money · right now</Tx>
           </SectionLabel>
           <div className="phone-tiles grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MoneyTile
@@ -347,9 +349,9 @@ export default async function DashboardPage() {
               value={formatMoney(purse.collected, "USD")}
               secondary={tzs(purse.collected)}
               secondaryLabel="in shillings"
-              caption={`${Math.round(
+              caption={fill(T("{0}% of what was billed"), Math.round(
                 purse.billed > 0 ? (purse.collected / purse.billed) * 100 : 0
-              )}% of what was billed`}
+              ))}
               explanation="Money actually in, against everything ever billed. A bill raised is not a bill paid — the gap is what chasing is for."
             />
             <MoneyTile
@@ -360,7 +362,7 @@ export default async function DashboardPage() {
               value={formatMoney(purse.owed, "USD")}
               secondary={tzs(purse.owed)}
               secondaryLabel="in shillings"
-              caption={`${purse.billCount} bill${purse.billCount === 1 ? "" : "s"}`}
+              caption={fill(T("{0} bill{1}"), purse.billCount, purse.billCount === 1 ? "" : "s")}
               explanation="Issued, sent, and still unpaid. Counts verified payments only, so a screenshot never reduces it."
               href="/app/finance/collections?status=OVERDUE"
             />
@@ -530,7 +532,7 @@ export default async function DashboardPage() {
                         </span>
                         <span className="tnum">{b.value}</span>
                         <span className="tnum w-20 text-right text-muted-foreground">
-                          {b.cbm.toFixed(2)} CBM
+                          {b.cbm.toFixed(2)} <Tx>CBM</Tx>
                         </span>
                       </li>
                     ))}
@@ -541,7 +543,7 @@ export default async function DashboardPage() {
           </section>
 
           <section>
-            <SectionLabel>Volume &amp; mix</SectionLabel>
+            <SectionLabel><Tx>Volume &amp; mix</Tx></SectionLabel>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
               <Card className="lg:col-span-3">
                 <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
@@ -557,7 +559,7 @@ export default async function DashboardPage() {
                       .reduce((n, v) => n + v, 0)
                       .toFixed(1)}
                     <span className="ml-1.5 text-sm font-normal text-muted-foreground">
-                      CBM
+                      <Tx>CBM</Tx>
                     </span>
                   </span>
                 </CardHeader>
@@ -591,7 +593,7 @@ export default async function DashboardPage() {
                     </p>
                   </div>
                   <span className="tnum text-sm text-muted-foreground">
-                    {floorMix.total.toFixed(2)} CBM
+                    {floorMix.total.toFixed(2)} <Tx>CBM</Tx>
                   </span>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center gap-5">
@@ -621,7 +623,7 @@ export default async function DashboardPage() {
 
           <section>
             <SectionLabel action={{ href: "/app/containers", label: "All shipments" }}>
-              Containers on the floor
+              <Tx>Containers on the floor</Tx>
             </SectionLabel>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Card>
@@ -657,7 +659,7 @@ export default async function DashboardPage() {
                           <p className="mt-1 text-sm text-muted-foreground">
                             {box.consignments} {t(locale, "consignment(s)")} · {box.packages}{" "}
                             {t(locale, "package(s)")} ·{" "}
-                            {box.cbm.toFixed(3)} CBM
+                            {box.cbm.toFixed(3)} <Tx>CBM</Tx>
                           </p>
                           {fill !== null ? (
                             <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
@@ -703,7 +705,7 @@ export default async function DashboardPage() {
       ) : null}
 
       <section>
-        <SectionLabel>The cargo, in shape</SectionLabel>
+        <SectionLabel><Tx>The cargo, in shape</Tx></SectionLabel>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-1">
             <CardHeader>
@@ -744,9 +746,9 @@ export default async function DashboardPage() {
           {volume ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Volume shipped, by month</CardTitle>
+                <CardTitle className="text-base"><Tx>Volume shipped, by month</Tx></CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  Cubic metres loaded onto containers
+                  <Tx>Cubic metres loaded onto containers</Tx>
                 </p>
               </CardHeader>
               <CardContent>
@@ -764,9 +766,9 @@ export default async function DashboardPage() {
           {revenue ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Billed against collected</CardTitle>
+                <CardTitle className="text-base"><Tx>Billed against collected</Tx></CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  What we asked for, and what actually arrived
+                  <Tx>What we asked for, and what actually arrived</Tx>
                 </p>
               </CardHeader>
               <CardContent>
@@ -791,9 +793,9 @@ export default async function DashboardPage() {
           {ageing ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">What we are owed, by age</CardTitle>
+                <CardTitle className="text-base"><Tx>What we are owed, by age</Tx></CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  From the day the bill became real
+                  <Tx>From the day the bill became real</Tx>
                 </p>
               </CardHeader>
               <CardContent>
@@ -813,9 +815,9 @@ export default async function DashboardPage() {
           {activity ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Latest activity</CardTitle>
+                <CardTitle className="text-base"><Tx>Latest activity</Tx></CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  Every privileged action, newest first
+                  <Tx>Every privileged action, newest first</Tx>
                 </p>
               </CardHeader>
               <CardContent>

@@ -4,6 +4,7 @@ import { useT } from "@/components/app/locale-provider";
 
 import { useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, X } from "lucide-react";
+import { fill } from "@/lib/i18n";
 
 /**
  * PHOTOGRAPH THE BOXES.
@@ -100,7 +101,7 @@ export function PhotoCapture({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={shot.url}
-              alt={`Photo ${index + 1}`}
+              alt={fill(t("Photo {0}"), index + 1)}
               className="aspect-square w-full rounded-xl border object-cover"
             />
             <button

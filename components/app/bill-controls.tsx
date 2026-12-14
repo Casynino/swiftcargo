@@ -16,6 +16,7 @@ import {
 } from "@/lib/actions/invoices";
 
 import { useT } from "@/components/app/locale-provider";
+import { Tx } from "@/components/app/tx";
 /**
  * THE FOUR THINGS A CLERK DOES TO A LIVE BILL.
  *
@@ -110,7 +111,7 @@ function DiscountForm({
       <input type="hidden" name="invoiceId" value={invoiceId} />
       <div className="space-y-1.5">
         <Label htmlFor="discount-amount" className="text-xs">
-          Take off ({currency})
+          <Tx>Take off (</Tx>{currency})
         </Label>
         <Input
           id="discount-amount"
@@ -170,7 +171,7 @@ function RepriceForm({
       <input type="hidden" name="invoiceId" value={invoiceId} />
       <div className="space-y-1.5">
         <Label htmlFor="reprice-rate" className="text-xs">
-          Rate per CBM ({currency})
+          <Tx>Rate per CBM (</Tx>{currency})
         </Label>
         <Input
           id="reprice-rate"
@@ -241,9 +242,9 @@ function StorageControl({
   return (
     <div className="space-y-1.5">
       <p className="tnum text-xs text-muted-foreground">
-        Day {storage.daysHeld} of {storage.freeDays} free
+        <Tx>Day</Tx> {storage.daysHeld} <Tx>of</Tx> {storage.freeDays} <Tx>free</Tx>
         {storage.chargeableDays > 0
-          ? ` · ${storage.chargeableDays} day(s) late`
+          ? <> · <Tx values={[String(storage.chargeableDays)]}>{"{0} day(s) late"}</Tx></>
           : ""}
       </p>
       <form action={action} className="flex flex-wrap gap-2">
@@ -263,7 +264,7 @@ function StorageControl({
             disabled={storage.chargeableDays <= 0}
           >
             <CheckCircle2 />
-            Add storage · {currency} {storage.amount}
+            <Tx>Add storage ·</Tx> {currency} {storage.amount}
           </SubmitButton>
         )}
       </form>

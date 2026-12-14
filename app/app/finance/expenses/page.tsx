@@ -296,7 +296,7 @@ export default async function ExpensesPage({
             >
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  {GROUPS[key].label}
+                  {<Tx>{GROUPS[key].label}</Tx>}
                 </p>
                 <span className="tnum rounded-full bg-secondary px-1.5 text-[11px]">{rows.length}</span>
               </div>
@@ -320,7 +320,7 @@ export default async function ExpensesPage({
                 period === key ? "border-brand bg-brand text-brand-foreground" : "bg-card hover:bg-secondary"
               )}
             >
-              {PERIODS[key]}
+              {<Tx>{PERIODS[key]}</Tx>}
             </Link>
           ))}
         </div>
@@ -331,7 +331,7 @@ export default async function ExpensesPage({
         <p className="text-sm text-success">{T("Everything recorded has been paid.")}</p>
       ) : (
         <p className="text-sm text-warning">
-          {unpaid.length} cost{unpaid.length === 1 ? "" : "s"} recorded and not yet paid — {tzs(total(unpaid))}.
+          {unpaid.length} <Tx>{unpaid.length === 1 ? "cost" : "costs"}</Tx> <Tx>recorded and not yet paid —</Tx> {tzs(total(unpaid))}.
         </p>
       )}
 
@@ -349,7 +349,7 @@ export default async function ExpensesPage({
           <NativeSelect name="category" defaultValue={sp.category ?? ""} className="w-52">
             <option value="">{T("Every category")}</option>
             {[...types.map((t) => t.name), "Transport out", "Between accounts"].map((n) => (
-              <option key={n} value={n}>{n}</option>
+              <option key={n} value={n}>{<Tx>{n}</Tx>}</option>
             ))}
           </NativeSelect>
           <NativeSelect name="status" defaultValue={sp.status ?? ""} className="w-40">
@@ -361,15 +361,15 @@ export default async function ExpensesPage({
           <NativeSelect name="account" defaultValue={sp.account ?? ""} className="w-56">
             <option value="">{T("Any account")}</option>
             {accounts.map((a) => (
-              <option key={a.id} value={`${a.bankName} (${a.currency})`}>{a.bankName} ({a.currency})</option>
+              <option key={a.id} value={`${a.bankName} (${a.currency})`}>{<Tx>{a.bankName}</Tx>} ({<Tx>{a.currency}</Tx>})</option>
             ))}
           </NativeSelect>
         </div>
       </form>
 
       <p className="tnum text-xs text-muted-foreground">
-        Showing {shown.length === 0 ? 0 : `1–${shown.length}`} of {shown.length} outgoing{shown.length === 1 ? "" : "s"}
-        {cancelledCount > 0 && group !== "cancelled" ? ` · ${cancelledCount} cancelled, not counted` : ""}
+        <Tx>Showing</Tx> {shown.length === 0 ? 0 : `1–${shown.length}`} <Tx>of</Tx> {shown.length} <Tx>{shown.length === 1 ? "outgoing" : "outgoings"}</Tx>
+        {cancelledCount > 0 && group !== "cancelled" ? <> · <Tx values={[String(cancelledCount)]}>{"{0} cancelled, not counted"}</Tx></> : ""}
       </p>
 
       <div className="overflow-hidden rounded-xl border bg-card">
@@ -382,7 +382,7 @@ export default async function ExpensesPage({
                 {/* One heading per day, so a day's spending reads as one block. */}
                 <div className="flex items-center justify-between gap-3 border-y bg-secondary/30 px-5 py-2 first:border-t-0">
                   <p className="text-sm font-semibold">
-                    {d.label}{" "}
+                    {<Tx>{d.label}</Tx>}{" "}
                     <span className="font-normal text-muted-foreground">
                       {d.rows.length} {d.rows.length === 1 ? T("line") : T("lines")}
                     </span>
@@ -398,9 +398,9 @@ export default async function ExpensesPage({
                   </Link>
                   <p className="tnum mt-0.5 text-xs text-muted-foreground">
                     {[o.reference, o.category, formatDate(o.at)].filter(Boolean).join(" · ")}
-                    {o.paidFrom ? ` · paid from ${o.paidFrom}${o.paidAt ? ` ${formatDate(o.paidAt)}` : ""}` : " · not paid yet"}
+                    {o.paidFrom ? <> · <Tx>paid from</Tx> {o.paidFrom}{o.paidAt ? ` ${formatDate(o.paidAt)}` : ""}</> : <> · <Tx>not paid yet</Tx></>}
                   </p>
-                  {o.cancelledReason ? <p className="mt-0.5 text-xs text-warning">Cancelled — {o.cancelledReason}</p> : null}
+                  {o.cancelledReason ? <p className="mt-0.5 text-xs text-warning"><Tx>Cancelled —</Tx> {o.cancelledReason}</p> : null}
                 </div>
                 <div className="text-right">
                   <p className={cn("tnum font-semibold", o.status === "Cancelled" && "line-through")}>
@@ -408,7 +408,7 @@ export default async function ExpensesPage({
                   </p>
                   <p className="tnum text-xs text-muted-foreground">{o.currency === "USD" ? tzs(o.tzs) : usd(o.usd)}</p>
                 </div>
-                <Badge tone={o.status === "Paid" ? "good" : o.status === "Cancelled" ? "neutral" : "warn"}>{o.status}</Badge>
+                <Badge tone={o.status === "Paid" ? "good" : o.status === "Cancelled" ? "neutral" : "warn"}>{<Tx>{o.status}</Tx>}</Badge>
                 <div className="w-44">
                   {o.kind === "expense" || o.kind === "transfer" ? (
                     <LedgerRowActions

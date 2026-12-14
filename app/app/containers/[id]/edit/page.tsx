@@ -24,6 +24,7 @@ import { can } from "@/lib/rbac";
 import { requirePermission } from "@/lib/session";
 
 import { P, primeLocale, T } from "@/lib/server-t";
+import { Tx } from "@/components/app/tx";
 
 export async function generateMetadata({
   params,
@@ -241,7 +242,7 @@ export default async function ContainerEditPage({
                 <TableHead>{T("Customer")}</TableHead>
                 <TableHead className="hidden lg:table-cell">{T("Goods")}</TableHead>
                 <TableHead className="text-right">{T("Pkgs")}</TableHead>
-                <TableHead className="text-right">CBM</TableHead>
+                <TableHead className="text-right"><Tx>CBM</Tx></TableHead>
                 <TableHead className="hidden xl:table-cell">{T("Added")}</TableHead>
               </TableRow>
             </TableHeader>

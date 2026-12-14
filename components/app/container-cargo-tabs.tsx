@@ -258,7 +258,7 @@ export function ContainerCargoTabs({
               <option value="">{tx("All categories")}</option>
               {categories.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {<Tx>{c}</Tx>}
                 </option>
               ))}
             </NativeSelect>
@@ -270,15 +270,14 @@ export function ContainerCargoTabs({
             >
               {(Object.keys(SORTS) as Sort[]).map((key) => (
                 <option key={key} value={key}>
-                  Sort: {SORTS[key]}
+                  <Tx>Sort:</Tx> <Tx>{SORTS[key]}</Tx>
                 </option>
               ))}
             </NativeSelect>
           </div>
 
           <p className="tnum border-y px-4 py-2 text-xs text-muted-foreground">
-            {shown.length} of {cargo.length} consignment
-            {cargo.length === 1 ? "" : "s"}
+            {shown.length} <Tx>of</Tx> {cargo.length} <Tx>{cargo.length === 1 ? "consignment" : "consignments"}</Tx>
           </p>
 
           <Table>
@@ -434,7 +433,7 @@ function CargoTableRow({
           {row.reference}
           {row.damaged ? (
             <Badge tone="bad" className="ml-1.5 align-middle">
-              {row.conditionLabel}
+              {<Tx>{row.conditionLabel}</Tx>}
             </Badge>
           ) : null}
         </TableCell>
@@ -542,7 +541,7 @@ function CargoTableRow({
                       : "warn"
                 }
               >
-                {row.stateLabel}
+                {<Tx>{row.stateLabel}</Tx>}
               </Badge>
               </span>
               {row.priceTzsLabel ? (
@@ -552,7 +551,7 @@ function CargoTableRow({
               ) : null}
             </span>
           ) : (
-            <Badge tone="neutral">{row.stateLabel}</Badge>
+            <Badge tone="neutral">{<Tx>{row.stateLabel}</Tx>}</Badge>
           )}
         </TableCell>
         <TableCell>
@@ -675,7 +674,7 @@ function CargoTypeCell({
         {!current ? <option value="">{t(locale, "Choose a type…")}</option> : null}
         {list.map((type) => (
           <option key={type} value={type}>
-            {type}
+            {<Tx>{type}</Tx>}
           </option>
         ))}
       </NativeSelect>
