@@ -111,8 +111,9 @@ container carries on being booked in.
 **The warehouse never sees a price, except the rate book.** `CHINA_WAREHOUSE`
 has no `finance.view`, and the receiving screens carry no money at all. By the
 owner's decision (14 December 2026) Guangzhou may read the rate book
-(`rate.view`), never a consignment's value, a bill or a payment. Only Finance
-and the Manager change rates; the owner, Support and Guangzhou read them. The floor is asked to measure
+(`rate.view`), never a consignment's value, a bill or a payment. Finance, the
+Manager and the owner change rates; Support and Guangzhou read them. A rate the
+owner changes moves the open bills too, though the owner edits no single bill. The floor is asked to measure
 honestly, which is easier when measuring has no visible price attached.
 
 **Priced in USD, collected in TZS.** An invoice pins the `ExchangeRate` row it

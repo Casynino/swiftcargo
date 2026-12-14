@@ -669,9 +669,6 @@ const MANAGER: Permission[] = ALL.filter(
  * the two reasons read separately.
  */
 const ADMIN_LEAVES_TO_MANAGER: Permission[] = [
-  /* The rate book is changed by Finance and the Manager; the owner reads it. */
-  "rate.manage",
-  "customerRate.manage",
   "cargo.amendChina",
   "cargo.amendDar",
   "cargo.edit",

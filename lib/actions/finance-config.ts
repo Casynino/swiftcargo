@@ -8,7 +8,6 @@ import { formatRate } from "@/lib/currency";
 import { recordAudit, recordFieldChange } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { applyRateChange, planRateChange } from "@/lib/rate-apply";
-import { can } from "@/lib/rbac";
 import { authorize } from "@/lib/session";
 
 export type ActionState = {
@@ -561,8 +560,8 @@ export async function updateRate(
     }
   }
 
-  /* The bills still open for these goods follow a new figure. Changing a bill
-     already issued is its own authority, so without it only the book moves.
+  /* The bills still open for these goods follow a new figure — for whoever may
+     change the rate, the owner included, though not otherwise to edit a bill.
      The count and totals are shown first and confirmed by sending them back:
      if a bill was paid or raised in between, they no longer match and are
      shown again. */
@@ -579,8 +578,7 @@ export async function updateRate(
           next.rate
         )
       : [];
-  const mayMoveBills = can(actor.role, "invoice.discount");
-  if (moves.length > 0 && mayMoveBills) {
+  if (moves.length > 0) {
     const sum = (pick: (m: (typeof moves)[number]) => Prisma.Decimal) =>
       moves.reduce((total, m) => total.add(pick(m)), new Prisma.Decimal(0)).toFixed(2);
     const from = sum((m) => m.oldTotal);
@@ -655,19 +653,13 @@ export async function updateRate(
       tx
     );
 
-    if (mayMoveBills) {
-      await applyRateChange(tx, actor, moves, data.reason || "Rate book changed");
-    }
+    await applyRateChange(tx, actor, moves, data.reason || "Rate book changed");
   }, { timeout: 60_000 });
 
   revalidatePath("/rates");
   if (moves.length === 0) {
     revalidatePath("/app/finance/rates");
     return { ok: "Rate updated." };
-  }
-  if (!mayMoveBills) {
-    revalidatePath("/app/finance/rates");
-    return { ok: `Rate updated. ${moves.length} open bill(s) were not changed: Finance or the Manager changes a bill.` };
   }
   /* Totals move on containers, cargo pages and collections alike. */
   revalidatePath("/app", "layout");

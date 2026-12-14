@@ -68,15 +68,15 @@ describe("the warehouses are never shown a price", () => {
     });
   }
 
-  test("the rate book is changed by Finance and the Manager and by nobody else", () => {
-    for (const role of ["FINANCE", "MANAGER"] as Role[]) {
+  test("the rate book is changed by Finance, the Manager and the owner, and by nobody else", () => {
+    for (const role of ["FINANCE", "MANAGER", "ADMIN"] as Role[]) {
       assert.ok(can(role, "rate.manage") && can(role, "customerRate.manage"), role);
     }
-    for (const role of ["ADMIN", "CUSTOMER_SUPPORT", "CHINA_WAREHOUSE", "DAR_WAREHOUSE", "DEVELOPER", "CUSTOMER"] as Role[]) {
+    for (const role of ["CUSTOMER_SUPPORT", "CHINA_WAREHOUSE", "DAR_WAREHOUSE", "DEVELOPER", "CUSTOMER"] as Role[]) {
       assert.equal(can(role, "rate.manage"), false, role);
       assert.equal(can(role, "customerRate.manage"), false, role);
     }
-    for (const role of ["ADMIN", "CUSTOMER_SUPPORT", "CHINA_WAREHOUSE"] as Role[]) {
+    for (const role of ["CUSTOMER_SUPPORT", "CHINA_WAREHOUSE"] as Role[]) {
       assert.ok(can(role, "rate.view"), role);
     }
   });

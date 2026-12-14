@@ -146,7 +146,7 @@ export default async function RateBookPage() {
 
       {!mayPublish ? (
         <p className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-          You can read the rate book here. Finance and the Manager change it, so nothing on this page is editable for you.
+          You can read the rate book here. Finance, the Manager and the Admin change it, so nothing on this page is editable for you.
         </p>
       ) : null}
 
