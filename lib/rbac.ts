@@ -625,6 +625,17 @@ const DAILY_WORK: Permission[] = [
 ];
 
 /**
+ * THE MANAGER TAKES MONEY IN, AS SUPPORT DOES.
+ *
+ * By the owner's decision the manager is part of collecting: a customer pays
+ * for several consignments at once and the manager is the one in front of
+ * them. So the manager hands a payment up — one bill or many merged — and it
+ * waits for Finance exactly as Support's does. `payment.verify` is still not
+ * theirs: whoever takes the money is never the one who says it arrived.
+ */
+const MANAGER_COLLECTS: Permission[] = ["payment.submit"];
+
+/**
  * The manager runs the business; the owner owns it.
  *
  * Everything except the things that would let an operator rewrite the rules
@@ -650,7 +661,7 @@ const MANAGER: Permission[] = ALL.filter(
     p !== "fx.manage" &&
     p !== "warehouse.manage" &&
     p !== "container.delete" &&
-    !DAILY_WORK.includes(p)
+    (!DAILY_WORK.includes(p) || MANAGER_COLLECTS.includes(p))
 );
 
 /**

@@ -318,6 +318,7 @@ const MANAGER_SECTIONS: NavSection[] = [
       { label: "Profit", href: "/app/finance/reports", icon: "TrendingUp", permissions: ["profit.view"] },
       { label: "Reconcile", href: "/app/manager/reconciliation", icon: "Scale", permissions: ["record.reconcile"] },
       { label: "Ledger", href: "/app/finance/ledger", icon: "ArrowLeftRight", permissions: ["accounting.view"] },
+      { label: "Merge", href: "/app/finance/payments/new", icon: "Layers", permissions: ["payment.submit"] },
       { label: "Payment", href: "#record-payment", icon: "Banknote", permissions: ["payment.submit"] },
     ],
   },

@@ -150,7 +150,10 @@ consignment or CBM, closing or undoing a container's count, deleting cargo or a
 customer, assigning and closing cases); ADMIN keeps staff, settings, warehouses,
 website, exchange rate, audit and the expense and payroll sign-off. A page that
 only *shows* progress must be gated on a view permission, never on a desk's
-action. To do a desk's job, work as the person who holds it.
+action. To do a desk's job, work as the person who holds it. One exception, by
+the owner's decision (21 December 2026): the manager takes payments in as
+Support does — `payment.submit`, one bill or several merged — and they wait for
+Finance. Verifying stays Finance's alone.
 
 **The customer gate is `customerId` from the session.** Never an id from a URL,
 a form field or a request body. Changing a number in an address bar is the whole

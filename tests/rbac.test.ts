@@ -234,6 +234,16 @@ describe("the manager runs the business; the owner owns it", () => {
     "container.delete",
   ];
 
+  test("the manager takes a payment in as Support does, and never verifies one", () => {
+    /* The manager collects with the desks, so a merged payment is theirs to
+       hand up. It waits for Finance: the one who took the money is never the
+       one who says it arrived. The owner still only watches. */
+    assert.ok(can("MANAGER", "payment.submit"));
+    assert.equal(can("MANAGER", "payment.verify"), false);
+    assert.equal(can("MANAGER", "payment.record"), false);
+    assert.equal(can("ADMIN", "payment.submit"), false);
+  });
+
   for (const p of OWNER_ONLY) {
     test(`the manager does not hold ${p}`, () => {
       assert.equal(can("MANAGER", p), false);

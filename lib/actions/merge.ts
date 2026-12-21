@@ -41,10 +41,9 @@ const METHOD_FOR = {
  * money in CRDB by transfer, money in the tin as cash. Asking twice invites the
  * two answers to disagree.
  *
- * WHO TAKES IT DECIDES WHETHER IT COUNTS NOW. By the owner's decision, money
- * Finance (or the manager or owner) records is confirmed in the same press —
- * each slice VERIFIED with its own receipt. Support's recording is a claim and
- * waits for Finance.
+ * WHO TAKES IT DECIDES WHETHER IT COUNTS NOW. Money Finance records is
+ * confirmed in the same press — each slice VERIFIED with its own receipt.
+ * Support's recording, and the manager's, is a claim and waits for Finance.
  */
 export async function recordCombinedPayment(
   _prev: MergeState,
