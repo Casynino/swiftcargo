@@ -1,7 +1,9 @@
 import Image from "next/image";
+import { Download } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
+import { Button } from "@/components/ui/button";
 import { PrintButton } from "@/components/app/print-button";
 import { formatDate } from "@/lib/format";
 import { balanceOf, outstandingOf } from "@/lib/invoice-balance";
@@ -10,7 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
 import { SmartBack } from "@/components/app/smart-back";
 
-import { primeLocale } from "@/lib/server-t";
+import { T, primeLocale } from "@/lib/server-t";
 /* The filename is the title, so the saved PDF is already named for the person. */
 export async function generateMetadata({
   params,
@@ -110,7 +112,17 @@ export default async function CombinedBillPage({
 
       <div className="flex items-center justify-between print:hidden">
         <SmartBack fallbackHref={`/app/finance/payments/new/${customer.id}`} fallbackLabel={`${name}`} />
-        <PrintButton label="Download / print" />
+        <div className="flex gap-2">
+          {lines.length >= 2 ? (
+            <Button asChild variant="outline">
+              <a href={`/app/finance/payments/new/${customer.id}/bill/pdf`} download>
+                <Download />
+                {T("Download PDF")}
+              </a>
+            </Button>
+          ) : null}
+          <PrintButton label="Print" />
+        </div>
       </div>
 
       <article className="cb-sheet mx-auto overflow-hidden bg-white text-[#0b1b2b] shadow-raised ring-1 ring-black/5 print:shadow-none print:ring-0">
