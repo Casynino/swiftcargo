@@ -50,6 +50,9 @@ export type InvoicePdfInput = {
     code: string;
   };
   details: [string, string][];
+  /** The first column's heading. "Receipt" unless set: a combined bill names
+   * each row by its tracking number there instead. */
+  firstColumn?: string;
   items: {
     receiptNo: string;
     description: string;
@@ -60,10 +63,6 @@ export type InvoicePdfInput = {
     amount: string;
     /** A negative line — a discount or credit — printed in green as on screen. */
     credit: boolean;
-    /** Printed as a shaded header above this row — the consignment this and
-     * the rows after it, until the next one, belong to. A single invoice has
-     * only the one consignment and never sets it. */
-    group?: string | null;
     /** A storage fee, not a cargo line — printed smaller and in red so it
      * reads as a notice rather than competing with the goods above it. */
     storage?: boolean;
@@ -381,7 +380,7 @@ export function renderInvoicePdf(input: InvoicePdfInput): Uint8Array {
 
   // ---------------------------------------------------------------- charges
   const columns = [
-    { head: "Receipt", w: 50, right: false },
+    { head: input.firstColumn ?? "Receipt", w: 50, right: false },
     { head: "Description", w: 0, right: false },
     { head: "Packages", w: 52, right: true },
     { head: "Pieces", w: 42, right: true },
@@ -409,17 +408,6 @@ export function renderInvoicePdf(input: InvoicePdfInput): Uint8Array {
   tableHead();
 
   input.items.forEach((item, index) => {
-    if (item.group) {
-      const groupText = wrap(item.group, CONTENT - 16 - cellPad, 8, "bold");
-      const groupH = groupText.length * 11 + 10;
-      if (need(groupH + 30)) tableHead();
-      fill(PANEL);
-      doc.rect(MARGIN, y, CONTENT, groupH, "F");
-      fill(NAVY);
-      doc.rect(MARGIN, y, 3, groupH, "F");
-      lines(groupText, MARGIN + 14, y + 13, 11, 8, NAVY, "bold");
-      y += groupH + 2;
-    }
     const size = item.storage ? 7.3 : 8.5;
     const cells = [
       item.receiptNo,

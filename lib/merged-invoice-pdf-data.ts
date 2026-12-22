@@ -132,25 +132,20 @@ export async function loadMergedInvoicePdf(invoiceIds: string[]) {
       ["Bills covered", String(invoices.length)],
       ["Exchange rate", oneRate ? formatRate(oneRate) : "Varies by bill"],
     ],
-    /* Each bill keeps its own lines — pieces, packages, the rate it was priced
-       at — the same detail its own invoice prints, under a header naming the
-       consignment and what it came to. Collapsing them into one row per bill
-       is how a customer with several bills ends up confused about which
-       cargo a figure belongs to; this is the whole reason the combined bill
-       exists, so it has to answer that on its own, with nothing to open
-       alongside it. */
-    items: invoices.flatMap((invoice) => {
-      const cargo = invoice.cargo;
-      const groupLabel = `${cargo.reference}${cargo.description ? ` · ${cargo.description}` : ""} — ${money(invoice.total)} ${invoice.currency}`;
-      /* The consignment's own code is the group header, right above these
-         lines — repeating it in the Receipt column too just printed the same
-         code twice on every row. That column keeps its ordinary job: the
-         paper receipt number, same as a single invoice. */
-      return billLines(invoice).map((item, i) => ({
+    /* Each bill keeps its own lines — packages, pieces, the rate it was priced
+       at — the detail its own invoice prints, so nobody has to send the single
+       invoices as well. Two bills are two rows: the tracking number names the
+       row once, in the first column, and a bill's further lines (storage) sit
+       under it unnamed. A header bar per bill said the same name and the same
+       money a second time, and a customer read four things where they had
+       two. */
+    firstColumn: "Tracking",
+    items: invoices.flatMap((invoice) =>
+      billLines(invoice).map((item, i) => ({
         ...pdfLine(item, invoice.currency),
-        group: i === 0 ? groupLabel : null,
-      }));
-    }),
+        receiptNo: i === 0 ? invoice.cargo.reference : "",
+      }))
+    ),
     notes:
       [
         sameCurrency
@@ -184,7 +179,9 @@ export async function loadMergedInvoicePdf(invoiceIds: string[]) {
       vatLabel: null,
       vat: null,
       total: formatCurrency(totalTzs, "TZS"),
-      totalTzs: formatCurrency(totalTzs, "TZS"),
+      /* The total above is already in shillings; a second row would print the
+         same figure twice. */
+      totalTzs: null,
       paid: settled ? formatCurrency(totalTzs, "TZS") : paidSomething ? formatCurrency(totalTzs.sub(outstandingTzs), "TZS") : null,
     },
     due: {
