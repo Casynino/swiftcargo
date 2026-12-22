@@ -423,7 +423,9 @@ export function renderInvoicePdf(input: InvoicePdfInput): Uint8Array {
     const size = item.storage ? 7.3 : 8.5;
     const cells = [
       item.receiptNo,
-      latinLabel(item.description.toUpperCase(), "Goods").toUpperCase(),
+      /* A notice reads as a notice, not as a shout — a storage line keeps the
+         sentence case it was written in instead of the cargo rows' caps. */
+      item.storage ? latinLabel(item.description, "Goods") : latinLabel(item.description.toUpperCase(), "Goods").toUpperCase(),
       item.packages,
       item.pieces,
       item.quantity,
