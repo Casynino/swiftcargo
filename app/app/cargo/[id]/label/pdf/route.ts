@@ -63,7 +63,10 @@ export async function GET(
 
   return new NextResponse(Buffer.from(renderLabelsPdf(stickers)), {
     headers: {
-      "Content-Type": "application/pdf",
+      /* Not "application/pdf": a phone's own browser opens that type in its
+         built-in reader instead of saving it. A type with no reader of its
+         own is only ever saved; the name still ends in .pdf. */
+      "Content-Type": "application/octet-stream",
       "Content-Disposition": attachment(
         `Labels ${cargo.reference}${box ? ` box ${stickers[0].sequence}` : ""}`
       ),
