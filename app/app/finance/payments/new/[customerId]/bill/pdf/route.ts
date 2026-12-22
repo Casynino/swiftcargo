@@ -49,7 +49,12 @@ export async function GET(
 
   return new NextResponse(Buffer.from(pdf), {
     headers: {
-      "Content-Type": "application/pdf",
+      /* Not "application/pdf": a phone's own browser has a built-in reader for
+         that type and opens the file in it instead of saving it — the whole
+         point of a download button. A type with no reader of its own is never
+         opened, only saved; the name still ends in .pdf, so it still lands as
+         a PDF once it is. */
+      "Content-Type": "application/octet-stream",
       "Content-Disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(full)}`,
       "Cache-Control": "no-store",
     },
