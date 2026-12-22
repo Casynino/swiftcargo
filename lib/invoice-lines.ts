@@ -37,6 +37,25 @@ type BillLike = {
   cargo?: { reference?: string | null; description?: string | null } | null;
 };
 
+const money = (n: unknown, dp = 2) =>
+  Number(n ?? 0).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+
+/** A bill line as the PDF prints it — the single invoice's own row, and the
+ * row a combined bill prints for each consignment it covers, so the two
+ * never format a quantity or a rate differently. */
+export function pdfLine(item: LineLike, currency: string) {
+  return {
+    receiptNo: item.paperReceiptNo ?? "—",
+    description: item.description,
+    packages: item.packages === null || item.packages === undefined ? "—" : String(item.packages),
+    pieces: item.pieces === null || item.pieces === undefined ? "—" : String(item.pieces),
+    quantity: `${money(item.quantity, item.unit === "kg" ? 2 : item.unit === "CBM" ? 3 : 0)} ${item.unit ?? ""}`.trim(),
+    unitPrice: item.unit ? `${money(item.unitPrice)} / ${item.unit}` : money(item.unitPrice),
+    amount: `${money(item.amount)} ${currency}`,
+    credit: Number(item.amount) < 0,
+  };
+}
+
 export function billLines(invoice: BillLike): LineLike[] {
   if (invoice.items.length > 0) return invoice.items;
 

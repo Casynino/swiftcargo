@@ -12,7 +12,7 @@ import type { InvoicePdfInput, PdfTone } from "@/lib/invoice-pdf";
 import { accountsForInvoice } from "@/lib/invoice-accounts";
 import { prisma } from "@/lib/prisma";
 
-import { billLines } from "@/lib/invoice-lines";
+import { billLines, pdfLine } from "@/lib/invoice-lines";
 const money = (n: unknown, dp = 2) =>
   Number(n ?? 0).toLocaleString("en-US", {
     minimumFractionDigits: dp,
@@ -126,16 +126,7 @@ export async function loadInvoicePdf(key: string) {
       ["Exchange rate", invoice.fxRate ? `1 USD = ${money(invoice.fxRate, 0)} TZS` : "—"],
     ],
 
-    items: billLines(invoice).map((item) => ({
-      receiptNo: item.paperReceiptNo ?? "—",
-      description: item.description,
-      packages: item.packages === null ? "—" : String(item.packages),
-      pieces: item.pieces === null ? "—" : String(item.pieces),
-      quantity: `${money(item.quantity, item.unit === "kg" ? 2 : item.unit === "CBM" ? 3 : 0)} ${item.unit ?? ""}`.trim(),
-      unitPrice: item.unit ? `${money(item.unitPrice)} / ${item.unit}` : money(item.unitPrice),
-      amount: `${money(item.amount)} ${invoice.currency}`,
-      credit: Number(item.amount) < 0,
-    })),
+    items: billLines(invoice).map((item) => pdfLine(item, invoice.currency)),
     notes: invoice.notes || null,
 
     banks: accounts

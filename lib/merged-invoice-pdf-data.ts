@@ -2,9 +2,10 @@ import { Prisma } from "@prisma/client";
 
 import { accountsForInvoice } from "@/lib/invoice-accounts";
 import { invoiceLogo, termsAndStorage } from "@/lib/invoice-pdf-data";
+import { billLines, pdfLine } from "@/lib/invoice-lines";
 import type { InvoicePdfInput, PdfTone } from "@/lib/invoice-pdf";
 import { formatCurrency, formatRate } from "@/lib/currency";
-import { formatCbm, formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { balanceOf, invoiceRate } from "@/lib/invoice-balance";
 import { prisma } from "@/lib/prisma";
 
@@ -40,12 +41,11 @@ export async function loadMergedInvoicePdf(invoiceIds: string[]) {
             creditedAmount: true,
           },
         },
+        items: { orderBy: { createdAt: "asc" } },
         cargo: {
           select: {
             reference: true,
             description: true,
-            darReceiving: { select: { cbm: true } },
-            chinaReceiving: { select: { cbm: true } },
           },
         },
       },
@@ -132,19 +132,21 @@ export async function loadMergedInvoicePdf(invoiceIds: string[]) {
       ["Bills covered", String(invoices.length)],
       ["Exchange rate", oneRate ? formatRate(oneRate) : "Varies by bill"],
     ],
-    items: invoices.map((invoice) => {
+    /* Each bill keeps its own lines — pieces, packages, the rate it was priced
+       at — the same detail its own invoice prints, under a header naming the
+       consignment and what it came to. Collapsing them into one row per bill
+       is how a customer with several bills ends up confused about which
+       cargo a figure belongs to; this is the whole reason the combined bill
+       exists, so it has to answer that on its own, with nothing to open
+       alongside it. */
+    items: invoices.flatMap((invoice) => {
       const cargo = invoice.cargo;
-      const cbm = cargo.darReceiving?.cbm ?? cargo.chinaReceiving?.cbm ?? null;
-      return {
+      const groupLabel = `${cargo.reference}${cargo.description ? ` · ${cargo.description}` : ""} — ${money(invoice.total)} ${invoice.currency}`;
+      return billLines(invoice).map((item, i) => ({
+        ...pdfLine(item, invoice.currency),
         receiptNo: cargo.reference,
-        description: cargo.description,
-        packages: "—",
-        pieces: "—",
-        quantity: cbm ? formatCbm(cbm) : "—",
-        unitPrice: "—",
-        amount: `${money(invoice.total)} ${invoice.currency}`,
-        credit: false,
-      };
+        group: i === 0 ? groupLabel : null,
+      }));
     }),
     notes:
       [

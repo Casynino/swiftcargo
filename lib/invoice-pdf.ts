@@ -60,6 +60,10 @@ export type InvoicePdfInput = {
     amount: string;
     /** A negative line — a discount or credit — printed in green as on screen. */
     credit: boolean;
+    /** Printed as a shaded header above this row — the consignment this and
+     * the rows after it, until the next one, belong to. A single invoice has
+     * only the one consignment and never sets it. */
+    group?: string | null;
   }[];
   notes: string | null;
   banks: PaymentLine[];
@@ -402,6 +406,17 @@ export function renderInvoicePdf(input: InvoicePdfInput): Uint8Array {
   tableHead();
 
   input.items.forEach((item, index) => {
+    if (item.group) {
+      const groupText = wrap(item.group, CONTENT - 16 - cellPad, 8, "bold");
+      const groupH = groupText.length * 11 + 10;
+      if (need(groupH + 30)) tableHead();
+      fill(PANEL);
+      doc.rect(MARGIN, y, CONTENT, groupH, "F");
+      fill(NAVY);
+      doc.rect(MARGIN, y, 3, groupH, "F");
+      lines(groupText, MARGIN + 14, y + 13, 11, 8, NAVY, "bold");
+      y += groupH + 2;
+    }
     const cells = [
       item.receiptNo,
       latinLabel(item.description.toUpperCase(), "Goods").toUpperCase(),
