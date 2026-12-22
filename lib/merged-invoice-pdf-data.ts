@@ -142,9 +142,12 @@ export async function loadMergedInvoicePdf(invoiceIds: string[]) {
     items: invoices.flatMap((invoice) => {
       const cargo = invoice.cargo;
       const groupLabel = `${cargo.reference}${cargo.description ? ` · ${cargo.description}` : ""} — ${money(invoice.total)} ${invoice.currency}`;
+      /* The consignment's own code is the group header, right above these
+         lines — repeating it in the Receipt column too just printed the same
+         code twice on every row. That column keeps its ordinary job: the
+         paper receipt number, same as a single invoice. */
       return billLines(invoice).map((item, i) => ({
         ...pdfLine(item, invoice.currency),
-        receiptNo: cargo.reference,
         group: i === 0 ? groupLabel : null,
       }));
     }),
