@@ -198,6 +198,10 @@ export async function loadMergedInvoicePdf(invoiceIds: string[]) {
 
 function mergedFileName(references: string[], customerName: string) {
   const label = `${references.join("+")} ${customerName}`;
-  const ascii = label.replace(/[^\w\- ]+/g, "").trim();
+  /* The customer's name is already on the saved file — a clerk looking for it
+     later is looking for a name, not a bill number. The plain-ASCII copy
+     keeps the "+" as a dash instead of dropping it, so the bill numbers it
+     joins stay separate instead of running together. */
+  const ascii = label.replace(/\+/g, "-").replace(/[^\w\- ]+/g, "").trim();
   return { ascii: `${ascii}.pdf`, full: `${label.trim()}.pdf` };
 }
