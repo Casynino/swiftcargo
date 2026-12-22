@@ -53,6 +53,9 @@ export function pdfLine(item: LineLike, currency: string) {
     unitPrice: item.unit ? `${money(item.unitPrice)} / ${item.unit}` : money(item.unitPrice),
     amount: `${money(item.amount)} ${currency}`,
     credit: Number(item.amount) < 0,
+    /** A storage fee is a notice, not another piece of cargo — printed
+     * smaller than a goods line and in red rather than bold black. */
+    storage: item.category === "Storage",
   };
 }
 

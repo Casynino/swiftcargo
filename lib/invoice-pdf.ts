@@ -64,6 +64,9 @@ export type InvoicePdfInput = {
      * the rows after it, until the next one, belong to. A single invoice has
      * only the one consignment and never sets it. */
     group?: string | null;
+    /** A storage fee, not a cargo line — printed smaller and in red so it
+     * reads as a notice rather than competing with the goods above it. */
+    storage?: boolean;
   }[];
   notes: string | null;
   banks: PaymentLine[];
@@ -417,6 +420,7 @@ export function renderInvoicePdf(input: InvoicePdfInput): Uint8Array {
       lines(groupText, MARGIN + 14, y + 13, 11, 8, NAVY, "bold");
       y += groupH + 2;
     }
+    const size = item.storage ? 7.3 : 8.5;
     const cells = [
       item.receiptNo,
       latinLabel(item.description.toUpperCase(), "Goods").toUpperCase(),
@@ -425,7 +429,7 @@ export function renderInvoicePdf(input: InvoicePdfInput): Uint8Array {
       item.quantity,
       item.unitPrice,
       item.amount,
-    ].map((value, i) => wrap(value, columns[i].w - cellPad * 2, 8.5, i === 1 || i === 6 ? "bold" : "normal"));
+    ].map((value, i) => wrap(value, columns[i].w - cellPad * 2, size, i === 1 || i === 6 ? "bold" : "normal"));
     const rowH = Math.max(...cells.map((c) => c.length)) * 11 + 12;
 
     if (need(rowH)) tableHead();
@@ -436,8 +440,8 @@ export function renderInvoicePdf(input: InvoicePdfInput): Uint8Array {
     }
     cells.forEach((cell, i) => {
       const c = columns[i];
-      const colour: RGB = i === 0 ? MUTED : i === 6 && item.credit ? EMERALD_INK : INK;
-      font(8.5, i === 1 || i === 6 ? "bold" : "normal");
+      const colour: RGB = item.storage ? RED_INK : i === 0 ? MUTED : i === 6 && item.credit ? EMERALD_INK : INK;
+      font(size, i === 1 || i === 6 ? "bold" : "normal");
       ink(colour);
       cell.forEach((line, n) => {
         const x = c.right ? colX[i] + c.w - cellPad : colX[i] + cellPad;
