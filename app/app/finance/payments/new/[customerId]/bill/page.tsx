@@ -110,7 +110,7 @@ export default async function CombinedBillPage({
         }
       `}</style>
 
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <SmartBack fallbackHref={`/app/finance/payments/new/${customer.id}`} fallbackLabel={`${name}`} />
         <div className="flex gap-2">
           {lines.length >= 2 ? (
@@ -127,18 +127,18 @@ export default async function CombinedBillPage({
 
       <article className="cb-sheet mx-auto overflow-hidden bg-white text-[#0b1b2b] shadow-raised ring-1 ring-black/5 print:shadow-none print:ring-0">
         {/* ------------------------------------------------------ Letterhead */}
-        <header className="relative overflow-hidden bg-[#0b2742] px-8 py-6 text-white print:rounded-xl">
+        <header className="relative overflow-hidden bg-[#0b2742] px-5 py-5 text-white sm:px-8 sm:py-6 print:rounded-xl print:px-8 print:py-6">
           <div
             aria-hidden
             className="absolute inset-0 bg-[radial-gradient(ellipse_at_90%_-20%,rgba(79,201,240,0.35),transparent_60%),radial-gradient(ellipse_at_0%_130%,rgba(244,97,31,0.35),transparent_55%)]"
           />
-          <div className="relative flex items-center justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <span className="grid size-14 place-items-center rounded-2xl bg-white p-1">
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 print:flex-row print:items-center print:justify-between print:gap-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white p-1">
                 <Image src="/brand/swift-cargo.png" alt="" width={52} height={52} className="object-contain" />
               </span>
-              <div>
-                <p className="text-xl font-extrabold uppercase tracking-[0.12em]">{company?.name ?? "Swift Cargo"}</p>
+              <div className="min-w-0">
+                <p className="text-lg font-extrabold uppercase tracking-[0.12em] sm:text-xl print:text-xl">{company?.name ?? "Swift Cargo"}</p>
                 <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#ffb27d]">
                   {company?.tagline ?? "On time, every time"}
                 </p>
@@ -147,7 +147,7 @@ export default async function CombinedBillPage({
                 </p>
               </div>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right print:text-right">
               <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#9fd8f5]">Combined bill</p>
               <p className="text-[9px] uppercase tracking-[0.2em] text-white/60">Bill ya pamoja</p>
               <p className="tnum mt-1 text-2xl font-extrabold tracking-tight">{lines.length} consignments</p>
@@ -157,12 +157,12 @@ export default async function CombinedBillPage({
           <div className="relative mt-5 h-1 rounded-full bg-gradient-to-r from-[#f4611f] via-[#ffb27d] to-[#4fc9f0]" />
         </header>
 
-        <div className="px-8 py-6">
+        <div className="px-4 py-5 sm:px-8 sm:py-6 print:px-8 print:py-6">
           {/* ------------------------------------------ Who, and what to pay */}
-          <section className="grid grid-cols-[1fr_auto] items-stretch gap-6">
-            <div className="rounded-2xl border border-[#d6e2ee] bg-[#f5f9fc] p-5">
+          <section className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-[1fr_auto] sm:gap-6 print:grid-cols-[1fr_auto] print:gap-6">
+            <div className="min-w-0 rounded-2xl border border-[#d6e2ee] bg-[#f5f9fc] p-4 sm:p-5 print:p-5">
               <p className={label}>Bill to · Mteja</p>
-              <p className="mt-1 text-2xl font-extrabold uppercase leading-tight">{name}</p>
+              <p className="mt-1 break-words text-2xl font-extrabold uppercase leading-tight">{name}</p>
               <p className="tnum text-sm text-neutral-600">
                 {customer.code}
                 {customer.phone ? ` · ${customer.phone}` : ""}
@@ -171,7 +171,7 @@ export default async function CombinedBillPage({
                 Every open bill, each at the exchange rate fixed on it. Pay the total in one transfer.
               </p>
             </div>
-            <div className="flex w-[66mm] flex-col justify-center rounded-2xl bg-[#0b2742] p-5 text-white">
+            <div className="flex w-full flex-col justify-center rounded-2xl bg-[#0b2742] p-5 text-white sm:w-[66mm] print:w-[66mm]">
               <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#9fd8f5]">Total to pay · Jumla</p>
               <p className="tnum mt-1 whitespace-nowrap text-2xl font-extrabold tracking-tight">TZS {n(totalTzs, 0)}</p>
               <p className="tnum mt-0.5 text-sm text-white/75">≈ USD {n(totalUsd, 2)}</p>
@@ -179,7 +179,42 @@ export default async function CombinedBillPage({
           </section>
 
           {/* ------------------------------------------------ The bills */}
-          <section className="mt-5 overflow-hidden rounded-2xl border border-[#d6e2ee]">
+          {/* Seven columns do not fit a phone, and a table cut at the edge
+              loses the money columns — the reason the bill exists. There each
+              bill is its own block with its shillings in view; paper and wide
+              screens keep the table. */}
+          <section className="mt-5 overflow-hidden rounded-2xl border border-[#d6e2ee] text-[12px] sm:hidden print:hidden">
+            <p className="bg-[#0b2742] px-3.5 py-2 text-[8px] font-bold uppercase tracking-[0.16em] text-white">
+              Bills · Bili
+            </p>
+            {lines.map((l, idx) => (
+              <div key={l.i.id} className={`px-3.5 py-2.5 ${idx % 2 ? "bg-[#f5f9fc]" : ""}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="tnum font-bold">{l.i.cargo.reference}</p>
+                  <p className="tnum shrink-0 font-semibold">{l.tzs !== null ? `TZS ${n(l.tzs, 0)}` : "—"}</p>
+                </div>
+                <p className="break-words">{l.i.cargo.description}</p>
+                <p className="tnum mt-0.5 text-[11px] text-neutral-600">
+                  {[
+                    l.i.number,
+                    l.i.cargo.containerLines[0]?.container.reference ?? null,
+                    `USD ${n(l.usd, 2)}`,
+                    l.rate ? `@ ${n(l.rate, 0)}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join("  ·  ")}
+                </p>
+              </div>
+            ))}
+            <div className="border-t-2 border-[#0b2742] px-3.5 py-2 font-extrabold">
+              <p className="uppercase tracking-wide">Total · {lines.length} consignments</p>
+              <p className="tnum flex items-center justify-between gap-3">
+                <span>USD {n(totalUsd, 2)}</span>
+                <span>TZS {n(totalTzs, 0)}</span>
+              </p>
+            </div>
+          </section>
+          <section className="mt-5 hidden overflow-hidden rounded-2xl border border-[#d6e2ee] sm:block print:block">
             <table className="w-full text-[11px]">
               <thead className="bg-[#0b2742] text-white">
                 <tr className="text-[8px] uppercase tracking-[0.16em]">
@@ -221,7 +256,7 @@ export default async function CombinedBillPage({
           {payable.length > 0 ? (
             <section className="mt-5">
               <p className="text-sm font-extrabold uppercase tracking-wide">Pay into · Lipa kupitia</p>
-              <div className="mt-2 grid grid-cols-2 gap-2.5">
+              <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2 print:grid-cols-2">
                 {payable.map((b) => (
                   <div key={b.id} className="rounded-xl border border-[#d6e2ee] px-4 py-2.5">
                     <p className="flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase">
@@ -237,7 +272,7 @@ export default async function CombinedBillPage({
           ) : null}
 
           {/* --------------------------------------------- The terms */}
-          <section className="mt-5 grid grid-cols-2 gap-4 text-[10.5px] leading-relaxed">
+          <section className="mt-5 grid grid-cols-1 gap-3 text-[10.5px] leading-relaxed sm:grid-cols-2 sm:gap-4 print:grid-cols-2 print:gap-4">
             <div className="rounded-2xl bg-[#f5f9fc] p-4">
               <p className="font-extrabold uppercase tracking-wide text-[#0b2742]">One payment, every bill</p>
               <p className="mt-1 text-neutral-600">
@@ -255,7 +290,7 @@ export default async function CombinedBillPage({
           </section>
 
           {/* How to reach us, set out at the foot where a customer looks for it. */}
-          <footer className="mt-6 grid grid-cols-[1fr_auto] items-end gap-4 border-t border-[#d6e2ee] pt-3 text-[9.5px] leading-relaxed text-neutral-600">
+          <footer className="mt-6 grid grid-cols-1 items-end gap-2 border-t sm:grid-cols-[1fr_auto] sm:gap-4 print:grid-cols-[1fr_auto] print:gap-4 border-[#d6e2ee] pt-3 text-[9.5px] leading-relaxed text-neutral-600">
             <div>
               <p className="font-bold uppercase tracking-[0.16em] text-[#0b2742]">Contact us · Wasiliana nasi</p>
               {company?.darAddress ? <p>{company.darAddress}</p> : null}

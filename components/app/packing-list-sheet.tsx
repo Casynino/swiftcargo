@@ -3,6 +3,7 @@ import type { CompanySetting } from "@prisma/client";
 
 import { Download } from "lucide-react";
 
+import { FitSheet } from "@/components/app/fit-sheet";
 import { PrintButton } from "@/components/app/print-button";
 import { SmartBack } from "@/components/app/smart-back";
 import { Button } from "@/components/ui/button";
@@ -154,11 +155,12 @@ export function PackingListSheet({
           .pl-sheet { width: 210mm; padding: 10mm 10mm 12mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .pl-sheet thead { display: table-header-group; }
           .pl-sheet tr { break-inside: avoid; }
+          .fit-sheet { width: auto !important; zoom: 1 !important; }
           .update-pill { display: none !important; }
         }
       `}</style>
 
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <SmartBack fallbackHref={`/app/containers/${id}`} fallbackLabel={`${snap.container}`} />
         {/* Two buttons, two jobs: one gives a file, the other opens the
             printer. */}
@@ -173,6 +175,7 @@ export function PackingListSheet({
         </span>
       </div>
 
+      <FitSheet width={794}>
       <article className="pl-sheet mx-auto bg-white p-[10mm] text-[#0b1b2b] shadow-raised ring-1 ring-black/5 print:shadow-none print:ring-0">
         {/* ------------------------------------------------------ Letterhead */}
         <header className="flex items-start justify-between gap-4 border-b-[3px] border-[#0b2742] pb-3">
@@ -409,6 +412,7 @@ export function PackingListSheet({
           </footer>
         </section>
       </article>
+      </FitSheet>
     </div>
   );
 }

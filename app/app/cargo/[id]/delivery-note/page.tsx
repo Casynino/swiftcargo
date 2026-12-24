@@ -118,7 +118,7 @@ export default async function DeliveryNotePage({
         }
       `}</style>
 
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <SmartBack fallbackHref={`/app/cargo/${id}`} fallbackLabel={`${snap.cargoReference}`} />
         {/* Two buttons, two jobs: one gives a file, the other opens the
             printer. */}
@@ -135,18 +135,18 @@ export default async function DeliveryNotePage({
 
       <article className="dn-sheet mx-auto overflow-hidden bg-white text-[#0b1b2b] shadow-raised ring-1 ring-black/5 print:shadow-none print:ring-0">
         {/* ------------------------------------------------------ Letterhead */}
-        <header className="relative overflow-hidden bg-[#0b2742] px-8 py-6 text-white print:rounded-xl">
+        <header className="relative overflow-hidden bg-[#0b2742] px-5 py-5 text-white sm:px-8 sm:py-6 print:rounded-xl print:px-8 print:py-6">
           <div
             aria-hidden
             className="absolute inset-0 bg-[radial-gradient(ellipse_at_90%_-20%,rgba(79,201,240,0.35),transparent_60%),radial-gradient(ellipse_at_0%_130%,rgba(244,97,31,0.35),transparent_55%)]"
           />
-          <div className="relative flex items-center justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <span className="grid size-14 place-items-center rounded-2xl bg-white p-1">
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 print:flex-row print:items-center print:justify-between print:gap-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white p-1">
                 <Image src="/brand/swift-cargo.png" alt="" width={52} height={52} className="object-contain" />
               </span>
-              <div>
-                <p className="text-xl font-extrabold uppercase tracking-[0.12em]">{company?.name ?? "Swift Cargo"}</p>
+              <div className="min-w-0">
+                <p className="text-lg font-extrabold uppercase tracking-[0.12em] sm:text-xl print:text-xl">{company?.name ?? "Swift Cargo"}</p>
                 <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#ffb27d]">
                   {company?.tagline ?? "On time, every time"}
                 </p>
@@ -155,7 +155,7 @@ export default async function DeliveryNotePage({
                 </p>
               </div>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right print:text-right">
               <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#9fd8f5]">Delivery note</p>
               <p className="text-[9px] uppercase tracking-[0.2em] text-white/60">Hati ya kupokea mzigo · 收货单</p>
               <p className="tnum mt-1 text-2xl font-extrabold tracking-tight">{note.number}</p>
@@ -170,13 +170,13 @@ export default async function DeliveryNotePage({
           <div className="relative mt-5 h-1 rounded-full bg-gradient-to-r from-[#f4611f] via-[#ffb27d] to-[#4fc9f0]" />
         </header>
 
-        <div className="px-8 py-6">
+        <div className="px-4 py-5 sm:px-8 sm:py-6 print:px-8 print:py-6">
           {/* ------------------------------------------ Whose, and the code */}
-          <section className="grid grid-cols-[1fr_auto] items-stretch gap-6">
-            <div className="flex flex-col justify-between rounded-2xl border border-[#d6e2ee] bg-[#f5f9fc] p-5">
+          <section className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-[1fr_auto] sm:gap-6 print:grid-cols-[1fr_auto] print:gap-6">
+            <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#d6e2ee] bg-[#f5f9fc] p-4 sm:p-5 print:p-5">
               <div>
                 <p className={label}>Customer · Mteja · 客户</p>
-                <p className="mt-1 text-2xl font-extrabold uppercase leading-tight">{snap.sender.name}</p>
+                <p className="mt-1 break-words text-2xl font-extrabold uppercase leading-tight">{snap.sender.name}</p>
                 <p className="tnum text-sm text-neutral-600">
                   {snap.sender.code} · {snap.sender.phone}
                 </p>
@@ -202,14 +202,14 @@ export default async function DeliveryNotePage({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-full border border-emerald-400 bg-emerald-50 px-4 py-1.5 text-sm font-extrabold uppercase tracking-[0.08em] text-emerald-700">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 print:gap-3">
+                <span className="rounded-full border border-emerald-400 bg-emerald-50 px-3.5 py-1.5 text-xs sm:px-4 sm:text-sm print:px-4 print:text-sm font-extrabold uppercase tracking-[0.08em] text-emerald-700">
                   Received{" "}
                   <span className="font-medium normal-case tracking-normal opacity-80">
                     · {snap.condition.toLowerCase().replace("_", " ")} · Imepokelewa
                   </span>
                 </span>
-                <span className="rounded-full border border-[#d6e2ee] bg-white px-4 py-1.5 text-sm font-extrabold uppercase tracking-[0.08em] text-[#0b2742]">
+                <span className="rounded-full border border-[#d6e2ee] bg-white px-3.5 py-1.5 text-xs sm:px-4 sm:text-sm print:px-4 print:text-sm font-extrabold uppercase tracking-[0.08em] text-[#0b2742]">
                   Keep this note{" "}
                   <span className="font-medium normal-case tracking-normal text-neutral-500">
                     · Hifadhi hati hii
@@ -218,7 +218,7 @@ export default async function DeliveryNotePage({
               </div>
             </div>
             {qr ? (
-              <div className="flex w-[52mm] flex-col items-center justify-center rounded-2xl bg-[#0b2742] p-3 text-center text-white">
+              <div className="flex w-full flex-col items-center justify-center rounded-2xl bg-[#0b2742] p-4 text-center text-white sm:w-[52mm] sm:p-3 print:w-[52mm] print:p-3">
                 <span className="rounded-xl bg-white p-1.5">
                   <Image src={qr} alt="" width={170} height={170} unoptimized style={{ width: "40mm", height: "40mm" }} />
                 </span>
@@ -231,7 +231,7 @@ export default async function DeliveryNotePage({
           {/* ------------------------------------------------ The figures */}
           {/* The tracking number and the package count moved up into the card;
               what is left is the rest of the receipt. */}
-          <section className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-[#d6e2ee] bg-[#d6e2ee]">
+          <section className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#d6e2ee] bg-[#d6e2ee] sm:grid-cols-3 print:grid-cols-3">
             {[
               ["Received", formatDateTime(snap.receivedAt)],
               ["At", snap.warehouse],
@@ -242,7 +242,7 @@ export default async function DeliveryNotePage({
             ].map(([k, v]) => (
               <div key={k} className="bg-white px-4 py-3">
                 <p className={label}>{k}</p>
-                <p className="tnum mt-0.5 truncate text-sm font-bold">{v}</p>
+                <p className="tnum mt-0.5 break-words text-sm font-bold sm:truncate print:truncate">{v}</p>
               </div>
             ))}
           </section>
@@ -253,8 +253,55 @@ export default async function DeliveryNotePage({
           </p>
 
           {/* ------------------------------------------------ The lines */}
+          {/* Seven columns do not fit a phone, and a table cut at the edge
+              loses the volume and the weight. There the same lines sit one
+              under another; paper and wide screens keep the table. */}
           {snap.lines.length > 0 ? (
-            <section className="mt-3 overflow-hidden rounded-2xl border border-[#d6e2ee]">
+            <section className="mt-3 overflow-hidden rounded-2xl border border-[#d6e2ee] text-[12px] sm:hidden print:hidden">
+              <p className="bg-[#0b2742] px-3.5 py-2 text-[8px] font-bold uppercase tracking-[0.16em] text-white">
+                Lines · Mizigo
+              </p>
+              {snap.lines.map((l, i) => (
+                <div key={l.reference} className={`px-3.5 py-2.5 ${i % 2 ? "bg-[#f5f9fc]" : ""}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="tnum min-w-0 break-all font-semibold">{l.reference}</p>
+                    <p className="tnum shrink-0 font-bold">
+                      {l.quantity} × {l.type.charAt(0) + l.type.slice(1).toLowerCase()}
+                    </p>
+                  </div>
+                  <p>
+                    {l.description ?? "—"}
+                    {l.balerNumber ? <span className="text-neutral-500"> · Bale {l.balerNumber}</span> : null}
+                  </p>
+                  <p className="tnum mt-0.5 text-[11px] text-neutral-600">
+                    {[
+                      l.length && l.width && l.height
+                        ? `${l.length} × ${l.width} × ${l.height} ${l.unit.toLowerCase()}`
+                        : null,
+                      `${Number(l.cbm).toFixed(3)} CBM`,
+                      l.weightKg ? `${Number(l.weightKg).toFixed(2)} kg` : null,
+                    ]
+                      .filter(Boolean)
+                      .join("  ·  ")}
+                  </p>
+                </div>
+              ))}
+              <div className="tnum flex items-center justify-between gap-3 border-t-2 border-[#0b2742] px-3.5 py-2 font-extrabold">
+                <span className="uppercase tracking-wide">Total</span>
+                <span>
+                  {[
+                    `${snap.packagesCount} pkgs`,
+                    `${Number(snap.cbm).toFixed(3)} CBM`,
+                    snap.weightKg ? `${snap.weightKg} kg` : null,
+                  ]
+                    .filter(Boolean)
+                    .join("  ·  ")}
+                </span>
+              </div>
+            </section>
+          ) : null}
+          {snap.lines.length > 0 ? (
+            <section className="mt-3 hidden overflow-hidden rounded-2xl border border-[#d6e2ee] sm:block print:block">
               <table className="w-full text-[11px]">
                 <thead className="bg-[#0b2742] text-white">
                   <tr className="text-[8px] uppercase tracking-[0.16em]">
@@ -301,7 +348,7 @@ export default async function DeliveryNotePage({
           ) : null}
 
           {/* --------------------------------------------- The terms */}
-          <section className="mt-5 grid grid-cols-2 gap-4 text-[10.5px] leading-relaxed">
+          <section className="mt-5 grid grid-cols-1 gap-3 text-[10.5px] leading-relaxed sm:grid-cols-2 sm:gap-4 print:grid-cols-2 print:gap-4">
             <div className="rounded-2xl bg-[#f5f9fc] p-4">
               <p className="font-extrabold uppercase tracking-wide text-[#0b2742]">What we received</p>
               <p className="mt-1 text-neutral-600">
@@ -319,7 +366,7 @@ export default async function DeliveryNotePage({
           </section>
 
           {/* ------------------------------------------ Signatures */}
-          <section className="mt-8 grid grid-cols-2 gap-8">
+          <section className="mt-8 grid grid-cols-2 gap-4 sm:gap-8 print:gap-8">
             {[
               ["Delivered by · Aliyeleta", "Name and signature"],
               ["Received by · Aliyepokea", note.issuedBy?.name ? `Swift Cargo — ${note.issuedBy.name}` : "Swift Cargo"],
