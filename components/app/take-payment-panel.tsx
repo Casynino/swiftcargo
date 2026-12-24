@@ -101,7 +101,6 @@ export function TakePaymentPanel({
   const billRate = bill.rate ?? liveRate ?? "";
   const [rate, setRate] = useState(billRate);
   const [submitKey, setSubmitKey] = useState(() => crypto.randomUUID());
-  const [acceptOver, setAcceptOver] = useState(false);
   const [editingRate, setEditingRate] = useState(false);
   const [picked, setPicked] = useState<string[]>([bill.id, ...others.map((o) => o.id)]);
 
@@ -141,7 +140,6 @@ export function TakePaymentPanel({
   useEffect(() => {
     if (state.ok) {
       setSubmitKey(crypto.randomUUID());
-      setAcceptOver(false);
     }
   }, [state]);
 
@@ -304,31 +302,9 @@ export function TakePaymentPanel({
           </div>
 
           {over ? (
-            <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
-              <p>
-                <Tx>That is</Tx> {money(entered - target, currency)} <Tx>more than</Tx>{" "}
-                {mode === "one" ? bill.number : <Tx>{"the ticked bills"}</Tx>} <Tx>still owe.</Tx>
-              </p>
-              {mode === "one" ? (
-                <>
-                  <label className="flex items-center gap-2 text-xs">
-                    <input
-                      type="checkbox"
-                      name="allowOverpayment"
-                      checked={acceptOver}
-                      onChange={(e) => setAcceptOver(e.target.checked)}
-                      className="size-4"
-                    />
-                    {tx("Accept overpayment — the extra stays on the bill as a credit")}
-                  </label>
-                  {acceptOver ? (
-                    <Input name="overpaymentReason" required minLength={3} placeholder={tx("Why the extra is being accepted")} />
-                  ) : null}
-                </>
-              ) : (
-                <p className="text-xs text-muted-foreground">{tx("Tick another bill or correct the figure.")}</p>
-              )}
-            </div>
+            <p className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-sm font-semibold">
+              <Tx>Overpaid</Tx> {money(entered - target, currency)}
+            </p>
           ) : null}
 
           {rateNum || currency !== bill.currency ? (
@@ -517,7 +493,7 @@ export function TakePaymentPanel({
                 ? <Tx>{"Counted straight away, with a receipt."}</Tx>
                 : <Tx>{"Recorded now, counted once Finance verifies it."}</Tx>}
             </p>
-            <SubmitButton pendingLabel="Recording…" disabled={over && (mode === "many" || !acceptOver)}>
+            <SubmitButton pendingLabel="Recording…">
               {mode === "one" ? <Tx>{"Record payment"}</Tx> : <Tx>{"Record one payment"}</Tx>}
             </SubmitButton>
           </div>

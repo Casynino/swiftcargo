@@ -462,13 +462,11 @@ export function RecordPaymentForm({
   const [currency, setCurrency] = useState(shillings ? "TZS" : invoiceCurrency);
   const [amount, setAmount] = useState(shillings ? outstandingTzs! : outstanding);
   const [dated, setDated] = useState(false);
-  const [acceptOver, setAcceptOver] = useState(false);
   /* One key per payment, so a double press or a retry records it once. */
   const [submitKey, setSubmitKey] = useState(() => crypto.randomUUID());
   useEffect(() => {
     if (state.ok) {
       setSubmitKey(crypto.randomUUID());
-      setAcceptOver(false);
     }
   }, [state]);
 
@@ -543,24 +541,9 @@ export function RecordPaymentForm({
       </div>
 
       {over ? (
-        <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs">
-          <p>
-            <Tx>That is more than the bill still owes (</Tx>{currency} {owedHere.toLocaleString()}).
-          </p>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              name="allowOverpayment"
-              checked={acceptOver}
-              onChange={(e) => setAcceptOver(e.target.checked)}
-              className="size-4"
-            />
-            {tx("Accept overpayment — the extra stays on the bill as a credit")}
-          </label>
-          {acceptOver ? (
-            <Input name="overpaymentReason" required minLength={3} placeholder={tx("Why the extra is being accepted")} className="h-9" />
-          ) : null}
-        </div>
+        <p className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-sm font-semibold">
+          <Tx>Overpaid</Tx> {currency} {(Number(amount) - owedHere).toLocaleString()}
+        </p>
       ) : null}
 
       <div className="grid grid-cols-2 gap-3">
@@ -644,7 +627,7 @@ export function RecordPaymentForm({
       </p>
 
       <FormMessage error={state.error} ok={state.ok} />
-      <SubmitButton className="w-full" disabled={over && !acceptOver}>
+      <SubmitButton className="w-full">
         <Banknote />
         {canVerify ? <Tx>{"Record payment"}</Tx> : <Tx>{"Submit to Finance"}</Tx>}
       </SubmitButton>

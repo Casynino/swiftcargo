@@ -443,7 +443,7 @@ export async function InvoiceDocument({ id }: { id: string }) {
                 </p>
               ) : null}
               {balance.creditTzs && balance.creditTzs.greaterThan(0) ? (
-                <p className="tnum mt-0.5 text-xs text-white/75">In credit {formatCurrency(balance.creditTzs, "TZS")}</p>
+                <p className="tnum mt-0.5 text-xs text-white/75">Overpaid {formatCurrency(balance.creditTzs, "TZS")}</p>
               ) : null}
             </div>
           ) : null}

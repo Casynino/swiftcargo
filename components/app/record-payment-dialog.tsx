@@ -181,7 +181,6 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
   /* Minted when a bill is picked: pressing Record twice, or a retry on a bad
      line, is still one payment. */
   const [submitKey, setSubmitKey] = useState(newKey);
-  const [acceptOver, setAcceptOver] = useState(false);
   const [clearArmed, setClearArmed] = useState(false);
 
   /* Back to the list once it is recorded, with the result said at the top —
@@ -231,7 +230,6 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
     const shillings = bill.currency === "TZS" || Number(bill.rate) > 1;
     setTendered(shillings && bill.outstandingTzs !== null ? "TZS" : "USD");
     setSubmitKey(newKey());
-    setAcceptOver(false);
     setTyped(null);
     setTransport("");
     setTransportFrom("");
@@ -570,32 +568,16 @@ export function RecordPaymentDialog({ canClear = false }: { canClear?: boolean }
               </div>
             ) : null}
             {over ? (
-              <div className="mt-3 space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm">
-                <p>
-                  <Tx>That is</Tx> {money(cargo - owed, tendered)} <Tx>more than</Tx> {picked.number} <Tx>owes. If the
-                  transport is inside it, put the transport in its own box.</Tx>
-                </p>
-                <label className="flex items-center gap-2 text-xs">
-                  <input
-                    type="checkbox"
-                    name="allowOverpayment"
-                    checked={acceptOver}
-                    onChange={(e) => setAcceptOver(e.target.checked)}
-                    className="size-4"
-                  />
-                  {tx("Accept overpayment — the extra stays on the bill as a credit")}
-                </label>
-                {acceptOver ? (
-                  <Input name="overpaymentReason" required minLength={3} placeholder={tx("Why the extra is being accepted")} />
-                ) : null}
-              </div>
+              <p className="mt-3 rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-sm font-semibold">
+                <Tx>Overpaid</Tx> {money(cargo - owed, tendered)}
+              </p>
             ) : null}
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <FormMessage error={state.error} />
               <SubmitButton
                 className="ml-auto bg-success text-white hover:bg-success/90"
-                disabled={cargo <= 0 || (over && !acceptOver)}
+                disabled={cargo <= 0}
               >
                 <Tx>Record</Tx> {money(cargo + fare, tendered)}
               </SubmitButton>

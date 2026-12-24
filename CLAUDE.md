@@ -124,6 +124,12 @@ shillings. `lib/currency.ts` is the only place money changes currency (Decimal,
 rounded once: USD to the cent, TZS to the shilling). Never add a USD column to a
 TZS column. `npm test` covers the arithmetic.
 
+**More than the bill owes is taken, not refused.** By the owner's decision (25
+December 2026), as on the air side, a payment above what is owed is recorded
+whole — no tick, no reason asked. The payment carries "X more than was owed" in
+`overpaymentReason`, and every screen and bill says "Overpaid", never "credit".
+Nothing is held for the customer and nothing is carried to another bill.
+
 **An invoice keeps the accounts it was issued with.** Issuing writes the live
 collection accounts to `Invoice.paymentSnapshot`, and the invoice page and PDF
 print that copy (`lib/invoice-accounts.ts`). Only drafts and bills issued before

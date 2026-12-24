@@ -61,8 +61,6 @@ export async function recordCombinedPayment(
   const transport = Number(formData.get("transport") ?? 0);
   const accountId = String(formData.get("accountId") ?? "");
   const idempotencyKey = String(formData.get("idempotencyKey") ?? "").trim();
-  const allowOverpayment = formData.get("allowOverpayment") === "on";
-  const overpaymentReason = String(formData.get("overpaymentReason") ?? "").trim();
   const transportAccountId = String(formData.get("transportAccountId") ?? "");
   /* The day the money moved, when it is being recorded after the fact. Never a
      day in the future. */
@@ -148,19 +146,11 @@ export async function recordCombinedPayment(
   const { slices, left } = spread;
 
   if (slices.length === 0) return { error: "Those bills are already settled." };
-  /* More than the ticked bills owe is a figure somebody has mistyped, or money
-     for a bill they forgot to tick. Either way it is not quietly absorbed. */
+  /* More than the ticked bills owe is taken, not refused, as it is on a single
+     bill: the whole amount is recorded as it arrived, and the last bill's
+     payment says it was overpaid and by how much. Nothing is held as a credit
+     for the customer. */
   if (left.greaterThan(0)) {
-    if (!allowOverpayment) {
-      return {
-        error: `That is ${formatCurrency(left, currency)} more than the ticked bills owe. Tick the other bill, correct the figure, or accept it as an overpayment.`,
-      };
-    }
-    if (overpaymentReason.length < 3) {
-      return { error: "Say why more than the bills owe is being accepted." };
-    }
-    /* Knowingly taken: the excess sits on the newest bill as a credit, valued
-       at that bill's rate, and the reason goes on the payment and the audit. */
     const last = slices[slices.length - 1];
     last.amount = last.amount.add(left);
     last.baseCurrencyAmount = last.baseCurrencyAmount.add(
@@ -168,6 +158,9 @@ export async function recordCombinedPayment(
     );
   }
   const overpaid = left.greaterThan(0) ? left : null;
+  const overpaymentReason = overpaid
+    ? `${formatCurrency(overpaid, currency)} more than was owed`
+    : "";
 
   /*
     CLEARING WHAT IS LEFT SHORT.

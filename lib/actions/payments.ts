@@ -50,8 +50,6 @@ const paymentSchema = z.object({
   deliveryAdded: z.coerce.number().min(0).optional(),
   deliverySettledFrom: z.string().trim().optional(),
   idempotencyKey: z.string().trim().max(100).optional(),
-  allowOverpayment: z.boolean().optional(),
-  overpaymentReason: z.string().trim().optional(),
 });
 
 
@@ -79,8 +77,6 @@ export async function recordPayment(
     currency: formData.get("currency") || "TZS",
     method: formData.get("method") || "BANK_TRANSFER",
     idempotencyKey: formData.get("idempotencyKey") || undefined,
-    allowOverpayment: formData.get("allowOverpayment") === "on",
-    overpaymentReason: formData.get("overpaymentReason") || undefined,
     transactionRef: formData.get("transactionRef") || undefined,
     payerName: formData.get("payerName") || undefined,
     payerAccount: formData.get("payerAccount") || undefined,
@@ -146,20 +142,18 @@ export async function recordPayment(
   };
   const value = valuePayment(amount, data.currency, invoice.currency, rate);
 
-  /* More than the bill still owes is refused unless somebody says, on the
-     record, that they meant it. The excess becomes a credit on the bill. */
+  /* More than the bill still owes is taken, not refused. This asked for a
+     tick and a reason first, on the reasoning that overpaying is a typo; but a
+     customer who rounds a transfer up has paid, and the counter could not
+     record money it was holding. By the owner's decision the whole amount is
+     recorded as it arrived and the payment says it was overpaid, by how much.
+     Nothing is held as a credit for the customer, and revenue is read from
+     the bill, never from the payment, so the excess cannot reach it. */
   const takeable = stillTakeableTzs(invoice);
   const excess = takeable ? value.baseCurrencyAmount.sub(takeable) : new Prisma.Decimal(0);
-  if (excess.greaterThan(0)) {
-    if (!data.allowOverpayment) {
-      return {
-        error: `That is ${formatCurrency(excess, "TZS")} more than ${invoice.number} still owes (${formatCurrency(takeable, "TZS")}). Correct the amount, or tick "Accept overpayment" and give a reason.`,
-      };
-    }
-    if (!data.overpaymentReason || data.overpaymentReason.length < 3) {
-      return { error: "Say why more than the bill owes is being accepted." };
-    }
-  }
+  const overNote = excess.greaterThan(0)
+    ? `${formatCurrency(excess, "TZS")} more than was owed`
+    : null;
 
   const files = formData
     .getAll("proof")
@@ -189,7 +183,7 @@ export async function recordPayment(
         baseCurrencyAmount: value.baseCurrencyAmount,
         creditedAmount: value.creditedAmount,
         idempotencyKey: data.idempotencyKey || null,
-        overpaymentReason: excess.greaterThan(0) ? data.overpaymentReason! : null,
+        overpaymentReason: overNote,
         method: data.method,
         transactionRef: data.transactionRef || null,
         payerName: data.payerName || null,
@@ -251,7 +245,7 @@ export async function recordPayment(
       rateOverridden: Boolean(override),
       baseCurrencyAmount: value.baseCurrencyAmount.toString(),
       overpaidBy: excess.greaterThan(0) ? excess.toString() : null,
-      overpaymentReason: excess.greaterThan(0) ? data.overpaymentReason : null,
+      overpaymentReason: overNote,
     },
   });
 

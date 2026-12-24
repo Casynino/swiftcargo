@@ -913,25 +913,14 @@ describe("one bill settled in two currencies, at the counter", () => {
         "and a receipt the customer can hold"
       );
 
-      /* TZS 9,500 is fifty more than the bill has left. Refused until somebody
-         says, on the record, that they meant it. */
-      const over = await paymentActions.recordPayment(
-        {},
-        form({ invoiceId, amount: "9500", currency: "TZS", method: "MOBILE_MONEY" })
-      );
-      assert.ok(over.error, "overpayment refused");
-      assert.match(over.error!, /more than/);
-      assert.equal(
-        await prisma.payment.count({ where: { invoiceId } }),
-        1,
-        "and nothing was written by the refusal"
-      );
-
+      /* TZS 9,500 is fifty more than the bill has left. By the owner's
+         decision it is taken as it arrived, with no tick and no reason asked:
+         the whole amount is recorded and the payment says it was overpaid. */
       const shillings = await paymentActions.recordPayment(
         {},
         form({
           invoiceId,
-          amount: "9450",
+          amount: "9500",
           currency: "TZS",
           method: "MOBILE_MONEY",
           transactionRef: "MPESA-TEST-1",
@@ -942,7 +931,8 @@ describe("one bill settled in two currencies, at the counter", () => {
       const tzs = await prisma.payment.findFirstOrThrow({
         where: { invoiceId, currency: "TZS" },
       });
-      assert.equal(tzs.baseCurrencyAmount?.toString(), "9450");
+      assert.equal(tzs.baseCurrencyAmount?.toString(), "9500", "what arrived, not what was owed");
+      assert.match(tzs.overpaymentReason ?? "", /50 more than was owed/, "and it is named as overpaid");
       assert.equal(tzs.method, "MOBILE_MONEY");
       assert.equal(tzs.transactionRef, "MPESA-TEST-1");
       assert.equal(tzs.notes, "Second half, at the counter");
@@ -954,9 +944,9 @@ describe("one bill settled in two currencies, at the counter", () => {
         include: { payments: true },
       });
       const balance = balanceLib.balanceOf(done);
-      assert.equal(balance.paidTzs?.toString(), "36450");
+      assert.equal(balance.paidTzs?.toString(), "36500");
       assert.equal(balance.outstandingTzs?.toString(), "0");
-      assert.equal(balance.creditTzs?.toString(), "0", "nothing over");
+      assert.equal(balance.creditTzs?.toString(), "50", "the fifty over is shown, not hidden");
       assert.equal(done.status, "PAID");
       assert.equal(
         done.payments.filter((p) => p.status === "VERIFIED").length,
@@ -977,8 +967,8 @@ describe("one bill settled in two currencies, at the counter", () => {
       assert.ok(reversed.ok, reversed.error);
       assert.equal(
         (await owing(invoiceId)).outstandingTzs?.toString(),
-        "27000",
-        "the balance goes back up by exactly what was taken back"
+        "26950",
+        "the balance goes back up by what was taken back, less the fifty over"
       );
       const withdrawn = await prisma.pickupNote.findUniqueOrThrow({
         where: { cargoId: cargo.id },

@@ -170,7 +170,7 @@ export async function loadInvoicePdf(key: string) {
           sub: inTzs ? `${formatCurrency(balance.outstanding, "USD")} · ${formatRate(balance.rate)}` : null,
           credit:
             balance.creditTzs && balance.creditTzs.greaterThan(0)
-              ? `In credit ${formatCurrency(balance.creditTzs, "TZS")}`
+              ? `Overpaid ${formatCurrency(balance.creditTzs, "TZS")}`
               : null,
         }
       : null,

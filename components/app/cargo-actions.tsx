@@ -145,7 +145,6 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
   const [transportFrom, setTransportFrom] = useState("");
   const [accountId, setAccountId] = useState("");
   const [dated, setDated] = useState(false);
-  const [acceptOver, setAcceptOver] = useState(false);
   const [clearArmed, setClearArmed] = useState(false);
   const [dialog, setDialog] = useState<"discount" | "rate" | "fx" | null>(null);
 
@@ -154,7 +153,6 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
       setKey(crypto.randomUUID());
       setTyped(null);
       setTransport("");
-      setAcceptOver(false);
     }
   }, [state]);
 
@@ -371,17 +369,9 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
             ) : null}
 
             {over ? (
-              <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs">
-                <p>
-                  <Tx>That is</Tx> {fmt(cargo - owed, currency)} <Tx>more than</Tx> {bill.number} <Tx>owes. If the transport is inside it,
-                  put the transport in its own box.</Tx>
-                </p>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" name="allowOverpayment" checked={acceptOver} onChange={(e) => setAcceptOver(e.target.checked)} className="size-4" />
-                  {tx("Accept overpayment — the extra stays on the bill as a credit")}
-                </label>
-                {acceptOver ? <Input name="overpaymentReason" required minLength={3} placeholder={tx("Why the extra is being accepted")} className="h-9" /> : null}
-              </div>
+              <p className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-sm font-semibold">
+                <Tx>Overpaid</Tx> {fmt(cargo - owed, currency)}
+              </p>
             ) : cargo > 0 && cargo < owed ? (
               <ShortfallNotice
                 gapTzs={
@@ -441,7 +431,7 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
                 recorded, and every later change keeps its own time. */}
             <FormMessage error={state.error} ok={state.ok} />
             <div className="flex flex-wrap items-center gap-2">
-              <SubmitButton size="sm" pendingLabel={tx("Recording…")} disabled={cargo <= 0 || (over && !acceptOver)}>
+              <SubmitButton size="sm" pendingLabel={tx("Recording…")} disabled={cargo <= 0}>
                 {props.canDecide ? <Tx>{"Confirm payment"}</Tx> : <Tx>{"Submit to Finance"}</Tx>}
               </SubmitButton>
               {props.canDecide ? (

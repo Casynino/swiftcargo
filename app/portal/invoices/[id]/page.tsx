@@ -185,7 +185,7 @@ export default async function PortalInvoicePage({
               <dd className="text-right">{formatCurrency(balance.paidTzs, "TZS")}</dd>
               {balance.creditTzs?.greaterThan(0) ? (
                 <>
-                  <dt className="text-muted-foreground">In credit</dt>
+                  <dt className="text-muted-foreground">Overpaid</dt>
                   <dd className="text-right">{formatCurrency(balance.creditTzs, "TZS")}</dd>
                 </>
               ) : null}

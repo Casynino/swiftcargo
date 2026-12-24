@@ -211,7 +211,7 @@ export default async function LedgerEntryPage({ params }: { params: Promise<{ id
           { label: "Goods", value: p.invoice.cargo.description ?? dash },
           { label: "Money reached", value: p.account ? `${p.account.bankName} (${p.account.currency})` : dash },
           { label: "Paid on", value: when(p.paidAt) },
-          { label: "Overpayment accepted because", value: p.overpaymentReason ?? dash },
+          { label: "Overpaid", value: p.overpaymentReason ?? dash },
           {
             label: "Shortfall the desk agreed to clear",
             value: p.clearShortfallTzs ? formatCurrency(p.clearShortfallTzs, "TZS") : dash,

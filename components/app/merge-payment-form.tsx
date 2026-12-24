@@ -162,14 +162,9 @@ export function MergePaymentForm({
   /* Agreeing to clear one figure is not agreeing to clear the next: any change
      to the amount or the ticks takes the agreement back. */
   const [clearArmed, setClearArmed] = useState(false);
-  /* The same holds for taking more than the bills owe: agreed for one figure,
-     asked again for the next. */
-  const [acceptOver, setAcceptOver] = useState(false);
   useEffect(() => {
     setClearArmed(false);
-    setAcceptOver(false);
   }, [cargo, pay, picked]);
-  const tx = useT();
   const over = gap > (pay === "TZS" ? 0 : 0.001);
 
   /* One rate across every bill is worth saying as a figure; several are said
@@ -680,30 +675,13 @@ export function MergePaymentForm({
             </dl>
           ) : null}
 
-          {/* More than the bills owe is usually a mistyped figure or a bill left
-              unticked, so it is never taken silently — but a customer who
-              rounds up has still paid, and the desk can say so here as it can
-              on a single bill: a tick and a reason, and the extra sits on the
-              newest bill as a credit. */}
+          {/* More than is owed is taken as it arrived and named for what it is.
+              There is nothing to decide here, so nothing to tick: the whole
+              amount is recorded and nothing is held as credit. */}
           {ticked.length > 0 && over ? (
-            <div className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-              <p>
-                <Tx>That is</Tx> {money(gap)} <Tx>more than the ticked bills owe. Tick the other bill, or correct the figure.</Tx>
-              </p>
-              <label className="flex cursor-pointer items-center gap-2">
-                <input
-                  type="checkbox"
-                  name="allowOverpayment"
-                  checked={acceptOver}
-                  onChange={(e) => setAcceptOver(e.target.checked)}
-                  className="size-4 shrink-0"
-                />
-                {tx("Accept overpayment — the extra stays on the bill as a credit")}
-              </label>
-              {acceptOver ? (
-                <Input name="overpaymentReason" required minLength={3} placeholder={tx("Why the extra is being accepted")} className="h-10" />
-              ) : null}
-            </div>
+            <p className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-sm font-semibold">
+              <Tx>Overpaid</Tx> {money(gap)}
+            </p>
           ) : null}
           {ticked.length > 0 && cargo > 0 && gap < -(pay === "TZS" ? 0 : 0.001) ? (
             <ShortfallNotice
@@ -722,7 +700,7 @@ export function MergePaymentForm({
 
         <SubmitButton
           className="h-11 w-full"
-          disabled={ticked.length === 0 || cargo <= 0 || (over && !acceptOver)}
+          disabled={ticked.length === 0 || cargo <= 0}
         >
           <Banknote className="mr-2 size-4" />
           {<Tx>{label}</Tx>}
