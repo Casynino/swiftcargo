@@ -126,7 +126,7 @@ export default async function PickupNotePage({
 
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <SmartBack fallbackHref="/app/finance/pickup-notes" fallbackLabel="All pickup notes" />
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <WhatsAppButton
             cargoId={note.cargoId}
             phone={whatsappNumber(note.customer.phone)}
@@ -152,18 +152,18 @@ export default async function PickupNotePage({
 
       <article className="pn-sheet mx-auto overflow-hidden bg-white text-[#0b1b2b] shadow-raised ring-1 ring-black/5 print:shadow-none print:ring-0">
         {/* ------------------------------------------------------ Letterhead */}
-        <header className="relative overflow-hidden bg-[#0b2742] px-8 py-6 text-white print:rounded-xl">
+        <header className="relative overflow-hidden bg-[#0b2742] px-5 py-5 text-white sm:px-8 sm:py-6 print:rounded-xl print:px-8 print:py-6">
           <div
             aria-hidden
             className="absolute inset-0 bg-[radial-gradient(ellipse_at_90%_-20%,rgba(79,201,240,0.35),transparent_60%),radial-gradient(ellipse_at_0%_130%,rgba(244,97,31,0.35),transparent_55%)]"
           />
-          <div className="relative flex items-center justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <span className="grid size-14 place-items-center rounded-2xl bg-white p-1">
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 print:flex-row print:items-center print:justify-between print:gap-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white p-1">
                 <Image src="/brand/swift-cargo.png" alt="" width={52} height={52} className="object-contain" />
               </span>
-              <div>
-                <p className="text-xl font-extrabold uppercase tracking-[0.12em]">{company?.name ?? "Swift Cargo"}</p>
+              <div className="min-w-0">
+                <p className="text-lg font-extrabold uppercase tracking-[0.12em] sm:text-xl print:text-xl">{company?.name ?? "Swift Cargo"}</p>
                 <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#ffb27d]">
                   {company?.tagline ?? "On time, every time"}
                 </p>
@@ -173,7 +173,7 @@ export default async function PickupNotePage({
                 </p>
               </div>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right print:text-right">
               <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#9fd8f5]">Pickup note</p>
               <p className="text-[9px] uppercase tracking-[0.2em] text-white/60">Hati ya kuchukua mzigo</p>
               <p className="tnum mt-1 text-2xl font-extrabold tracking-tight">{note.noteNumber}</p>
@@ -183,9 +183,12 @@ export default async function PickupNotePage({
           <div className="relative mt-5 h-1 rounded-full bg-gradient-to-r from-[#f4611f] via-[#ffb27d] to-[#4fc9f0]" />
         </header>
 
-        <div className="px-8 py-6">
+        <div className="px-4 py-5 sm:px-8 sm:py-6 print:px-8 print:py-6">
           {/* ------------------------------------------ Who, and the code */}
-          <section className="grid grid-cols-[1fr_auto] items-stretch gap-6">
+          {/* Side by side on paper and on a wide screen. On a phone the two
+              cannot share a row — the code is a fixed 52mm and took the width
+              the name needed — so the code sits under the card, full width. */}
+          <section className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-[1fr_auto] sm:gap-6 print:grid-cols-[1fr_auto] print:gap-6">
             {/*
               THE CARD IS AS TALL AS THE CODE BESIDE IT, SO IT CARRIES ITS OWN
               WEIGHT.
@@ -197,10 +200,10 @@ export default async function PickupNotePage({
               here out of the strip below, and the stamp sits under them
               rather than floating.
             */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#d6e2ee] bg-[#f5f9fc] p-5">
+            <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#d6e2ee] bg-[#f5f9fc] p-4 sm:p-5 print:p-5">
               <div>
                 <p className={label}>Collect by · Anayechukua</p>
-                <p className="mt-1 text-2xl font-extrabold uppercase leading-tight">{note.customer.fullName}</p>
+                <p className="mt-1 break-words text-2xl font-extrabold uppercase leading-tight">{note.customer.fullName}</p>
                 <p className="tnum text-sm text-neutral-600">
                   {note.customer.code} · {note.customer.phone}
                 </p>
@@ -220,14 +223,14 @@ export default async function PickupNotePage({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <span className={`rounded-full border px-4 py-1.5 text-sm font-extrabold uppercase tracking-[0.08em] ${stamp.tone}`}>
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 print:gap-3">
+                <span className={`rounded-full border px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-[0.08em] sm:px-4 sm:text-sm print:px-4 print:text-sm ${stamp.tone}`}>
                   {stamp.text}{" "}
                   <span className="font-medium normal-case tracking-normal opacity-80">
                     · {stamp.sw}
                   </span>
                 </span>
-                <span className="rounded-full border border-[#d6e2ee] bg-white px-4 py-1.5 text-sm font-extrabold uppercase tracking-[0.08em] text-[#0b2742]">
+                <span className="rounded-full border border-[#d6e2ee] bg-white px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-[0.08em] text-[#0b2742] sm:px-4 sm:text-sm print:px-4 print:text-sm">
                   Bring photo ID{" "}
                   <span className="font-medium normal-case tracking-normal text-neutral-500">
                     · Leta kitambulisho
@@ -235,7 +238,7 @@ export default async function PickupNotePage({
                 </span>
               </div>
             </div>
-            <div className="flex w-[52mm] flex-col items-center justify-center rounded-2xl bg-[#0b2742] p-3 text-center text-white">
+            <div className="flex w-full flex-col items-center justify-center rounded-2xl bg-[#0b2742] p-4 text-center text-white sm:w-[52mm] sm:p-3 print:w-[52mm] print:p-3">
               <span className="rounded-xl bg-white p-1.5">
                 <Image src={qr} alt="" width={170} height={170} unoptimized style={{ width: "40mm", height: "40mm" }} />
               </span>
@@ -248,7 +251,7 @@ export default async function PickupNotePage({
           {/* The rest of the facts, in one band. The goods run the width of
               the sheet because a description truncated to a third of a column
               is the one line a customer disputes. */}
-          <section className="mt-5 grid grid-cols-4 gap-px overflow-hidden rounded-2xl border border-[#d6e2ee] bg-[#d6e2ee]">
+          <section className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#d6e2ee] bg-[#d6e2ee] sm:grid-cols-4 print:grid-cols-4">
             {[
               ["Container", container?.reference ?? "—"],
               [note.onCredit ? "Paid so far" : "Settled", formatMoney(note.amountPaid, note.currency)],
@@ -257,7 +260,7 @@ export default async function PickupNotePage({
             ].map(([k, v]) => (
               <div key={k} className="bg-white px-4 py-3">
                 <p className={label}>{k}</p>
-                <p className="tnum mt-0.5 truncate text-sm font-bold">{v}</p>
+                <p className="tnum mt-0.5 break-words text-sm font-bold sm:truncate print:truncate">{v}</p>
               </div>
             ))}
           </section>
@@ -272,11 +275,11 @@ export default async function PickupNotePage({
           {/* ---------------------------------- Every box, checked out */}
           {boxes.length > 0 ? (
             <section className="mt-5">
-              <div className="flex items-end justify-between">
+              <div className="flex flex-wrap items-end justify-between gap-x-3">
                 <p className="text-sm font-extrabold uppercase tracking-wide">Boxes · Mizigo</p>
                 <p className="text-[10px] text-neutral-500">Each box is scanned as it is handed over</p>
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 rounded-2xl border border-[#d6e2ee] p-4 sm:grid-cols-3">
+              <div className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 rounded-2xl border border-[#d6e2ee] p-4 sm:grid-cols-3 print:grid-cols-3">
                 {boxes.map((box) => (
                   <div key={box.id} className="flex items-center gap-2 border-b border-dashed border-[#e3eaf1] py-1 text-[11px]">
                     <span
@@ -297,7 +300,7 @@ export default async function PickupNotePage({
           ) : null}
 
           {/* --------------------------------------------- The terms */}
-          <section className="mt-5 grid grid-cols-2 gap-4 text-[10.5px] leading-relaxed">
+          <section className="mt-5 grid grid-cols-1 gap-3 text-[10.5px] leading-relaxed sm:grid-cols-2 sm:gap-4 print:grid-cols-2 print:gap-4">
             <div className="rounded-2xl bg-[#f5f9fc] p-4">
               <p className="font-extrabold uppercase tracking-wide text-[#0b2742]">This note releases the cargo above</p>
               <p className="mt-1 text-neutral-600">
@@ -315,7 +318,7 @@ export default async function PickupNotePage({
           </section>
 
           {/* ------------------------------------------ Signatures */}
-          <section className="mt-8 grid grid-cols-2 gap-8">
+          <section className="mt-8 grid grid-cols-2 gap-4 sm:gap-8 print:gap-8">
             {[
               ["Collected by · Aliyechukua", "Name, ID number and signature"],
               ["Released by · Aliyekabidhi", note.issuedBy?.name ? `Note issued by ${note.issuedBy.name}` : "Name and signature"],
@@ -328,7 +331,7 @@ export default async function PickupNotePage({
             ))}
           </section>
 
-          <footer className="mt-6 flex items-center justify-between border-t border-[#d6e2ee] pt-3 text-[9px] text-neutral-500">
+          <footer className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#d6e2ee] pt-3 text-[9px] text-neutral-500">
             <span>{company?.email ?? ""}{company?.altPhone ? ` · ${company.altPhone}` : ""}</span>
             <span className="font-bold uppercase tracking-[0.2em] text-[#0b2742]">{company?.name ?? "Swift Cargo"}</span>
           </footer>

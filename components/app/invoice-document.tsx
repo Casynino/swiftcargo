@@ -146,13 +146,17 @@ export async function InvoiceDocument({ id }: { id: string }) {
           aria-hidden
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_90%_-20%,rgba(79,201,240,0.35),transparent_60%),radial-gradient(ellipse_at_0%_130%,rgba(244,97,31,0.35),transparent_55%)]"
         />
-        <div className="relative flex items-center justify-between gap-6">
+        {/* One row on paper and on a wide screen. A phone has no room for the
+            letterhead and the number side by side — the address was squeezed
+            to a word a line with the number printed over it — so there the
+            number sits under the letterhead. */}
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 print:flex-row print:items-center print:justify-between print:gap-6">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white p-1">
               <Image src="/brand/swift-cargo.png" alt={company?.name ?? "Swift Cargo"} width={52} height={52} className="object-contain" priority />
             </span>
             <address className="min-w-0 not-italic">
-              <p className="text-xl font-extrabold uppercase tracking-[0.12em]">{company?.name ?? "Swift Cargo"}</p>
+              <p className="text-lg font-extrabold uppercase tracking-[0.12em] sm:text-xl print:text-xl">{company?.name ?? "Swift Cargo"}</p>
               <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#ffb27d]">
                 {company?.tagline ?? "On time, every time"}
               </p>
@@ -164,7 +168,7 @@ export async function InvoiceDocument({ id }: { id: string }) {
               ) : null}
             </address>
           </div>
-          <div className="shrink-0 text-right">
+          <div className="sm:shrink-0 sm:text-right print:shrink-0 print:text-right">
             <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#9fd8f5]">Invoice</p>
             <p className="text-[9px] uppercase tracking-[0.2em] text-white/60">Bili</p>
             <p className="tnum mt-1 text-2xl font-extrabold tracking-tight">{invoice.number}</p>
@@ -216,7 +220,69 @@ export async function InvoiceDocument({ id }: { id: string }) {
 
       {/* ---------------------------------------------------------- charges */}
       <section className="px-6 pt-4 sm:px-10 print:px-[10mm]">
-        <div className="relative overflow-x-auto rounded-2xl border border-[#d6e2ee]">
+        {/* On a phone the seven columns do not fit, and a table that scrolls
+            sideways hides the amount — the one figure the customer opened the
+            bill for. The same lines, one under another, each with its amount
+            in view. Paper and wide screens keep the table below. */}
+        <div className="overflow-hidden rounded-2xl border border-[#d6e2ee] sm:hidden print:hidden">
+          <p className="bg-[#0b2742] px-3.5 py-2 text-[9px] font-bold uppercase tracking-[0.16em] text-white">
+            Cargo · Mzigo
+          </p>
+          {billLines(invoice).map((item) => {
+            const negative = Number(item.amount) < 0;
+            const [goods, category] = item.description.split(" — ");
+            const freight = item.unit === "CBM" || item.unit === "kg";
+            const facts = [
+              item.packages != null ? `${item.packages} pkgs` : null,
+              item.pieces != null ? `${item.pieces} pcs` : null,
+              `${money(item.quantity, item.unit === "kg" ? 2 : item.unit === "CBM" ? 3 : 0)} ${item.unit ?? ""}`.trim(),
+              `${money(item.unitPrice)}${item.unit ? ` / ${item.unit}` : ""}`,
+            ].filter(Boolean);
+            return (
+              <div key={item.id} className="border-t border-neutral-200 px-3.5 py-2.5 text-sm first:border-t-0 even:bg-neutral-50/70">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    {freight ? (
+                      <p className="tnum text-xs text-neutral-500">
+                        <span className="font-semibold text-neutral-900">{invoice.cargo.reference}</span>
+                        {` · Rct ${item.paperReceiptNo ?? "—"}`}
+                      </p>
+                    ) : null}
+                    <p className="break-words font-semibold uppercase">{goods}</p>
+                    {category || item.category ? (
+                      <p className="text-xs text-neutral-500">
+                        {category ?? item.category}
+                        {freight && invoice.cargo.shippingMark ? ` · Mark ${invoice.cargo.shippingMark}` : ""}
+                      </p>
+                    ) : null}
+                  </div>
+                  <p className={`tnum shrink-0 text-right font-semibold ${negative ? "text-emerald-700" : ""}`}>
+                    {money(item.amount)} {invoice.currency}
+                  </p>
+                </div>
+                <p className="tnum mt-1 text-xs text-neutral-600">{facts.join("  ·  ")}</p>
+              </div>
+            );
+          })}
+          {(() => {
+            const freight = invoice.items.filter((i) => i.unit === "CBM");
+            if (freight.length < 1) return null;
+            const cbm = freight.reduce((sum, i) => sum + Number(i.quantity), 0);
+            const pkgs = freight.reduce((sum, i) => sum + (i.packages ?? 0), 0);
+            const pcs = freight.reduce((sum, i) => sum + (i.pieces ?? 0), 0);
+            return (
+              <div className="border-t-2 border-navy-700 bg-navy-700/5 px-3.5 py-2 text-sm font-semibold">
+                <p className="text-xs uppercase tracking-wide">
+                  Cargo total · {freight.length} line{freight.length === 1 ? "" : "s"}
+                </p>
+                <p className="tnum">
+                  {[pkgs ? `${pkgs} pkgs` : null, pcs ? `${pcs} pcs` : null, `${money(cbm, 3)} CBM`].filter(Boolean).join("  ·  ")}
+                </p>
+              </div>
+            );
+          })()}
+        </div>
+        <div className="relative hidden overflow-x-auto rounded-2xl border border-[#d6e2ee] sm:block print:block">
           <table className="w-full min-w-[560px] border-collapse text-sm">
             <thead>
               <tr className="bg-[#0b2742] text-left text-white">
@@ -433,7 +499,7 @@ export async function InvoiceDocument({ id }: { id: string }) {
         ) : null}
 
         {/* How to reach us, at the foot where a customer looks for it. */}
-        <div className="grid grid-cols-[1fr_auto] items-end gap-4 border-t border-neutral-200 pt-3 text-[10px] leading-relaxed text-neutral-600">
+        <div className="grid grid-cols-1 items-end gap-2 border-t border-neutral-200 pt-3 text-[10px] leading-relaxed text-neutral-600 sm:grid-cols-[1fr_auto] sm:gap-4 print:grid-cols-[1fr_auto] print:gap-4">
           <div>
             <p className="font-bold uppercase tracking-[0.16em] text-[#0b2742]">Contact us · Wasiliana nasi</p>
             {addressLines.length > 0 ? <p>{addressLines.join(", ")}</p> : null}
@@ -447,7 +513,7 @@ export async function InvoiceDocument({ id }: { id: string }) {
               </p>
             ) : null}
           </div>
-          <div className="text-right">
+          <div className="sm:text-right print:text-right">
             <p className="font-bold uppercase tracking-[0.2em] text-[#0b2742]">{company?.name ?? "Swift Cargo"}</p>
             <p className="text-[9px] font-semibold uppercase tracking-widest text-[#f4611f]">{company?.tagline ?? "On time, every time"}</p>
           </div>
