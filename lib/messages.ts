@@ -584,6 +584,16 @@ export function composeCreditReminder(credit: {
   customerName: string;
   reference: string;
   description?: string | null;
+  /** What the warehouse counted, as the arrival letter shows it. */
+  shippingMark?: string | null;
+  packages?: number | null;
+  pieces?: number | null;
+  weightKg?: string | null;
+  cbm?: string | null;
+  /** The day the goods were let go on credit. */
+  releasedAt?: Date | null;
+  /** "TZS 1,000,000" — the whole bill, late charges included. */
+  totalLabel?: string | null;
   /** "TZS 500,000" — what has landed so far. */
   paidLabel: string;
   /** "TZS 500,000" — what the bills still owe today, late charges included. */
@@ -614,8 +624,24 @@ export function composeCreditReminder(credit: {
         : `Tunakukumbusha kuhusu salio la mzigo wako uliouchukua kwa mkopo.` +
           (due ? ` Tafadhali kamilisha malipo kabla ya au ifikapo ${due}.` : "");
 
-  const lines: string[] = ["*MAELEZO YA MALIPO*", `• Tracking: ${credit.reference}`];
-  if (credit.description) lines.push(`• Bidhaa: ${credit.description}`);
+  /* The same two blocks the arrival letter has, in the same order: what the
+     goods are, then the money. The cargo block is the one every other letter
+     uses, so a customer reads the same lines they were sent when it landed. */
+  const released = day(credit.releasedAt);
+  const cargo =
+    cargoBlock({
+      customerName: credit.customerName,
+      reference: credit.reference,
+      description: credit.description,
+      cbm: credit.cbm,
+      packages: credit.packages,
+      pieces: credit.pieces,
+      weightKg: credit.weightKg,
+      shippingMark: credit.shippingMark,
+    }) + (released ? `\n• Umetolewa kwa mkopo: ${released}` : "");
+
+  const lines: string[] = ["*MAELEZO YA MALIPO*"];
+  if (credit.totalLabel) lines.push(`• Jumla ya bili: ${credit.totalLabel}`);
   lines.push(`• Umeshalipa: ${credit.paidLabel}`);
   if (credit.lateAddedLabel) {
     lines.push(`• Ada ya kuchelewa iliyoongezwa: ${credit.lateAddedLabel}`);
@@ -639,6 +665,7 @@ export function composeCreditReminder(credit: {
     `*${COMPANY.name.toUpperCase()}*\n\n` +
     `Habari ${name}!\n\n` +
     `${sentence}\n\n` +
+    `${cargo}\n\n` +
     lines.join("\n") +
     terms +
     `\n\n*Angalia invoice na njia za malipo:*\n${link}`

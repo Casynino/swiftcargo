@@ -34,6 +34,12 @@ export type CreditRow = {
   cargoId: string;
   cargoReference: string;
   goods: string | null;
+  /** What the warehouse counted, Dar's figures first — for the reminder letter. */
+  shippingMark: string | null;
+  packages: number | null;
+  pieces: number | null;
+  weightKg: string | null;
+  cbm: string | null;
   container: string | null;
   invoices: { id: string; number: string }[];
   /** The bill on the cargo still owing first, for Record Payment. */
@@ -84,6 +90,9 @@ export async function creditBook() {
           id: true,
           reference: true,
           description: true,
+          shippingMark: true,
+          darReceiving: { select: { packagesCount: true, piecesCount: true, weightKg: true, cbm: true } },
+          chinaReceiving: { select: { packagesCount: true, piecesCount: true, weightKg: true, cbm: true } },
           containerLines: {
             take: 1,
             orderBy: { createdAt: "desc" },
@@ -148,6 +157,11 @@ export async function creditBook() {
       cargoId: note.cargo.id,
       cargoReference: note.cargo.reference,
       goods: note.cargo.description,
+      shippingMark: note.cargo.shippingMark,
+      packages: note.cargo.darReceiving?.packagesCount ?? note.cargo.chinaReceiving?.packagesCount ?? null,
+      pieces: note.cargo.darReceiving?.piecesCount ?? note.cargo.chinaReceiving?.piecesCount ?? null,
+      weightKg: (note.cargo.darReceiving?.weightKg ?? note.cargo.chinaReceiving?.weightKg)?.toString() ?? null,
+      cbm: (note.cargo.darReceiving?.cbm ?? note.cargo.chinaReceiving?.cbm)?.toString() ?? null,
       container: note.cargo.containerLines[0]?.container.reference ?? null,
       invoices: live.map((i) => ({ id: i.id, number: i.number })),
       collectInvoiceId,
