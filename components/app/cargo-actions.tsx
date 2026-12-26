@@ -7,9 +7,9 @@ import {
   Ban,
   CalendarClock,
   CalendarDays,
+  Download,
   FileText,
   Paperclip,
-  Printer,
   QrCode,
   Scale,
   Tag,
@@ -31,7 +31,6 @@ import { GenerateInvoiceButton } from "@/components/app/finance-forms";
 import { FormMessage } from "@/components/app/form-message";
 import { ShortfallNotice } from "@/components/app/shortfall-notice";
 import { SubmitButton } from "@/components/app/submit-button";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -593,26 +592,41 @@ function BillPanel({
   }
   const confirmed = bill.status !== "DRAFT";
   return (
-    <div className="px-4 py-3.5">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
       <p className="flex items-center gap-2 text-sm font-medium">
         <FileText className="size-4 text-brand" />
         {tx("The bill (invoice)")}
       </p>
-      <div className="mt-2.5 flex flex-wrap gap-2">
-        {confirmed ? (
-          <Button asChild size="sm" className="px-2.5">
-            <a href={`/app/finance/invoices/${bill.id}/pdf`} download>
-              {tx("Download")}
-            </a>
-          </Button>
-        ) : null}
-        <Button asChild size="sm" variant="outline" className="gap-1.5 px-2.5">
-          <Link href={`/app/finance/invoices/${bill.id}`}>
-            <FileText className="size-3.5" />
-            {tx("Open invoice")}
-          </Link>
-        </Button>
-      </div>
+      <DocLinks
+        pdf={confirmed ? `/app/finance/invoices/${bill.id}/pdf` : null}
+        open={`/app/finance/invoices/${bill.id}`}
+        openLabel={tx("Open")}
+      />
+    </div>
+  );
+}
+
+/**
+ * A document's two links, kept quiet beside its title: save the PDF straight
+ * to the phone, or open the page (where it prints). They are the same size
+ * and weight on the bill and the pickup note so neither row shouts over the
+ * payment form above them.
+ */
+function DocLinks({ pdf, open, openLabel }: { pdf: string | null; open: string; openLabel: string }) {
+  const tx = useT();
+  const link =
+    "inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors hover:bg-secondary";
+  return (
+    <div className="flex items-center gap-1.5">
+      {pdf ? (
+        <a href={pdf} download className={link}>
+          <Download className="size-3.5 text-brand" />
+          {tx("Download")}
+        </a>
+      ) : null}
+      <Link href={open} className={link}>
+        {openLabel}
+      </Link>
     </div>
   );
 }
@@ -624,33 +638,25 @@ function PickupPanel(props: Props & { settled: boolean }) {
 
   if (note && note.status !== "CANCELLED") {
     return (
-      <div className="px-4 py-3.5">
-        <p className="flex items-center gap-2 text-sm font-medium">
-          <QrCode className="size-4 text-success" />
-          <Tx>Pickup note</Tx> {note.number}
-        </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+      <div className="px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <QrCode className="size-4 text-success" />
+            <Tx>Pickup note</Tx> {note.number}
+          </p>
+          <DocLinks
+            pdf={`/app/finance/pickup-notes/${note.id}/pdf`}
+            open={`/app/finance/pickup-notes/${note.id}`}
+            openLabel={tx("Open")}
+          />
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
           {note.status === "USED"
             ? <Tx>{"Used — cargo collected."}</Tx>
             : note.onCredit
               ? <Tx>{"Released on credit — the customer can collect; the bill is still owed."}</Tx>
               : <Tx>{"Active — the customer can collect."}</Tx>}
         </p>
-        <div className="mt-2.5 flex flex-wrap gap-2">
-          {/* Saved straight to the phone, as the bill above is: the desk
-              sends it on without opening the note first. */}
-          <Button asChild size="sm" className="px-2.5">
-            <a href={`/app/finance/pickup-notes/${note.id}/pdf`} download>
-              {tx("Download")}
-            </a>
-          </Button>
-          <Button asChild size="sm" variant="outline">
-            <Link href={`/app/finance/pickup-notes/${note.id}`}>
-              <Printer />
-              <Tx>Open & print</Tx>
-            </Link>
-          </Button>
-        </div>
       </div>
     );
   }
