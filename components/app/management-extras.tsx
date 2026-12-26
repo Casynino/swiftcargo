@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import { Anchor, BadgePercent, Boxes, CalendarClock, UserCog, Users, Warehouse } from "lucide-react";
 
@@ -266,7 +267,7 @@ export function ManagementCompanyExtras({ o, locale }: { o: ManagerOverview; loc
             <Users className="size-4 text-brand" />
             <h2 className="font-semibold">{tr("Customers")}</h2>
           </div>
-          <p className="tnum mt-3 text-3xl font-bold">{customers.total.toLocaleString()}</p>
+          <Fit className="tnum mt-3 text-3xl font-bold">{customers.total.toLocaleString()}</Fit>
           <p className="text-xs text-muted-foreground">{tr("on the books")}</p>
           <dl className="mt-3 divide-y">
             {[

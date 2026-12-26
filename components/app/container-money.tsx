@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 
 import { ConfirmPricesBanner } from "@/components/app/price-list";
@@ -631,9 +632,9 @@ export async function ContainerMoney({
               <dt className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
                 <Tx>{cell.label}</Tx>
               </dt>
-              <dd className={cn("tnum mt-1 text-xl font-semibold", cell.tone)}>
+              <Fit as="dd" className={cn("tnum mt-1 text-xl font-semibold", cell.tone)}>
                 {cell.value}
-              </dd>
+              </Fit>
               {cell.sub ? (
                 <p className="tnum mt-0.5 text-xs text-muted-foreground">
                   <Tx>{cell.sub}</Tx>

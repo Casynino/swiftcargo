@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import { Fragment } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -328,9 +329,9 @@ export default async function LedgerPage({
             <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
               {t(locale, cell.k)}
             </dt>
-            <dd className={cn("tnum mt-1 whitespace-nowrap text-2xl font-bold leading-tight", cell.tone)}>
+            <Fit as="dd" text={String(cell.v)} className={cn("tnum mt-1 text-2xl font-bold leading-tight", cell.tone)}>
               {<Tx>{cell.v}</Tx>}
-            </dd>
+            </Fit>
             <p className="mt-0.5 text-[11px] text-muted-foreground"><Tx>{cell.hint}</Tx></p>
           </div>
         ))}

@@ -71,9 +71,9 @@ export default async function StatementPage({
     </section>
   );
   const Line = ({ l, m, bold }: { l: string; m: Money | string; bold?: boolean }) => (
-    <div className={`flex justify-between py-1 text-sm ${bold ? "border-t border-black font-bold" : ""}`}>
-      <span>{l}</span>
-      <span className="tabular-nums">{typeof m === "string" ? m : v(m)}</span>
+    <div className={`flex justify-between gap-3 py-1 text-sm ${bold ? "border-t border-black font-bold" : ""}`}>
+      <span className="min-w-0">{l}</span>
+      <span className="shrink-0 whitespace-nowrap tabular-nums">{typeof m === "string" ? m : v(m)}</span>
     </div>
   );
 

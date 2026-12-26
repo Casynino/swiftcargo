@@ -122,7 +122,7 @@ export function ContainerProfitTable({
       </ul>
 
       <div className="hidden max-h-[270px] overflow-auto md:block">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm [&_td.tnum]:whitespace-nowrap">
           <thead className="sticky top-0 z-10 bg-card">
             <tr className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
               <th className="px-5 py-2 font-medium">{t(locale, "Container")}</th>

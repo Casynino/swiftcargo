@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import * as Icons from "lucide-react";
 
@@ -102,9 +103,9 @@ export function MoneyTile({
           ) : null}
         </div>
 
-        <p data-tile-value className={cn("tnum mt-3 text-[26px] font-semibold leading-none tracking-tight", VALUE[tone])}>
+        <Fit data-tile-value className={cn("tnum mt-3 text-[26px] font-semibold leading-none tracking-tight", VALUE[tone])}>
           {value}
-        </p>
+        </Fit>
 
         {secondary ? (
           <p data-tile-hint className="tnum mt-3 inline-flex items-center gap-2 rounded-md bg-foreground/[0.05] px-2.5 py-1.5 text-xs">

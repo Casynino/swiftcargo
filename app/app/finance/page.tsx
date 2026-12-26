@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -410,18 +411,14 @@ export default async function FinanceHubPage() {
               key={cell.k}
               className={cn("min-w-0 bg-card bg-gradient-to-b to-transparent px-4 py-4", cell.wash)}
             >
-              <dt className="truncate text-[11px] uppercase tracking-wide text-muted-foreground">
+              <dt className="text-[11px] uppercase leading-snug tracking-wide text-muted-foreground sm:truncate">
                 {<Tx>{cell.k}</Tx>}
               </dt>
-              <dd
-                className={cn(
-                  "tnum mt-1 break-words font-bold leading-tight sm:whitespace-nowrap",
-                  cell.v.length > 16 ? "text-base sm:text-lg" : "text-xl sm:text-2xl",
-                  cell.tone
-                )}
-              >
+              {/* One line, whatever the figure: the type shrinks to the cell
+                  rather than breaking a last digit onto a line of its own. */}
+              <Fit as="dd" text={String(cell.v)} className={cn("tnum mt-1 text-base font-bold leading-tight sm:text-2xl", cell.tone)}>
                 {<Tx>{cell.v}</Tx>}
-              </dd>
+              </Fit>
               <p className="mt-0.5 text-[11px] text-muted-foreground"><Tx>{cell.sub}</Tx></p>
             </div>
           ))}
@@ -524,7 +521,7 @@ export default async function FinanceHubPage() {
               <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
                 <Tx>{cell.label}</Tx>
               </p>
-              <p className={cn("tnum mt-0.5 text-xl font-bold", cell.tone)}>{cell.value}</p>
+              <Fit className={cn("tnum mt-0.5 text-xl font-bold", cell.tone)}>{cell.value}</Fit>
               <p className="text-[11px] text-muted-foreground"><Tx>{cell.hint}</Tx></p>
             </Link>
           ))}

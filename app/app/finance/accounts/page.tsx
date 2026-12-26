@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -143,9 +144,9 @@ export default async function AccountsPage() {
           <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
             {T("Across every account")}
           </p>
-          <p className="tnum mt-1 text-3xl font-semibold">
+          <Fit className="tnum mt-1 text-3xl font-semibold">
             {formatMoney(grandUsd, "USD")}
-          </p>
+          </Fit>
           <p className="mt-1 text-xs text-muted-foreground">
             <Tx>Read at today&rsquo;s rate ·</Tx> {positions.length} <Tx>{positions.length === 1 ? "accounts" : "accounts"}</Tx><Tx>, one currency each</Tx>
           </p>
@@ -161,7 +162,7 @@ export default async function AccountsPage() {
           ].map(([label, value]) => (
             <div key={String(label)}>
               <p className="text-[11px] text-muted-foreground">{<Tx>{label}</Tx>}</p>
-              <p className="tnum mt-0.5 text-xl font-semibold">{value}</p>
+              <Fit className="tnum mt-0.5 text-xl font-semibold">{value}</Fit>
             </div>
           ))}
         </div>
@@ -215,14 +216,14 @@ export default async function AccountsPage() {
                     <Tx>{kind.label}</Tx>
                     {account.branch ? ` · ${account.branch}` : ""}
                   </p>
-                  <p
+                  <Fit
                     className={cn(
                       "tnum mt-3 text-2xl font-semibold",
                       account.balance < 0 && "text-destructive"
                     )}
                   >
                     {formatMoney(account.balance, account.currency)}
-                  </p>
+                  </Fit>
                   {usd !== null ? (
                     <p className="tnum mt-0.5 text-xs text-muted-foreground">
                       {formatMoney(usd, "USD")}
@@ -253,15 +254,15 @@ export default async function AccountsPage() {
                     </span>
                   ) : (
                     <>
-                      <span className="flex items-center gap-3">
+                      <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {account.in > 0 ? (
-                          <span className="tnum flex items-center gap-1 text-success">
+                          <span className="tnum flex items-center gap-1 whitespace-nowrap text-success">
                             <ArrowDownLeft className="size-3" />
                             {formatMoney(account.in, account.currency)}
                           </span>
                         ) : null}
                         {account.out > 0 ? (
-                          <span className="tnum flex items-center gap-1 text-destructive">
+                          <span className="tnum flex items-center gap-1 whitespace-nowrap text-destructive">
                             <ArrowUpRight className="size-3" />
                             {formatMoney(account.out, account.currency)}
                           </span>

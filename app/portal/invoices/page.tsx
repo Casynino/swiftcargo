@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -43,9 +44,9 @@ export default async function PortalInvoicesPage() {
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
             Total outstanding
           </p>
-          <p className="tnum mt-0.5 text-xl font-semibold">
+          <Fit className="tnum mt-0.5 text-xl font-semibold">
             {total.primary}
-          </p>
+          </Fit>
           {total.equivalent ? (
             <p className="tnum text-xs text-muted-foreground">{total.equivalent}</p>
           ) : null}

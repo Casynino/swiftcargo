@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Banknote, Clock3, Package, Search, Warehouse } from "lucide-react";
@@ -239,7 +240,7 @@ export default async function IncomePage({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{T("Income received")}</p>
-            <p className="mt-2 text-3xl font-bold tnum">{tsh(total)}</p>
+            <Fit className="mt-2 text-3xl font-bold tnum">{tsh(total)}</Fit>
             <p className="mt-1 text-xs text-muted-foreground">
               {counted.length} {counted.length === 1 ? T("payment") : T("payments")} · {T("reversed ones taken off")}
             </p>
@@ -271,7 +272,7 @@ export default async function IncomePage({
               <tile.Icon className="size-4 text-muted-foreground" />
               <p className="text-xs font-medium text-muted-foreground">{T(tile.label)}</p>
             </div>
-            <p className="mt-1.5 text-xl font-bold tnum">{tile.value}</p>
+            <Fit className="mt-1.5 text-xl font-bold tnum">{tile.value}</Fit>
             <p className="mt-0.5 text-[11px] text-muted-foreground">{T(tile.hint)}</p>
           </div>
         ))}
@@ -395,7 +396,7 @@ export default async function IncomePage({
             <Clock3 className="size-4 text-warning" />
             {T("To collect")}
           </p>
-          <p className="mt-2 text-2xl font-bold tnum">{tsh(collectTotal - onCredit)}</p>
+          <Fit className="mt-2 text-2xl font-bold tnum">{tsh(collectTotal - onCredit)}</Fit>
           <p className="text-xs text-muted-foreground">{T("Billed and not paid")}</p>
           {onCredit > 0 ? (
             <p className="mt-2 text-sm">

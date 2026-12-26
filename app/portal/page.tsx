@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -252,7 +253,7 @@ export default async function PortalPage() {
               {summary.owed.owes ? (
                 <>
                   <p className="text-xs text-muted-foreground">{t(locale, "Outstanding")}</p>
-                  <p className="tnum mt-0.5 text-2xl font-bold text-warning">{summary.owed.primary}</p>
+                  <Fit className="tnum mt-0.5 text-2xl font-bold text-warning">{summary.owed.primary}</Fit>
                   {summary.owed.equivalent ? (
                     <p className="tnum text-xs text-muted-foreground">{summary.owed.equivalent}</p>
                   ) : null}
@@ -418,16 +419,16 @@ function Stat({
         <Icon className="size-3.5 shrink-0" />
         <span className="truncate">{label}</span>
       </p>
-      <p
+      <Fit
         className={cn(
-          "tnum mt-1.5 truncate text-xl font-bold tracking-tight",
+          "tnum mt-1.5 text-xl font-bold tracking-tight",
           tone === "brand" && "text-brand",
           tone === "success" && "text-success",
           tone === "warning" && "text-warning"
         )}
       >
         {value}
-      </p>
+      </Fit>
       {sub ? <p className="tnum truncate text-[11px] text-muted-foreground">{sub}</p> : null}
     </Link>
   );

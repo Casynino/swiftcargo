@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Download, FileText, Ship, TrendingDown, TrendingUp } from "lucide-react";
@@ -178,7 +179,7 @@ export default async function ProfitAndLossPage({
           c === null ? (
             <div key={i} className={cell}>
               <p className={label}>{T("Profit margin")}</p>
-              <p className="tnum mt-1 text-xl font-semibold">{pct(now.margin)}</p>
+              <Fit className="tnum mt-1 text-xl font-semibold">{pct(now.margin)}</Fit>
               <p className="mt-1 text-xs text-muted-foreground">
                 {before.margin === null ? <Tx>no margin to compare</Tx> : <>{pct(before.margin)} <Tx>{"in##period"}</Tx> {<Tx>{p.previous.label}</Tx>}</>}
               </p>
@@ -186,7 +187,7 @@ export default async function ProfitAndLossPage({
           ) : (
             <div key={i} className={cell}>
               <p className={label}>{<Tx>{c.l}</Tx>}</p>
-              <p className={cn("tnum mt-1 text-lg font-semibold sm:text-xl", c.tone)}>{lead(c.m)}</p>
+              <Fit className={cn("tnum mt-1 text-lg font-semibold sm:text-xl", c.tone)}>{lead(c.m)}</Fit>
               <p className="tnum text-xs text-muted-foreground">{beside(c.m)}</p>
               <p className="mt-1 text-xs text-muted-foreground">{versus(c.m, c.prev)}</p>
             </div>
@@ -256,9 +257,9 @@ export default async function ProfitAndLossPage({
             <p className="mt-1 text-sm text-muted-foreground"><Tx>{box.note}</Tx></p>
             <dl className="mt-4 space-y-3">
               {box.lines.map(([l, m], i) => (
-                <div key={l} className="flex items-start justify-between">
-                  <dt className="text-sm text-muted-foreground">{<Tx>{l}</Tx>}</dt>
-                  <dd className="tnum text-right text-sm">
+                <div key={l} className="flex items-start justify-between gap-3">
+                  <dt className="min-w-0 text-sm text-muted-foreground">{<Tx>{l}</Tx>}</dt>
+                  <dd className="tnum shrink-0 whitespace-nowrap text-right text-sm">
                     {i === 1 ? "− " : ""}
                     {lead(m)}
                     <span className="block text-[11px] text-muted-foreground">{beside(m)}</span>
@@ -359,7 +360,7 @@ export default async function ProfitAndLossPage({
         ].map(([l, v, ref, tone]) => (
           <div key={l as string} className={cell}>
             <p className={label}>{<Tx>{l}</Tx>}</p>
-            <p className={cn("tnum mt-1 text-xl font-semibold", tone as string)}>{<Tx>{v}</Tx>}</p>
+            <Fit text={String(v)} className={cn("tnum mt-1 text-xl font-semibold", tone as string)}>{<Tx>{v}</Tx>}</Fit>
             <p className="tnum text-xs text-muted-foreground">{ref ?? <Tx>no container yet</Tx>}</p>
           </div>
         ))}
@@ -418,7 +419,7 @@ export default async function ProfitAndLossPage({
           ].map(([l, v]) => (
             <div key={l} className={cell}>
               <p className={label}>{<Tx>{l}</Tx>}</p>
-              <p className="tnum mt-1 text-xl font-semibold">{<Tx>{v}</Tx>}</p>
+              <Fit text={String(v)} className="tnum mt-1 text-xl font-semibold">{<Tx>{v}</Tx>}</Fit>
             </div>
           ))}
         </div>
@@ -496,9 +497,9 @@ export default async function ProfitAndLossPage({
           </header>
           <ul className="divide-y">
             {books.positions.map((a) => (
-              <li key={a.id} className="flex justify-between px-5 py-2.5 text-sm">
-                <span>{a.bankName} ({a.currency})</span>
-                <span className="tnum">
+              <li key={a.id} className="flex justify-between gap-3 px-5 py-2.5 text-sm">
+                <span className="min-w-0">{a.bankName} ({a.currency})</span>
+                <span className="tnum shrink-0 whitespace-nowrap">
                   <span className="mr-2 text-xs text-muted-foreground">{a.currency}</span>
                   {a.balance.toLocaleString("en-US", { maximumFractionDigits: a.currency === "TZS" ? 0 : 2 })}
                 </span>
@@ -529,7 +530,7 @@ export default async function ProfitAndLossPage({
             {[["Paid", now.counts.paid], ["Unpaid", now.counts.unpaid], ["Part paid", now.counts.partPaid], ["To verify", now.counts.toVerify]].map(([l, n]) => (
               <div key={l as string} className="bg-card px-4 py-3">
                 <p className={label}>{<Tx>{l as string}</Tx>}</p>
-                <p className="tnum mt-1 text-xl font-semibold">{n as number}</p>
+                <Fit className="tnum mt-1 text-xl font-semibold">{n as number}</Fit>
               </div>
             ))}
           </div>
@@ -550,7 +551,7 @@ export default async function ProfitAndLossPage({
           ].map(([l, v, note, tone]) => (
             <div key={l} className="bg-card px-5 py-4">
               <p className={label}>{<Tx>{l}</Tx>}</p>
-              <p className={cn("tnum mt-1 text-2xl font-semibold", tone)}>{<Tx>{v}</Tx>}</p>
+              <Fit text={String(v)} className={cn("tnum mt-1 text-2xl font-semibold", tone)}>{<Tx>{v}</Tx>}</Fit>
               <p className="mt-1 text-xs text-muted-foreground">{<Tx>{note}</Tx>}</p>
             </div>
           ))}

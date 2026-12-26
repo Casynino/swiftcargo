@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -250,14 +251,14 @@ export default async function AccountPage({
       <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-4">
         <div className="bg-card p-4">
           <dt className="text-sm text-muted-foreground">{L("Balance")}</dt>
-          <dd
+          <Fit as="dd"
             className={cn(
               "tnum mt-1 text-2xl font-semibold",
               position.balance < 0 && "text-destructive"
             )}
           >
             {money(position.balance)}
-          </dd>
+          </Fit>
           <p className="tnum mt-0.5 text-xs text-muted-foreground">
             {account.currency !== "USD" && fx > 0
               ? `${formatMoney(position.balance / fx, "USD")} · `
@@ -268,24 +269,24 @@ export default async function AccountPage({
         </div>
         <div className="bg-card p-4">
           <dt className="text-sm text-muted-foreground">{L("Received (all time)")}</dt>
-          <dd className="tnum mt-1 text-2xl font-semibold text-success">
+          <Fit as="dd" className="tnum mt-1 text-2xl font-semibold text-success">
             {money(position.in)}
-          </dd>
+          </Fit>
         </div>
         <div className="bg-card p-4">
           <dt className="text-sm text-muted-foreground">{L("Paid out (all time)")}</dt>
-          <dd className="tnum mt-1 text-2xl font-semibold text-destructive">
+          <Fit as="dd" className="tnum mt-1 text-2xl font-semibold text-destructive">
             {money(position.out)}
-          </dd>
+          </Fit>
           <p className="tnum mt-0.5 text-xs text-muted-foreground">
             {L("net this month")} {money(netMonth)}
           </p>
         </div>
         <div className="bg-card p-4">
           <dt className="text-sm text-muted-foreground">{L("Opening balance")}</dt>
-          <dd className="tnum mt-1 text-2xl font-semibold">
+          <Fit as="dd" className="tnum mt-1 text-2xl font-semibold">
             {money(position.opening)}
-          </dd>
+          </Fit>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {account.openingBalanceAt
               ? `${L("set")} ${formatDate(account.openingBalanceAt)}`

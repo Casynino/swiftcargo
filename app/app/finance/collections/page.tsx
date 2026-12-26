@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 
 import { PriceChanged, type PriceChange } from "@/components/app/price-changed";
@@ -506,9 +507,9 @@ export default async function CollectionsPage({
               <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
                 <Tx>{stat.label}</Tx>
               </p>
-              <p className={cn("tnum mt-1 text-2xl font-semibold", stat.tone)}>
+              <Fit className={cn("tnum mt-1 text-2xl font-semibold", stat.tone)}>
                 {formatMoney(stat.tzs, "TZS")}
-              </p>
+              </Fit>
               <p className="tnum text-xs text-muted-foreground">
                 {formatMoney(stat.usd, "USD")}
               </p>

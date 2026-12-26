@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ShieldAlert } from "lucide-react";
@@ -108,7 +109,7 @@ export default async function EmployeeProfilePage({
         ].map((item) => (
           <div key={item.label} className="rounded-xl border bg-card p-5 shadow-soft">
             <p className="text-xs text-muted-foreground">{t(locale, item.label)}</p>
-            <p className="tnum mt-1.5 text-2xl font-bold">{item.value}</p>
+            <Fit className="tnum mt-1.5 text-2xl font-bold">{item.value}</Fit>
           </div>
         ))}
       </div>

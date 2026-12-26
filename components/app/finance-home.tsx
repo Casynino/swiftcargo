@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -244,7 +245,7 @@ export async function FinanceHome() {
                 <p className="text-sm text-muted-foreground"><Tx>{c.title}</Tx></p>
                 <span className={cn("grid size-7 place-items-center rounded-md bg-secondary", c.tone)}><c.icon className="size-4" /></span>
               </div>
-              <p data-tile-value className={cn("tnum mt-3 text-2xl font-bold", c.tone)}>{tzs(c.lead)}</p>
+              <Fit data-tile-value className={cn("tnum mt-3 text-2xl font-bold", c.tone)}>{tzs(c.lead)}</Fit>
               <p data-tile-hint className="tnum mt-2 w-fit rounded-md bg-background/60 px-2 py-1 text-[11px] uppercase tracking-wide text-muted-foreground">
                 <Tx>on the invoice</Tx> <span className="text-foreground">{usd(c.usd)}</span>
               </p>
@@ -268,8 +269,8 @@ export async function FinanceHome() {
             </div>
             <div className="mt-4 flex items-center gap-5">
               {slices.length ? <Donut slices={slices} size={120} stroke={18} /> : <div className="size-[120px] rounded-full border-8 border-secondary" />}
-              <div>
-                <p className="tnum text-2xl font-bold">{Math.round(cash).toLocaleString()}</p>
+              <div className="min-w-0 flex-1">
+                <Fit className="tnum text-2xl font-bold">{Math.round(cash).toLocaleString()}</Fit>
                 <p className="text-xs text-muted-foreground">{T("TZS in hand")}</p>
               </div>
             </div>

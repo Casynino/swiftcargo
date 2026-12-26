@@ -1400,8 +1400,32 @@ html[data-sc-intro] .sc-intro { display: none; }
 @media (max-width: 767.98px) {
   .phone-tiles.phone-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
   .phone-tiles [data-tile] { padding: 0.875rem 0.875rem 1rem; border-radius: 1rem; }
-  .phone-tiles [data-tile-value] { margin-top: 0.875rem; font-size: 1.25rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .phone-tiles [data-tile-value] { margin-top: 0.875rem; font-size: 1.125rem; line-height: 1.15; }
   .phone-tiles [data-tile-hint] { display: none; }
   .phone-tiles [data-tile-foot] { font-size: 11px; }
   .phone-tiles [data-tile-icon] { width: 2rem; height: 2rem; }
+}
+
+/*
+  A FIGURE THAT ALWAYS FITS ITS BOX (components/app/fit.tsx).
+
+  The box is the measure; the text is drawn at the size its classes ask for
+  when that fits and otherwise at the largest size that does — 100cqi is the
+  box's width and --fit is the figure's width in ems. Never cut with an
+  ellipsis and never broken over two lines: a money figure is read whole or it
+  is misread. A browser without container units keeps the asked-for size and
+  is allowed to wrap, which is how these tiles read before.
+*/
+.fit-box { display: block; min-width: 0; }
+
+/* The same for a figure in a table on a phone: "1.810 CBM" stays on one line.
+   The table already scrolls inside its own box, so it may take the width. */
+@media screen and (max-width: 767.98px) {
+  td.tnum { white-space: nowrap; }
+}
+
+.fit-text { display: block; overflow-wrap: anywhere; }
+@supports (width: 1cqi) {
+  .fit-box { container-type: inline-size; }
+  .fit-text { white-space: nowrap; overflow-wrap: normal; font-size: min(1em, calc(100cqi / var(--fit, 8))); }
 }

@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Search } from "lucide-react";
@@ -57,7 +58,7 @@ export default async function Page({
             <p className="text-[11px] font-semibold uppercase tracking-widest text-warning">
               {rows.length} <Tx>waiting on Finance</Tx>
             </p>
-            <p className="tnum mt-1 text-3xl font-semibold">{<Tx>{card.lead}</Tx>}</p>
+            <Fit text={String(card.lead)} className="tnum mt-1 text-3xl font-semibold">{<Tx>{card.lead}</Tx>}</Fit>
             <p className="tnum mt-1 text-xs text-muted-foreground"><Tx>{card.note}</Tx></p>
           </div>
         ))}

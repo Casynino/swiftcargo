@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -109,7 +110,7 @@ function QueueCard({ card, index }: { card: ActionCard; index: number }) {
           <ArrowRight className="hidden size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 md:block" />
         </div>
 
-        <p
+        <Fit
           data-tile-value
           className={cn(
             "tnum mt-4 text-[30px] font-semibold leading-none tracking-tight",
@@ -117,7 +118,7 @@ function QueueCard({ card, index }: { card: ActionCard; index: number }) {
           )}
         >
           {card.count}
-        </p>
+        </Fit>
         <p className="mt-1.5 hidden text-sm font-medium md:block"><Tx>{card.label}</Tx></p>
         {card.hint ? (
           <p data-tile-hint className="mt-1 text-xs text-muted-foreground"><Tx>{card.hint}</Tx></p>
@@ -146,7 +147,7 @@ function TodayBox({
         <Icon className="size-4 shrink-0" />
         {<Tx>{label}</Tx>}
       </p>
-      <p className="tnum mt-1 text-2xl font-bold tracking-tight">{value}</p>
+      <Fit className="tnum mt-1 text-2xl font-bold tracking-tight">{value}</Fit>
     </div>
   );
 }

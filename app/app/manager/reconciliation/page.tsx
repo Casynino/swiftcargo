@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -366,9 +367,9 @@ export default async function ManagerReconciliation({
                   <span className="block truncate text-[13px] font-medium text-muted-foreground">
                     {t(locale, meta.label)}
                   </span>
-                  <span className={cn("tnum mt-1.5 block text-[26px] font-bold leading-none", meta.figure)}>
+                  <Fit as="span" className={cn("tnum mt-1.5 block text-[26px] font-bold leading-none", meta.figure)}>
                     {queue.counts[state].toLocaleString("en-US")}
-                  </span>
+                  </Fit>
                   <span className="mt-1.5 block text-[11px] text-muted-foreground">
                     {queue.total > 0
                       ? `${Math.round((queue.counts[state] / queue.total) * 100)}% ${t(locale, "of the pile")}`
@@ -501,7 +502,7 @@ export default async function ManagerReconciliation({
                 than the forty on screen, in shillings at each record's own rate.
                 Transfers change where money is, not how much, so they are counted
                 and left out of In and Out. */}
-            <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
+            <dl className="mt-2 grid gap-1.5 sm:grid-cols-3 sm:gap-2 sm:text-center">
               {[
                 { label: "In", value: tzs(queue.totals.inTzs), aside: usdAside(queue.totals.inUsd), tone: "text-success" },
                 { label: "Out", value: tzs(queue.totals.outTzs), aside: usdAside(queue.totals.outUsd), tone: "text-destructive" },
@@ -512,10 +513,10 @@ export default async function ManagerReconciliation({
                   tone: queue.totals.netTzs.isNegative() ? "text-destructive" : "text-foreground",
                 },
               ].map((cell) => (
-                <div key={cell.label} className="rounded-lg bg-muted/30 px-2 py-1.5">
+                <div key={cell.label} className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg bg-muted/30 px-2.5 py-1.5 sm:block sm:px-2">
                   <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{t(locale, cell.label)}</dt>
-                  <dd className={cn("tnum text-xs font-semibold", cell.tone)}>{cell.value}</dd>
-                  {cell.aside ? <dd className="text-[10px] text-muted-foreground">{cell.aside}</dd> : null}
+                  <Fit as="dd" className={cn("tnum flex-1 text-right text-sm font-semibold sm:text-center sm:text-xs", cell.tone)}>{cell.value}</Fit>
+                  {cell.aside ? <dd className="basis-full text-right text-[10px] text-muted-foreground sm:text-center">{cell.aside}</dd> : null}
                 </div>
               ))}
             </dl>

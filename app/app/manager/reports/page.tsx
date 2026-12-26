@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Anchor, Boxes, Download, FileText, PackageCheck, PackageOpen, Ship, Wallet } from "lucide-react";
@@ -247,7 +248,7 @@ export default async function ManagerReport({
           {moved.map((s) => (
             <div key={s.label} className="rounded-xl border bg-card p-3">
               <s.icon className="size-4 text-muted-foreground" />
-              <p className="tnum mt-2 text-xl font-semibold">{s.value}</p>
+              <Fit className="tnum mt-2 text-xl font-semibold">{s.value}</Fit>
               <p className="text-[11px] text-muted-foreground">{t(locale, s.label)}</p>
             </div>
           ))}

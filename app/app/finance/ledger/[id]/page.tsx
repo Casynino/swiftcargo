@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -428,14 +429,14 @@ export default async function LedgerEntryPage({ params }: { params: Promise<{ id
               {t(locale, inbound ? "Money in" : "Money out")}
               {row.cancelled ? ` · ${t(locale, row.kind === "payment" ? "Reversed" : "Cancelled")}` : ""}
             </p>
-            <p
+            <Fit
               className={`tnum mt-2 text-4xl font-bold leading-none tracking-tight ${
                 row.cancelled ? "text-muted-foreground line-through" : inbound ? "text-success" : "text-destructive"
               }`}
             >
               {inbound ? "+" : "−"}
               {formatCurrency(row.amount, row.currency)}
-            </p>
+            </Fit>
             {row.currency !== "TZS" ? (
               <p className="tnum mt-1.5 text-xs text-muted-foreground">
                 {formatCurrency(row.tzs, "TZS")} {t(locale, "at the rate it moved at")}

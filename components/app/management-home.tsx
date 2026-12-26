@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Boxes, Container, Package, Receipt, Scale, TrendingUp, Wallet } from "lucide-react";
 
@@ -103,13 +104,13 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
   }) => (
     <div data-tile className={cn("relative min-w-0 rounded-xl border bg-card bg-gradient-to-br to-transparent p-4 shadow-soft", TINT[tone] ?? "from-secondary/40")}>
       <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
-        <span className={cn("grid size-8 place-items-center rounded-lg ring-1 ring-inset", CHIP[tone] ?? "bg-secondary text-foreground/70 ring-border")}>
+        <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg ring-1 ring-inset", CHIP[tone] ?? "bg-secondary text-foreground/70 ring-border")}>
           <Icon className="size-4" />
         </span>
-        <span className="truncate">{<Tx>{label}</Tx>}</span>
+        <span className="min-w-0 text-[13px] leading-tight md:truncate md:text-sm">{<Tx>{label}</Tx>}</span>
         {ring ? <span className="ml-auto">{ring}</span> : null}
       </div>
-      <p data-tile-value className={cn("tnum mt-3 truncate text-2xl font-bold tracking-tight", tone)}>{value}</p>
+      <Fit data-tile-value className={cn("tnum mt-3 text-2xl font-bold tracking-tight", tone)}>{value}</Fit>
       <div data-tile-foot className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">{<Tx>{foot}</Tx>}</div>
     </div>
   );
@@ -236,7 +237,7 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
         <div className="grid lg:grid-cols-[1.25fr_1fr]">
           <div className="p-5">
             <p className="text-[11px] font-medium text-muted-foreground">{tr("In the accounts")}</p>
-            <p className="tnum mt-1 text-3xl font-bold tracking-tight">{tzs(o.heldTzs)}</p>
+            <Fit className="tnum mt-1 text-3xl font-bold tracking-tight">{tzs(o.heldTzs)}</Fit>
             <div className="mt-5 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
               <Donut slices={accountSlices} size={132} stroke={20} />
               <div className="min-w-0 flex-1 self-stretch">
@@ -293,7 +294,7 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
             foot={
               <>
                 <Delta now={th.billed} before={lm.billed} />
-                {lm.billed !== 0 ? <span>{`${tr("last month")} ${tzs(lm.billed)}`}</span> : null}
+                {lm.billed !== 0 ? <span>{`${tr("last month")} ${tzs(lm.billed).replace(" ", "\u00a0")}`}</span> : null}
               </>
             }
           />
@@ -305,7 +306,7 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
             foot={
               <>
                 <Delta now={th.collected} before={lm.collected} />
-                {lm.collected !== 0 ? <span>{`${tr("last month")} ${tzs(lm.collected)}`}</span> : null}
+                {lm.collected !== 0 ? <span>{`${tr("last month")} ${tzs(lm.collected).replace(" ", "\u00a0")}`}</span> : null}
               </>
             }
           />
@@ -317,7 +318,7 @@ export async function ManagementHome({ user }: { user: SessionUser }) {
             foot={
               <>
                 <Delta now={th.costs} before={lm.costs} costs />
-                {lm.costs !== 0 ? <span>{`${tr("last month")} ${tzs(lm.costs)}`}</span> : null}
+                {lm.costs !== 0 ? <span>{`${tr("last month")} ${tzs(lm.costs).replace(" ", "\u00a0")}`}</span> : null}
               </>
             }
           />

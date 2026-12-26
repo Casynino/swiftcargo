@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -163,7 +164,7 @@ export default async function CustomerPage({
         {strip.map(([label, value]) => (
           <div key={label} className="bg-card px-4 py-3">
             <dt className="text-xs text-muted-foreground">{T(label)}</dt>
-            <dd className="tnum mt-0.5 text-lg font-semibold">{value}</dd>
+            <Fit as="dd" className="tnum mt-0.5 text-lg font-semibold">{value}</Fit>
           </div>
         ))}
       </dl>
@@ -254,9 +255,9 @@ export default async function CustomerPage({
               <CardTitle className="text-base">{T("Outstanding")}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="tnum text-3xl font-semibold tracking-tight">
+              <Fit className="tnum text-3xl font-semibold tracking-tight">
                 {formatMoney(balance, "USD")}
-              </p>
+              </Fit>
               <p className="mt-1 text-xs text-muted-foreground">
                 <Tx>Across</Tx> {invoices.length} <Tx>{invoices.length === 1 ? "invoice" : "invoices"}</Tx><Tx>. Derived from verified
                 payments only.</Tx>

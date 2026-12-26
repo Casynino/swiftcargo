@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ChevronRight } from "lucide-react";
@@ -139,9 +140,9 @@ export default async function ClosedContainersPage() {
             <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
               <Tx>{stat.label}</Tx>
             </p>
-            <p className={cn("tnum mt-1 text-xl font-semibold", stat.tone)}>
+            <Fit className={cn("tnum mt-1 text-xl font-semibold", stat.tone)}>
               {stat.value}
-            </p>
+            </Fit>
           </div>
         ))}
       </div>

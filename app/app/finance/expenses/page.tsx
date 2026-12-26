@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Search } from "lucide-react";
@@ -300,7 +301,7 @@ export default async function ExpensesPage({
                 </p>
                 <span className="tnum rounded-full bg-secondary px-1.5 text-[11px]">{rows.length}</span>
               </div>
-              <p className="tnum mt-1 text-lg font-semibold">{tzs(amount)}</p>
+              <Fit className="tnum mt-1 text-lg font-semibold">{tzs(amount)}</Fit>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-secondary">
                 <div className={cn("h-full rounded-full", GROUPS[key].bar)} style={{ width: `${key === "all" ? (amount ? 100 : 0) : Math.max(amount ? 3 : 0, share)}%` }} />
               </div>

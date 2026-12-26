@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -249,7 +250,7 @@ export default async function RateBookPage() {
               <card.icon className={cn("size-3.5", card.tone)} />
               <Tx>{card.label}</Tx>
             </dt>
-            <dd className="tnum mt-1 text-lg font-semibold">{card.value}</dd>
+            <Fit as="dd" className="tnum mt-1 text-lg font-semibold">{card.value}</Fit>
             <p className="mt-0.5 text-xs text-muted-foreground">{<Tx>{card.sub}</Tx>}</p>
           </div>
         ))}
@@ -432,7 +433,7 @@ export default async function RateBookPage() {
                   ) : null}
                 </div>
               ) : (
-                <p className="tnum text-2xl font-semibold">{fx ? `1 USD = ${today.toLocaleString()} TZS` : T("Not set")}</p>
+                <Fit className="tnum text-2xl font-semibold">{fx ? `1 USD = ${today.toLocaleString()} TZS` : T("Not set")}</Fit>
               )}
             </div>
             {fxHistory.length > 1 ? (

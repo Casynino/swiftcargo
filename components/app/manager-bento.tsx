@@ -1,3 +1,4 @@
+import { Fit } from "@/components/app/fit";
 import Link from "next/link";
 import { ArrowRight, type LucideIcon } from "lucide-react";
 
@@ -200,14 +201,14 @@ export function Figure({
           </span>
         ) : null}
       </div>
-      <p
+      <Fit
         className={cn(
           "tnum mt-3 text-[26px] font-bold leading-none tracking-tight",
           FIGURE_TONES[tone]
         )}
       >
         {value}
-      </p>
+      </Fit>
       {hint ? (
         <p className="mt-auto pt-2.5 text-xs leading-snug text-muted-foreground">{<Tx>{hint}</Tx>}</p>
       ) : null}
@@ -430,9 +431,9 @@ export function RailStat({
           ) : null}
           <p className="truncate text-xs text-muted-foreground">{<Tx>{label}</Tx>}</p>
         </div>
-        <p className={cn("tnum mt-1.5 text-[20px] font-bold leading-none tracking-tight", HEADLINE[tone])}>
+        <Fit text={String(headline)} className={cn("tnum mt-1.5 text-[20px] font-bold leading-none tracking-tight", HEADLINE[tone])}>
           {<Tx>{headline}</Tx>}
-        </p>
+        </Fit>
         {hint ? <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{<Tx>{hint}</Tx>}</p> : null}
       </div>
       {ringPct !== undefined ? (
@@ -684,9 +685,9 @@ export function PipelineStrip({ stages }: { stages: Stage[] }) {
             <span className={cn("inline-flex size-6 items-center justify-center rounded-md", CHIP_TONES[stage.tone])}>
               <Icon className="size-3.5" />
             </span>
-            <p className={cn("tnum mt-2 text-[22px] font-bold leading-none", FIGURE_TONES[stage.tone])}>
+            <Fit className={cn("tnum mt-2 text-[22px] font-bold leading-none", FIGURE_TONES[stage.tone])}>
               {stage.value}
-            </p>
+            </Fit>
             <p className="mt-1 text-[13px] font-medium leading-tight"><Tx>{stage.label}</Tx></p>
             <p className="mt-0.5 text-xs leading-snug text-muted-foreground"><Tx>{stage.hint}</Tx></p>
           </Link>

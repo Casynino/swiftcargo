@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { CountUp } from "@/components/app/count-up";
+import { Fit } from "@/components/app/fit";
 import { Ring } from "@/components/charts/ring";
 import { Sparkline } from "@/components/charts/sparkline";
 import { cn } from "@/lib/utils";
@@ -133,12 +134,17 @@ export function KpiCard({
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-medium text-muted-foreground">
+          <p className="text-xs font-medium leading-snug text-muted-foreground md:truncate">
             <Tx>{label}</Tx>
           </p>
 
-          <p
+          <Fit
             data-tile-value
+            text={`${prefix}${
+              numeric !== undefined
+                ? numeric.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+                : (value ?? "")
+            }${suffix ? `  ${suffix}` : ""}`}
             className={cn(
               "tnum mt-2.5 text-[28px] font-semibold leading-none tracking-tight",
               VALUE_TONES[tone]
@@ -165,7 +171,7 @@ export function KpiCard({
                 <Tx>{suffix}</Tx>
               </span>
             ) : null}
-          </p>
+          </Fit>
 
           {hint ? (
             <p data-tile-hint className="mt-1.5 text-xs text-muted-foreground"><Tx>{hint}</Tx></p>
