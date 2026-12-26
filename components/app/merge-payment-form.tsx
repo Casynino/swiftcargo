@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, Ban, Banknote, Download, FileText, Paperclip, SlidersHorizontal, Tag } from "lucide-react";
+import { ArrowLeftRight, Ban, Banknote, CalendarClock, Download, FileText, Paperclip, SlidersHorizontal, Tag } from "lucide-react";
 
 import {
   recordCombinedPayment,
@@ -231,7 +231,14 @@ export function MergePaymentForm({
 
   /* Finance records money; Support hands a claim up. Same form, and the words
      say which of the two is happening. */
-  const verb = canClear ? "Record" : "Send to Finance";
+  const crediting = creditArmed && halfReached;
+  const verb = crediting
+    ? canClear
+      ? "Record and release on credit"
+      : "Send to Finance and ask for credit"
+    : canClear
+      ? "Record"
+      : "Send to Finance";
   const label = received > 0
     ? ticked.length === 0
       ? `${verb} · ${money(received)} · tick the cargo first`
@@ -612,7 +619,18 @@ export function MergePaymentForm({
             {/* Several ticked and Finance at the desk: the goods can go on
                 credit from here, all of them on one reason, without opening
                 each consignment in turn. */}
-            {!only && held.length > 0 && canClear ? (
+            {!only && held.length > 0 && payFirst > 0 ? (
+              <div className="sm:col-span-2">
+                <button
+                  type="button"
+                  onClick={usePayFirst}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors hover:bg-secondary"
+                >
+                  <CalendarClock className="size-4" />
+                  {canClear ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
+                </button>
+              </div>
+            ) : !only && held.length > 0 && canClear ? (
               <div className="sm:col-span-2">
                 <MergedCreditButton
                   cargo={ticked.map((b) => ({ cargoId: b.cargoId, reference: b.cargo }))}
@@ -639,7 +657,19 @@ export function MergePaymentForm({
                     <Download className="size-4" />
                     <Tx>Download</Tx>
                   </a>
-                  {canClear ? (
+                  {!only.released && payFirst > 0 ? (
+                    /* Half is not in yet: fill the half into the amount and
+                       arm the release, rather than open a box that can only
+                       say "pay first". */
+                    <button
+                      type="button"
+                      onClick={usePayFirst}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
+                    >
+                      <CalendarClock className="size-4" />
+                      {canClear ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
+                    </button>
+                  ) : canClear ? (
                     <CreditButton
                       cargoId={only.cargoId}
                       cargoReference={only.cargo}

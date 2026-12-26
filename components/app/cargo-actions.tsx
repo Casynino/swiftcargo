@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowLeftRight,
   Ban,
+  CalendarClock,
   CalendarDays,
   FileText,
   Paperclip,
@@ -25,6 +26,7 @@ import {
   RateDialog,
 } from "@/components/app/bill-dialogs";
 import { AskCreditButton } from "@/components/app/ask-for-credit";
+import { CreditTermsNote } from "@/components/app/credit-terms-note";
 import { GenerateInvoiceButton } from "@/components/app/finance-forms";
 import { FormMessage } from "@/components/app/form-message";
 import { ShortfallNotice } from "@/components/app/shortfall-notice";
@@ -33,6 +35,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { CREDIT_TERMS } from "@/lib/credit-rule";
 import { cn } from "@/lib/utils";
 
 import { useT } from "@/components/app/locale-provider";
@@ -170,6 +173,25 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
   useEffect(() => {
     setClearArmed(false);
   }, [cargo, currency]);
+
+  /* TAKING THE GOODS ON CREDIT IS A PAYMENT FIRST.
+
+     "Release on credit" does not open a question; it turns this same form
+     into the payment that earns the release: the amount becomes the half
+     still missing (the desk may type more — some customers pay more), the
+     account and the proof are chosen as for any payment, and one press
+     records the money and lets the goods go. The figures are for reading out;
+     the server counts the half again from verified money. */
+  const [onCredit, setOnCredit] = useState(false);
+  const billed = currency === "TZS" ? (rate ? Math.round(bill.total * rate) : owed) : bill.total;
+  const halfRaw = Math.max((billed * CREDIT_TERMS.minPaidPercent) / 100 - (billed - owed), 0);
+  const payFirst = currency === "TZS" ? Math.ceil(halfRaw) : Math.ceil(halfRaw * 100) / 100;
+  const halfIn = cargo >= payFirst;
+  const leftAfter = Math.max(owed - cargo, 0);
+  const releasing = onCredit && cargo > 0 && cargo < owed;
+  useEffect(() => {
+    if (state.ok) setOnCredit(false);
+  }, [state]);
   const eligible = props.accounts.filter((a) => a.currency === currency);
   const fareAccounts = eligible.filter((a) => a.kind !== "BANK");
 
@@ -282,6 +304,7 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
             <input type="hidden" name="currency" value={currency} />
             <input type="hidden" name="cargoAmount" value={cargo || ""} />
             <input type="hidden" name="idempotencyKey" value={key} />
+            {releasing && halfIn ? <input type="hidden" name="releaseOnCredit" value="1" /> : null}
 
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
               <div className="space-y-1.5">
@@ -368,11 +391,49 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
               </button>
             ) : null}
 
+            {onCredit ? (
+              <div className="space-y-2 rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2.5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-warning">
+                  <Tx>To take the cargo on credit</Tx>
+                </p>
+                <dl className="tnum space-y-1 text-sm">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt><Tx values={[String(CREDIT_TERMS.minPaidPercent)]}>{"Pay now (at least {0}%)"}</Tx></dt>
+                    <dd className="font-bold">{fmt(payFirst, currency)}</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt><Tx>Paying now</Tx></dt>
+                    <dd className={cn("font-bold", halfIn ? "text-success" : "text-destructive")}>{fmt(cargo, currency)}</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3 border-t pt-1 text-muted-foreground">
+                    <dt><Tx values={[String(CREDIT_TERMS.days)]}>{"Then within {0} days"}</Tx></dt>
+                    <dd className="font-semibold">{fmt(leftAfter, currency)}</dd>
+                  </div>
+                </dl>
+                {!halfIn ? (
+                  <p className="tnum text-xs font-medium text-destructive">
+                    <Tx values={[fmt(Math.ceil(payFirst - cargo), currency)]}>{"Half must be paid first — {0} more."}</Tx>
+                  </p>
+                ) : null}
+                <CreditTermsNote />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOnCredit(false);
+                    setTyped(null);
+                  }}
+                  className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                >
+                  <Tx>Not on credit — take the full payment</Tx>
+                </button>
+              </div>
+            ) : null}
+
             {over ? (
               <p className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-sm font-semibold">
                 <Tx>Overpaid</Tx> {fmt(cargo - owed, currency)}
               </p>
-            ) : cargo > 0 && cargo < owed ? (
+            ) : onCredit ? null : cargo > 0 && cargo < owed ? (
               <ShortfallNotice
                 gapTzs={
                   bill.outstandingTzs === null
@@ -431,17 +492,39 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
                 recorded, and every later change keeps its own time. */}
             <FormMessage error={state.error} ok={state.ok} />
             <div className="flex flex-wrap items-center gap-2">
-              <SubmitButton size="sm" pendingLabel={tx("Recording…")} disabled={cargo <= 0}>
-                {props.canDecide ? <Tx>{"Confirm payment"}</Tx> : <Tx>{"Submit to Finance"}</Tx>}
+              <SubmitButton
+                size="sm"
+                pendingLabel={tx("Recording…")}
+                disabled={cargo <= 0 || (releasing && !halfIn)}
+                className={releasing ? "bg-warning text-white hover:bg-warning/90" : undefined}
+              >
+                {releasing ? (
+                  props.canDecide ? <Tx>{"Record payment and release on credit"}</Tx> : <Tx>{"Submit to Finance and ask for credit"}</Tx>
+                ) : props.canDecide ? <Tx>{"Confirm payment"}</Tx> : <Tx>{"Submit to Finance"}</Tx>}
               </SubmitButton>
-              {props.canDecide ? (
+              {onCredit || (props.pickupNote && props.pickupNote.status !== "CANCELLED") ? null : payFirst > 0 ? (
+                /* Half is not in yet: the button turns the form above into the
+                   payment for it instead of opening a box that could only say
+                   "pay first". */
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOnCredit(true);
+                    setTyped(String(payFirst));
+                  }}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
+                >
+                  <CalendarClock className="size-4" />
+                  {props.canDecide ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
+                </button>
+              ) : props.canDecide ? (
                 <CreditButton
                   cargoId={props.cargoId}
                   cargoReference={props.cargoReference}
                   customer={props.customerName}
                   invoiceNumber={bill.number}
                   amountLabel={bill.outstandingTzs !== null ? fmt(bill.outstandingTzs, "TZS") : fmt(bill.outstanding, "USD")}
-                  onCredit={Boolean(props.pickupNote?.onCredit)}
+                  onCredit={false}
                 />
               ) : (
                 <AskCreditButton
