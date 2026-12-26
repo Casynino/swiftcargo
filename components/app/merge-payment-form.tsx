@@ -10,7 +10,7 @@ import {
 } from "@/lib/actions/merge";
 import { waiveStorage } from "@/lib/actions/invoices";
 import { AskCreditButton } from "@/components/app/ask-for-credit";
-import { CreditButton, DiscountDialog, ExchangeRateDialog, RateDialog } from "@/components/app/bill-dialogs";
+import { CreditButton, DiscountDialog, ExchangeRateDialog, MergedCreditButton, RateDialog } from "@/components/app/bill-dialogs";
 import { FormMessage } from "@/components/app/form-message";
 import { MergedNotifyButton } from "@/components/app/merged-notify-button";
 import { ShortfallNotice } from "@/components/app/shortfall-notice";
@@ -568,6 +568,18 @@ export function MergePaymentForm({
               </NativeSelect>
             </div>
 
+            {/* Several ticked and Finance at the desk: the goods can go on
+                credit from here, all of them on one reason, without opening
+                each consignment in turn. */}
+            {!only && ticked.length > 1 && canClear ? (
+              <div className="sm:col-span-2">
+                <MergedCreditButton
+                  cargo={ticked.map((b) => ({ cargoId: b.cargoId, reference: b.cargo }))}
+                  customer={customerName}
+                  amountLabel={money(allocated)}
+                />
+              </div>
+            ) : null}
             {only ? (
               <div className="space-y-2 sm:col-span-2">
                 <div className="flex flex-wrap gap-2">

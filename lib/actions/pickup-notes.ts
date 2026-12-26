@@ -145,6 +145,57 @@ export async function issuePickupNote(
 }
 
 /**
+ * SEVERAL CONSIGNMENTS, ONE DECISION.
+ *
+ * A customer with five bills who asks to take the goods now and pay later is
+ * asking once, and the merge screen is where Finance is standing when they
+ * ask. Without this the desk had to leave it and release each consignment from
+ * its own page with the same reason typed five times.
+ *
+ * Nothing about the release is loosened: each consignment goes through
+ * issuePickupNote exactly as a single one does — its own checks, its own note
+ * marked "on credit", its own audit line — and one that cannot go (already
+ * collected, nothing billed) is named and left while the rest are released.
+ */
+export async function releaseSeveralOnCredit(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  await authorize("payment.verify");
+
+  const cargoIds = [
+    ...new Set(formData.getAll("cargoId").map((v) => String(v)).filter(Boolean)),
+  ].slice(0, 100);
+  if (cargoIds.length === 0) return { error: "Tick the cargo first." };
+
+  const creditReason = String(formData.get("creditReason") ?? "").trim();
+  if (creditReason.length < 3) {
+    return { error: "Say why it is going out before it is paid for." };
+  }
+  const creditDays = String(formData.get("creditDays") ?? "");
+
+  const released: string[] = [];
+  const refused: string[] = [];
+  for (const cargoId of cargoIds) {
+    const one = new FormData();
+    one.set("cargoId", cargoId);
+    one.set("onCredit", "1");
+    one.set("creditReason", creditReason);
+    one.set("creditDays", creditDays);
+    const result = await issuePickupNote({}, one);
+    if (result.error) refused.push(result.error);
+    else if (result.ok) released.push(result.ok);
+  }
+
+  if (refused.length > 0) {
+    return {
+      error: `${released.length > 0 ? `${released.join(" ")} ` : ""}Not released: ${refused.join(" ")}`,
+    };
+  }
+  return { ok: released.join(" ") };
+}
+
+/**
  * Withdraw one.
  *
  * A note that was written in error, or against a payment that has since been

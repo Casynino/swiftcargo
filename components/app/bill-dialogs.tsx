@@ -18,7 +18,7 @@ import {
   removeDiscount,
   repriceInvoice,
 } from "@/lib/actions/invoices";
-import { issuePickupNote } from "@/lib/actions/pickup-notes";
+import { issuePickupNote, releaseSeveralOnCredit } from "@/lib/actions/pickup-notes";
 import { FormMessage } from "@/components/app/form-message";
 import { SubmitButton } from "@/components/app/submit-button";
 import { Input } from "@/components/ui/input";
@@ -638,6 +638,86 @@ export function CreditButton(props: CreditProps) {
         {tx("Release on credit")}
       </button>
       {open ? <CreditDialog {...props} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
+/**
+ * RELEASE SEVERAL ON CREDIT, FROM THE MERGE SCREEN.
+ *
+ * The same decision as CreditButton, taken once for every ticked consignment:
+ * one reason, one set of terms, and a pickup note of its own for each.
+ */
+export function MergedCreditButton({
+  cargo,
+  customer,
+  amountLabel,
+}: {
+  cargo: { cargoId: string; reference: string }[];
+  customer: string;
+  amountLabel: string;
+}) {
+  const tx = useT();
+  const [open, setOpen] = useState(false);
+  const [state, action] = useActionState<State, FormData>(releaseSeveralOnCredit, {});
+  useCloseOnOk(state, () => setOpen(false));
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors hover:bg-secondary"
+      >
+        <CalendarClock className="size-4" />
+        {fill(tx("Release {0} cargo on credit"), cargo.length)}
+      </button>
+      {/* The dialog closes on success, so the note numbers are said here —
+          otherwise the desk has no sign that anything was written. */}
+      {state.ok && !open ? (
+        <p className="mt-2 text-sm font-medium text-emerald-600">
+          <Tx>Released on credit.</Tx> {state.ok}
+        </p>
+      ) : null}
+      {open ? (
+        <Shell onClose={() => setOpen(false)} className="max-w-md">
+          <form action={action} className="space-y-3">
+            {cargo.map((c) => (
+              <input key={c.cargoId} type="hidden" name="cargoId" value={c.cargoId} />
+            ))}
+            <div className="rounded-lg border px-3 py-2 text-sm">
+              <p>{customer}</p>
+              <p className="tnum mt-0.5 break-words text-xs font-semibold">
+                {cargo.map((c) => c.reference).join(" · ")}
+              </p>
+            </div>
+            <p className="text-sm font-semibold"><Tx>Release on credit ·</Tx> {amountLabel}</p>
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="size-4" />
+              {tx("Terms")}
+              <NativeSelect name="creditDays" defaultValue="14" className="h-9 w-40">
+                {TERMS.map((d) => (
+                  <option key={d} value={d}>
+                    <Tx>{`${d} days`}</Tx>
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+            <Input name="creditReason" required minLength={3} autoFocus placeholder={tx("Why are they asking? Finance reads this.")} className="h-9" />
+            <FormMessage error={state.error} />
+            <div className="flex items-center gap-3">
+              <SubmitButton size="sm" pendingLabel="Releasing…" className="bg-warning text-white hover:bg-warning/90">
+                {tx("Release it on credit")}
+              </SubmitButton>
+              <button type="button" onClick={() => setOpen(false)} className="text-xs text-muted-foreground hover:text-foreground">
+                {tx("Never mind")}
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {tx("Each consignment gets its own pickup note marked on credit, and every bill stays owed until the customer pays.")}
+            </p>
+          </form>
+        </Shell>
+      ) : null}
     </>
   );
 }
