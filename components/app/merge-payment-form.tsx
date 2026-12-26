@@ -186,9 +186,27 @@ export function MergePaymentForm({
   const partPayment = held.length > 0 && cargo > 0 && gap < -(pay === "TZS" ? 0 : 0.001);
   const halfReached = partPayment && paidAfter >= halfInPay;
   const [creditArmed, setCreditArmed] = useState(false);
+  /* Filling in the half is asking for the release in the same press, so the
+     tick must survive the change of amount that would otherwise clear it. */
+  const armNext = useRef(false);
   useEffect(() => {
-    setCreditArmed(false);
+    setCreditArmed(armNext.current);
+    armNext.current = false;
   }, [cargo, pay, picked]);
+  /* What must be handed over now for the goods to go: half of the ticked
+     bills, less whatever has already landed on them. Rounded up — a figure
+     rounded down would leave the customer a shilling short of the half. */
+  const paidBefore = billedInPay - allocated;
+  const payFirstRaw = Math.max(halfInPay - paidBefore, 0);
+  const payFirst = pay === "TZS" ? Math.ceil(payFirstRaw) : Math.ceil(payFirstRaw * 100) / 100;
+  const usePayFirst = () => {
+    if (cargo === payFirst) {
+      setCreditArmed(true);
+      return;
+    }
+    armNext.current = true;
+    setTyped(String(payFirst));
+  };
 
   /* One rate across every bill is worth saying as a figure; several are said
      as a rule, so nobody reads one number as the rate for all of them. */
@@ -730,39 +748,74 @@ export function MergePaymentForm({
             />
           ) : null}
 
-          {partPayment ? (
+          {/* What a release on credit costs today, shown the moment cargo is
+              ticked — the same way the full amount is — so the desk can read
+              the figure to the customer before anything is typed. */}
+          {held.length > 0 && allocated > 0 ? (
             <div
               className={cn(
-                "space-y-1.5 rounded-lg border px-3 py-2.5",
-                halfReached ? "border-warning/40 bg-warning/[0.06]" : "bg-secondary/40"
+                "space-y-2 rounded-lg border px-3 py-2.5",
+                halfReached || payFirst <= 0 ? "border-warning/40 bg-warning/[0.06]" : "bg-secondary/40"
               )}
             >
-              <label className={cn("flex items-start gap-2.5 text-sm", halfReached ? "cursor-pointer" : "text-muted-foreground")}>
-                <input
-                  type="checkbox"
-                  name="releaseOnCredit"
-                  value="1"
-                  checked={creditArmed && halfReached}
-                  disabled={!halfReached}
-                  onChange={(e) => setCreditArmed(e.target.checked)}
-                  className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--warning))]"
-                />
-                <span className="min-w-0">
-                  <span className="font-semibold">
-                    {canClear ? <Tx>Release the cargo on credit</Tx> : <Tx>Ask Finance to release the cargo on credit</Tx>}
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <Tx>To take the cargo on credit</Tx>
+              </p>
+              <dl className="tnum space-y-1 text-sm">
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt>
+                    <Tx values={[String(CREDIT_TERMS.minPaidPercent)]}>{"Pay now (at least {0}%)"}</Tx>
+                  </dt>
+                  <dd className="text-base font-bold">{money(payFirst)}</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
+                  <dt>
+                    <Tx values={[String(CREDIT_TERMS.days)]}>{"Then within {0} days"}</Tx>
+                  </dt>
+                  <dd className="font-semibold">{money(Math.max(allocated - payFirst, 0))}</dd>
+                </div>
+              </dl>
+              {payFirst > 0 ? (
+                <button
+                  type="button"
+                  onClick={usePayFirst}
+                  className="inline-flex h-8 items-center rounded-md border px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
+                >
+                  <Tx>Use this amount</Tx>
+                </button>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  <Tx>Half is already paid. The cargo can be released on credit now.</Tx>
+                </p>
+              )}
+              {partPayment ? (
+                <label className={cn("flex items-start gap-2.5 border-t pt-2 text-sm", halfReached ? "cursor-pointer" : "text-muted-foreground")}>
+                  <input
+                    type="checkbox"
+                    name="releaseOnCredit"
+                    value="1"
+                    checked={creditArmed && halfReached}
+                    disabled={!halfReached}
+                    onChange={(e) => setCreditArmed(e.target.checked)}
+                    className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--warning))]"
+                  />
+                  <span className="min-w-0">
+                    <span className="font-semibold">
+                      {canClear ? <Tx>Release the cargo on credit</Tx> : <Tx>Ask Finance to release the cargo on credit</Tx>}
+                    </span>
+                    {halfReached ? (
+                      <span className="tnum block text-xs text-muted-foreground">
+                        <Tx values={[money(owedAfter), String(CREDIT_TERMS.days)]}>{"{0} stays owed, due within {1} days."}</Tx>
+                      </span>
+                    ) : (
+                      <span className="tnum block text-xs">
+                        <Tx values={[money(Math.ceil(halfInPay - paidAfter))]}>{"Half must be paid first — {0} more."}</Tx>
+                      </span>
+                    )}
                   </span>
-                  {halfReached ? (
-                    <span className="tnum block text-xs text-muted-foreground">
-                      <Tx values={[money(owedAfter), String(CREDIT_TERMS.days)]}>{"{0} stays owed, due within {1} days."}</Tx>
-                    </span>
-                  ) : (
-                    <span className="tnum block text-xs">
-                      <Tx values={[money(Math.ceil(halfInPay - paidAfter))]}>{"Half must be paid first — {0} more."}</Tx>
-                    </span>
-                  )}
-                </span>
-              </label>
-              {halfReached ? <CreditTermsNote /> : null}
+                </label>
+              ) : null}
+              <CreditTermsNote />
             </div>
           ) : null}
 
