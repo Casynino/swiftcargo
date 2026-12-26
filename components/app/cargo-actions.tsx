@@ -422,9 +422,10 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
                     setOnCredit(false);
                     setTyped(null);
                   }}
-                  className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
                 >
-                  <Tx>Not on credit — take the full payment</Tx>
+                  <Ban className="size-4" />
+                  <Tx>Cancel credit — take the full payment</Tx>
                 </button>
               </div>
             ) : null}

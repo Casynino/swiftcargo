@@ -846,6 +846,18 @@ export function MergePaymentForm({
                 </label>
               ) : null}
               <CreditTermsNote />
+              {/* Changing one's mind is one press: the amount goes back to
+                  everything the ticked bills owe and the release is dropped. */}
+              {creditArmed ? (
+                <button
+                  type="button"
+                  onClick={() => setTyped(null)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
+                >
+                  <Ban className="size-4" />
+                  <Tx>Cancel credit — take the full payment</Tx>
+                </button>
+              ) : null}
             </div>
           ) : null}
 
