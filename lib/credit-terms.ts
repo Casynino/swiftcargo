@@ -64,9 +64,21 @@ export function lateChargeOn(
  * counts (balanceOf), and a bill paid over its total counts only up to it.
  * Summed in shillings when every bill has a shilling figure; otherwise in the
  * bills' own currency, never a mix of the two.
+ *
+ * A shortfall the desk cleared is not money. It is stored as a verified
+ * payment marked `writtenOff`, so counted as it stands it would let a tenth
+ * in cash and a "clear" of the rest pass for half. The half is of what the
+ * customer actually handed over.
  */
-export function paidShare(invoices: Parameters<typeof balanceOf>[0][]) {
-  const balances = invoices.map((invoice) => balanceOf(invoice));
+type BillLike = Parameters<typeof balanceOf>[0];
+type CountedInvoice = Omit<BillLike, "payments"> & {
+  payments: (BillLike["payments"][number] & { writtenOff?: boolean | null })[];
+};
+
+export function paidShare(invoices: CountedInvoice[]) {
+  const balances = invoices.map((invoice) =>
+    balanceOf({ ...invoice, payments: invoice.payments.filter((p) => !p.writtenOff) })
+  );
   const inTzs = balances.length > 0 && balances.every((b) => b.totalTzs && b.paidTzs);
   let total = new Prisma.Decimal(0);
   let paid = new Prisma.Decimal(0);

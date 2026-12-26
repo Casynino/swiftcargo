@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, Ban, Banknote, CalendarClock, Download, FileText, Paperclip, SlidersHorizontal, Tag } from "lucide-react";
+import { ArrowLeftRight, Ban, Banknote, CalendarClock, Download, FileText, Paperclip, SlidersHorizontal, Tag, X } from "lucide-react";
 
 import {
   recordCombinedPayment,
@@ -766,7 +766,11 @@ export function MergePaymentForm({
               <Tx>Overpaid</Tx> {money(gap)}
             </p>
           ) : null}
-          {ticked.length > 0 && cargo > 0 && gap < -(pay === "TZS" ? 0 : 0.001) ? (
+          {/* On credit the part not paid is not a shortfall to clear: it is the
+              balance the customer has ten days for, and the panel below says
+              so. Offering to clear it beside the release would write off the
+              very amount being lent. */}
+          {ticked.length > 0 && cargo > 0 && gap < -(pay === "TZS" ? 0 : 0.001) && !crediting ? (
             <ShortfallNotice
               gapTzs={pay === "TZS" ? -gap : lastRate ? Math.round(-gap * lastRate) : 0}
               gapUsd={pay === "USD" ? -gap : lastRate ? Math.round((-gap / lastRate) * 100) / 100 : null}
@@ -788,32 +792,40 @@ export function MergePaymentForm({
                 halfReached || payFirst <= 0 ? "border-warning/40 bg-warning/[0.06]" : "bg-secondary/40"
               )}
             >
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <Tx>To take the cargo on credit</Tx>
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold">
+                  {canClear ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
+                </p>
+                {/* Changing one's mind is one press: the amount goes back to
+                    everything the ticked bills owe and the release is dropped. */}
+                {creditArmed ? (
+                  <button
+                    type="button"
+                    onClick={() => setTyped(null)}
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    <X className="size-3.5" />
+                    <Tx>Cancel credit</Tx>
+                  </button>
+                ) : null}
+              </div>
               <dl className="tnum space-y-1 text-sm">
                 <div className="flex items-baseline justify-between gap-3">
                   <dt>
-                    <Tx values={[String(CREDIT_TERMS.minPaidPercent)]}>{"Pay now (at least {0}%)"}</Tx>
+                    <Tx>Pay today</Tx>
                   </dt>
                   <dd className="text-base font-bold">{money(payFirst)}</dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
                   <dt>
-                    <Tx values={[String(CREDIT_TERMS.days)]}>{"Then within {0} days"}</Tx>
+                    <Tx values={[String(CREDIT_TERMS.days)]}>{"Balance in {0} days"}</Tx>
                   </dt>
                   <dd className="font-semibold">{money(Math.max(allocated - payFirst, 0))}</dd>
                 </div>
               </dl>
-              {payFirst > 0 ? (
-                <button
-                  type="button"
-                  onClick={usePayFirst}
-                  className="inline-flex h-8 items-center rounded-md border px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
-                >
-                  <Tx>Use this amount</Tx>
-                </button>
-              ) : (
+              {/* The figure is filled in by the Release on credit button above;
+                  a second button here under another name did the same thing. */}
+              {payFirst > 0 ? null : (
                 <p className="text-xs text-muted-foreground">
                   <Tx>Half is already paid. The cargo can be released on credit now.</Tx>
                 </p>
@@ -835,29 +847,17 @@ export function MergePaymentForm({
                     </span>
                     {halfReached ? (
                       <span className="tnum block text-xs text-muted-foreground">
-                        <Tx values={[money(owedAfter), String(CREDIT_TERMS.days)]}>{"{0} stays owed, due within {1} days."}</Tx>
+                        <Tx values={[money(owedAfter), String(CREDIT_TERMS.days)]}>{"Balance {0}, due within {1} days."}</Tx>
                       </span>
                     ) : (
                       <span className="tnum block text-xs">
-                        <Tx values={[money(Math.ceil(halfInPay - paidAfter))]}>{"Half must be paid first — {0} more."}</Tx>
+                        <Tx values={[money(Math.ceil(halfInPay - paidAfter))]}>{"Not half yet — add {0} more."}</Tx>
                       </span>
                     )}
                   </span>
                 </label>
               ) : null}
               <CreditTermsNote />
-              {/* Changing one's mind is one press: the amount goes back to
-                  everything the ticked bills owe and the release is dropped. */}
-              {creditArmed ? (
-                <button
-                  type="button"
-                  onClick={() => setTyped(null)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
-                >
-                  <Ban className="size-4" />
-                  <Tx>Cancel credit — take the full payment</Tx>
-                </button>
-              ) : null}
             </div>
           ) : null}
 

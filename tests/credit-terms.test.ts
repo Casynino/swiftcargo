@@ -111,6 +111,22 @@ describe("has half been paid", () => {
     assert.equal(paidShare([bill("100", ["200000"], "PENDING")]).enough, false);
   });
 
+  test("a cleared shortfall is not money: it never counts toward the half", () => {
+    /* 27,000 in cash and 243,000 written off on a 270,000 bill: settled, but
+       only a tenth was handed over. */
+    const cleared = bill("100", ["27000", "243000"]);
+    cleared.payments[1] = { ...cleared.payments[1], writtenOff: true } as (typeof cleared.payments)[number];
+    const share = paidShare([cleared]);
+    assert.equal(share.paid.toString(), "27000");
+    assert.equal(share.enough, false);
+    assert.equal(share.shortBy.toString(), "108000");
+    /* The same write-off beside a real half changes nothing. */
+    const half = bill("100", ["135000", "10"]);
+    half.payments[1] = { ...half.payments[1], writtenOff: true } as (typeof half.payments)[number];
+    assert.equal(paidShare([half]).enough, true);
+    assert.equal(paidShare([half]).paid.toString(), "135000");
+  });
+
   test("counted across the bills together, whichever one the money landed on", () => {
     /* Two bills of 270,000 each; one settled whole, nothing on the other. */
     const share = paidShare([bill("100", ["270000"]), bill("100")]);

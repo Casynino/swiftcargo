@@ -14,6 +14,7 @@ import {
   Scale,
   Tag,
   Wallet,
+  X,
 } from "lucide-react";
 
 import { recordCombinedPayment, type MergeState } from "@/lib/actions/merge";
@@ -392,12 +393,25 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
 
             {onCredit ? (
               <div className="space-y-2 rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2.5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-warning">
-                  <Tx>To take the cargo on credit</Tx>
-                </p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-warning">
+                    {props.canDecide ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOnCredit(false);
+                      setTyped(null);
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    <X className="size-3.5" />
+                    <Tx>Cancel credit</Tx>
+                  </button>
+                </div>
                 <dl className="tnum space-y-1 text-sm">
                   <div className="flex items-baseline justify-between gap-3">
-                    <dt><Tx values={[String(CREDIT_TERMS.minPaidPercent)]}>{"Pay now (at least {0}%)"}</Tx></dt>
+                    <dt><Tx>Pay today</Tx></dt>
                     <dd className="font-bold">{fmt(payFirst, currency)}</dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
@@ -405,27 +419,16 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
                     <dd className={cn("font-bold", halfIn ? "text-success" : "text-destructive")}>{fmt(cargo, currency)}</dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-3 border-t pt-1 text-muted-foreground">
-                    <dt><Tx values={[String(CREDIT_TERMS.days)]}>{"Then within {0} days"}</Tx></dt>
+                    <dt><Tx values={[String(CREDIT_TERMS.days)]}>{"Balance in {0} days"}</Tx></dt>
                     <dd className="font-semibold">{fmt(leftAfter, currency)}</dd>
                   </div>
                 </dl>
                 {!halfIn ? (
                   <p className="tnum text-xs font-medium text-destructive">
-                    <Tx values={[fmt(Math.ceil(payFirst - cargo), currency)]}>{"Half must be paid first — {0} more."}</Tx>
+                    <Tx values={[fmt(Math.ceil(payFirst - cargo), currency)]}>{"Not half yet — add {0} more."}</Tx>
                   </p>
                 ) : null}
                 <CreditTermsNote />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOnCredit(false);
-                    setTyped(null);
-                  }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
-                >
-                  <Ban className="size-4" />
-                  <Tx>Cancel credit — take the full payment</Tx>
-                </button>
               </div>
             ) : null}
 

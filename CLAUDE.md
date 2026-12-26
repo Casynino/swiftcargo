@@ -181,7 +181,8 @@ provider yet; when one is added it replaces the person reading the code out.
 owner's decision (26 December 2026) a release before the bill is settled needs
 at least half of it verified as paid — counted across every bill handed in
 together, so on a merged payment it is half of the ticked total — and the rest
-is due ten days after the release. From the eleventh day a tenth of what is
+is due ten days after the release. A shortfall the desk cleared is not money
+and never counts toward the half. From the eleventh day a tenth of what is
 still unpaid goes onto the bill as its own "Late charge" line, and another
 every seventh day, each worked out on a figure that already holds the last
 (`lib/credit-terms.ts`, `lib/late-charge.ts`, run with the nightly storage

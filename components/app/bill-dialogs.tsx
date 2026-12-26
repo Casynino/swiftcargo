@@ -615,17 +615,17 @@ function CreditFigures({ quote }: { quote: CreditQuote | null | undefined }) {
       </div>
       {quote.enough ? (
         <div className="flex items-baseline justify-between gap-3 border-t pt-1">
-          <dt className="font-medium"><Tx values={[String(CREDIT_TERMS.days)]}>{"To pay within {0} days"}</Tx></dt>
+          <dt className="font-medium"><Tx values={[String(CREDIT_TERMS.days)]}>{"Balance in {0} days"}</Tx></dt>
           <dd className="text-base font-bold">{quote.rest}</dd>
         </div>
       ) : (
         <>
           <div className="flex items-baseline justify-between gap-3 border-t pt-1">
-            <dt className="font-medium"><Tx values={[String(CREDIT_TERMS.minPaidPercent)]}>{"Pay now (at least {0}%)"}</Tx></dt>
+            <dt className="font-medium"><Tx>Pay today</Tx></dt>
             <dd className="text-base font-bold text-warning">{quote.payFirst}</dd>
           </div>
           <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
-            <dt><Tx values={[String(CREDIT_TERMS.days)]}>{"Then within {0} days"}</Tx></dt>
+            <dt><Tx values={[String(CREDIT_TERMS.days)]}>{"Balance in {0} days"}</Tx></dt>
             <dd className="font-semibold">{quote.rest}</dd>
           </div>
           <p className="pt-1 text-xs text-warning">

@@ -13,7 +13,7 @@ export function CreditTermsNote({ className }: { className?: string }) {
   return (
     <p className={cn("text-xs text-muted-foreground", className)}>
       <Tx values={[String(CREDIT_TERMS.minPaidPercent), String(CREDIT_TERMS.days), String(CREDIT_TERMS.latePercent)]}>
-        {"At least {0}% of the bill must be paid first. The rest is due within {1} days of the release; after that {2}% of what is still unpaid is added to the bill every week until it is paid."}
+        {"The customer pays {0}% or more today and takes the cargo. The balance is due within {1} days. After that, {2}% of the unpaid balance is added every week until it is paid."}
       </Tx>
     </p>
   );
