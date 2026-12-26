@@ -502,7 +502,7 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
                 className={releasing ? "bg-warning text-white hover:bg-warning/90" : undefined}
               >
                 {releasing ? (
-                  props.canDecide ? <Tx>{"Record payment and release on credit"}</Tx> : <Tx>{"Submit to Finance and ask for credit"}</Tx>
+                  props.canDecide ? <Tx>{"Record & release on credit"}</Tx> : <Tx>{"Submit & ask for credit"}</Tx>
                 ) : props.canDecide ? <Tx>{"Confirm payment"}</Tx> : <Tx>{"Submit to Finance"}</Tx>}
               </SubmitButton>
               {onCredit || (props.pickupNote && props.pickupNote.status !== "CANCELLED") ? null : payFirst > 0 ? (

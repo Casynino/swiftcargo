@@ -231,15 +231,18 @@ export function MergePaymentForm({
   const crediting = creditArmed && halfReached;
   const verb = crediting
     ? canClear
-      ? "Record and release on credit"
-      : "Send to Finance and ask for credit"
+      ? "Record & release"
+      : "Send & ask for credit"
     : canClear
       ? "Record"
       : "Send to Finance";
   const label = received > 0
     ? ticked.length === 0
       ? `${verb} · ${money(received)} · tick the cargo first`
-      : `${verb} · ${money(received)} · ${ticked.length} cargo`
+      : crediting
+        ? /* Short enough for one line on a phone; the count is in the list above. */
+          `${verb} · ${money(received)}`
+        : `${verb} · ${money(received)} · ${ticked.length} cargo`
     : `${verb} · tick the cargo it covers`;
 
   /* One bill ticked: everything done to that bill sits beside the money, the
@@ -836,10 +839,10 @@ export function MergePaymentForm({
         </section>
 
         <SubmitButton
-          className="h-11 w-full"
+          className="h-auto min-h-11 w-full whitespace-normal py-2 text-center leading-snug"
           disabled={ticked.length === 0 || cargo <= 0 || (creditArmed && partPayment && !halfReached)}
         >
-          <Banknote className="mr-2 size-4" />
+          <Banknote className="mr-2 size-4 shrink-0" />
           {<Tx>{label}</Tx>}
         </SubmitButton>
       </div>
