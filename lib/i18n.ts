@@ -3374,7 +3374,6 @@ const ZH: Record<string, string> = {
   "Release it on credit": "以赊账方式放货",
   "Release {0} cargo on credit": "赊账放货 {0} 票",
   "Released on credit.": "已赊账放货。",
-  "Paying now": "本次支付",
   "Cancel credit": "取消赊账",
   "Record & release on credit": "录入付款并赊账放货",
   "Submit & ask for credit": "提交财务并申请赊账",

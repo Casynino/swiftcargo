@@ -807,19 +807,16 @@ export function MergePaymentForm({
               </div>
               {crediting ? <input type="hidden" name="releaseOnCredit" value="1" /> : null}
               <dl className="tnum space-y-1 text-sm">
+                {/* Two figures, each said once: what is handed over today — the
+                    amount in the box above — and what is left for the ten days.
+                    The minimum is named only when the amount falls short of it. */}
                 <div className="flex items-baseline justify-between gap-3">
                   <dt>
                     <Tx>Pay today</Tx>
                   </dt>
-                  <dd className="font-bold">{money(payFirst)}</dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt>
-                    <Tx>Paying now</Tx>
-                  </dt>
                   <dd className={cn("font-bold", cargo >= payFirst ? "text-success" : "text-destructive")}>{money(cargo)}</dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-3 border-t pt-1 text-muted-foreground">
+                <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
                   <dt>
                     <Tx values={[String(CREDIT_TERMS.days)]}>{"Balance in {0} days"}</Tx>
                   </dt>

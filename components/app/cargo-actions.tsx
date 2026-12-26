@@ -410,15 +410,14 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
                   </button>
                 </div>
                 <dl className="tnum space-y-1 text-sm">
+                  {/* Two figures, each said once: what is handed over today —
+                      the amount in the box above — and what is left for the
+                      ten days. The minimum is named only when it is not met. */}
                   <div className="flex items-baseline justify-between gap-3">
                     <dt><Tx>Pay today</Tx></dt>
-                    <dd className="font-bold">{fmt(payFirst, currency)}</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt><Tx>Paying now</Tx></dt>
                     <dd className={cn("font-bold", halfIn ? "text-success" : "text-destructive")}>{fmt(cargo, currency)}</dd>
                   </div>
-                  <div className="flex items-baseline justify-between gap-3 border-t pt-1 text-muted-foreground">
+                  <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
                     <dt><Tx values={[String(CREDIT_TERMS.days)]}>{"Balance in {0} days"}</Tx></dt>
                     <dd className="font-semibold">{fmt(leftAfter, currency)}</dd>
                   </div>
