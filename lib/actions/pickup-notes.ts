@@ -237,6 +237,48 @@ export async function releaseSeveralOnCredit(
   return { ok: released.join(" ") };
 }
 
+export type CreditQuote = {
+  total: string;
+  paid: string;
+  /** What must still be handed over for the half to be in. "TZS 0" once it is. */
+  payFirst: string;
+  /** What is left for the ten days once the half is in. */
+  rest: string;
+  enough: boolean;
+};
+
+/**
+ * WHAT A RELEASE ON CREDIT WOULD COST, BEFORE ANYBODY PRESSES.
+ *
+ * The release dialog reads this so the desk can tell the customer the figure —
+ * what to pay now, what is left for the ten days — instead of finding out from
+ * a refusal. It is the same count the release itself makes (paidShare over the
+ * consignments' live bills), and it decides nothing: the release counts again.
+ */
+export async function creditQuote(cargoIds: string[]): Promise<CreditQuote | null> {
+  await authorize("payment.verify");
+  const ids = [...new Set((Array.isArray(cargoIds) ? cargoIds : []).map(String).filter(Boolean))].slice(0, 100);
+  if (ids.length === 0) return null;
+  const bills = await prisma.invoice.findMany({
+    where: {
+      cargoId: { in: ids },
+      cargo: { deletedAt: null },
+      status: { notIn: ["DRAFT", "CANCELLED"] },
+    },
+    include: { payments: true },
+  });
+  if (bills.length === 0) return null;
+  const share = paidShare(bills);
+  const rest = share.total.sub(share.paid).sub(share.shortBy);
+  return {
+    total: formatCurrency(share.total, share.currency),
+    paid: formatCurrency(share.paid, share.currency),
+    payFirst: formatCurrency(share.shortBy, share.currency),
+    rest: formatCurrency(rest.greaterThan(0) ? rest : 0, share.currency),
+    enough: share.enough,
+  };
+}
+
 /**
  * Withdraw one.
  *

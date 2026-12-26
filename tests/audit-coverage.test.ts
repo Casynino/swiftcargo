@@ -108,6 +108,7 @@ const NO_TRAIL_NEEDED: Record<string, string> = {
   "claims.ts:verifyClaims": "delegates to the payment actions, which audit",
   "pickup-notes.ts:releaseSeveralOnCredit": "hands each consignment to the same private issuer issuePickupNote uses, which writes the pickupNote.issue AuditLog row with the credit terms and reason",
   "credit.ts:creditCandidates": "a read",
+  "pickup-notes.ts:creditQuote": "a read — what a release on credit would need paid first; the release counts again and audits itself",
   "customers.ts:searchCustomers": "a read",
   "customers.ts:customerByPhone": "a read",
   "invoices.ts:confirmContainerPricing": "delegates to confirmPrices",

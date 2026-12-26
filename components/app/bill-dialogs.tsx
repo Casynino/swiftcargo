@@ -18,7 +18,8 @@ import {
   removeDiscount,
   repriceInvoice,
 } from "@/lib/actions/invoices";
-import { issuePickupNote, releaseSeveralOnCredit } from "@/lib/actions/pickup-notes";
+import { creditQuote, issuePickupNote, releaseSeveralOnCredit, type CreditQuote } from "@/lib/actions/pickup-notes";
+import { CREDIT_TERMS } from "@/lib/credit-rule";
 import { CreditTermsNote } from "@/components/app/credit-terms-note";
 import { FormMessage } from "@/components/app/form-message";
 import { SubmitButton } from "@/components/app/submit-button";
@@ -539,6 +540,7 @@ export function CreditDialog({
   const tx = useT();
   const [state, action] = useActionState<State, FormData>(issuePickupNote, {});
   useCloseOnOk(state, onClose);
+  const quote = useCreditQuote([cargoId]);
   return (
     <Shell onClose={onClose} className="max-w-md">
       <form action={action} className="space-y-3">
@@ -550,11 +552,14 @@ export function CreditDialog({
           <span className="tnum text-xs text-muted-foreground">{invoiceNumber}</span>
         </p>
         <p className="text-sm font-semibold"><Tx>Release on credit ·</Tx> {amountLabel} <Tx>still owed</Tx></p>
-        <CreditTermsNote className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-foreground" />
-        <Input name="creditReason" autoFocus defaultValue={defaultReason} placeholder={tx("A note for the record (optional)")} className="h-9" />
+        {/* What Support wrote when they asked rides along unseen; the desk
+            releasing has nothing to type. */}
+        {defaultReason ? <input type="hidden" name="creditReason" value={defaultReason} /> : null}
+        <CreditFigures quote={quote} />
+        <CreditTermsNote />
         <FormMessage error={state.error} />
         <div className="flex items-center gap-3">
-          <SubmitButton size="sm" pendingLabel="Releasing…" className="bg-warning text-white hover:bg-warning/90">
+          <SubmitButton size="sm" pendingLabel="Releasing…" disabled={quote ? !quote.enough : false} className="bg-warning text-white hover:bg-warning/90">
             {tx("Release it on credit")}
           </SubmitButton>
           <button type="button" onClick={onClose} className="text-xs text-muted-foreground hover:text-foreground">
@@ -567,6 +572,73 @@ export function CreditDialog({
       </form>
     </Shell>
   );
+}
+
+/** The figures for these consignments, read once when the dialog opens.
+ * Undefined while they load, null when there is nothing billed. */
+function useCreditQuote(cargoIds: string[]) {
+  const [quote, setQuote] = useState<CreditQuote | null | undefined>(undefined);
+  const key = cargoIds.join(",");
+  useEffect(() => {
+    let live = true;
+    creditQuote(key.split(",").filter(Boolean))
+      .then((q) => live && setQuote(q))
+      .catch(() => live && setQuote(null));
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return quote;
+}
+
+/**
+ * WHAT TO PAY NOW, AND WHAT IS LEFT FOR THE TEN DAYS.
+ *
+ * The desk reads these to the customer, so the amount to hand over is the
+ * largest thing in the box. Once the half is in, it says so and shows only
+ * what is left to pay.
+ */
+function CreditFigures({ quote }: { quote: CreditQuote | null | undefined }) {
+  if (quote === undefined) {
+    return <p className="text-xs text-muted-foreground"><Tx>Loading…</Tx></p>;
+  }
+  if (quote === null) return null;
+  return (
+    <dl className="tnum space-y-1 rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-sm">
+      <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
+        <dt><Tx>Bill total</Tx></dt>
+        <dd>{quote.total}</dd>
+      </div>
+      <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
+        <dt><Tx>Paid so far</Tx></dt>
+        <dd>{quote.paid}</dd>
+      </div>
+      {quote.enough ? (
+        <div className="flex items-baseline justify-between gap-3 border-t pt-1">
+          <dt className="font-medium"><Tx values={[String(CREDIT_TERMS.days)]}>{"To pay within {0} days"}</Tx></dt>
+          <dd className="text-base font-bold">{quote.rest}</dd>
+        </div>
+      ) : (
+        <>
+          <div className="flex items-baseline justify-between gap-3 border-t pt-1">
+            <dt className="font-medium"><Tx values={[String(CREDIT_TERMS.minPaidPercent)]}>{"Pay now (at least {0}%)"}</Tx></dt>
+            <dd className="text-base font-bold text-warning">{quote.payFirst}</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
+            <dt><Tx values={[String(CREDIT_TERMS.days)]}>{"Then within {0} days"}</Tx></dt>
+            <dd className="font-semibold">{quote.rest}</dd>
+          </div>
+          <p className="pt-1 text-xs text-warning">
+            <Tx>Record that payment first, then the cargo can go.</Tx>
+          </p>
+        </>
+      )}
+    </dl>
+  );
+}
+
+function MergedFigures({ cargoIds }: { cargoIds: string[] }) {
+  return <CreditFigures quote={useCreditQuote(cargoIds)} />;
 }
 
 type CreditProps = {
@@ -680,8 +752,8 @@ export function MergedCreditButton({
               </p>
             </div>
             <p className="text-sm font-semibold"><Tx>Release on credit ·</Tx> {amountLabel} <Tx>still owed</Tx></p>
-            <CreditTermsNote className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-foreground" />
-            <Input name="creditReason" autoFocus placeholder={tx("A note for the record (optional)")} className="h-9" />
+            <MergedFigures cargoIds={cargo.map((c) => c.cargoId)} />
+            <CreditTermsNote />
             <FormMessage error={state.error} />
             <div className="flex items-center gap-3">
               <SubmitButton size="sm" pendingLabel="Releasing…" className="bg-warning text-white hover:bg-warning/90">

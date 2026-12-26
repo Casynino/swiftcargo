@@ -3374,6 +3374,8 @@ const ZH: Record<string, string> = {
   "Release it on credit": "以赊账方式放货",
   "Release {0} cargo on credit": "赊账放货 {0} 票",
   "Released on credit.": "已赊账放货。",
+  "To pay within {0} days": "须在 {0} 天内付清",
+  "Record that payment first, then the cargo can go.": "请先录入该笔付款，然后才能放货。",
   "To take the cargo on credit": "赊账提货须知",
   "Pay now (at least {0}%)": "现在须付（至少 {0}%）",
   "Then within {0} days": "其余须在 {0} 天内付清",
