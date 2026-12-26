@@ -123,6 +123,7 @@ export function MergePaymentForm({
   const [transportFrom, setTransportFrom] = useState("");
   const [accountId, setAccountId] = useState("");
   const [part, setPart] = useState(false);
+  const moneyRef = useRef<HTMLDivElement>(null);
   /* One key per payment: a double press lands once. A fresh one after it
      records, for the next handover. */
   const [submitKey, setSubmitKey] = useState(() => crypto.randomUUID());
@@ -265,6 +266,72 @@ export function MergePaymentForm({
     );
   }
 
+  const partToggle = (
+          <button
+            type="button"
+            onClick={() => {
+              setPart((v) => !v);
+              setTyped(part ? null : typed);
+            }}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors",
+              part
+                ? "border-brand/40 bg-brand/10 text-brand"
+                : "bg-card hover:bg-secondary"
+            )}
+          >
+            <SlidersHorizontal className="size-3.5" />
+            {part ? <Tx>{"Pay them in full"}</Tx> : <Tx>{"They are paying part of a bill"}</Tx>}
+          </button>
+  );
+
+  const creditPanel =
+    creditArmed && held.length > 0 && allocated > 0 ? (
+            <div className="space-y-2 rounded-lg border border-warning/40 bg-warning/[0.06] px-3 py-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold">
+                  {canClear ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
+                </p>
+                {/* Changing one's mind is one press: the amount goes back to
+                    everything the ticked bills owe and the release is dropped. */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreditArmed(false);
+                    setTyped(null);
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                  <Tx>Cancel credit</Tx>
+                </button>
+              </div>
+              <dl className="tnum space-y-1 text-sm">
+                {/* Two figures, each said once: what is handed over today — the
+                    amount in the box above — and what is left for the ten days.
+                    The minimum is named only when the amount falls short of it. */}
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt>
+                    <Tx>Pay today</Tx>
+                  </dt>
+                  <dd className={cn("font-bold", cargo >= payFirst ? "text-success" : "text-destructive")}>{money(cargo)}</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
+                  <dt>
+                    <Tx values={[String(CREDIT_TERMS.days)]}>{"Balance in {0} days"}</Tx>
+                  </dt>
+                  <dd className="font-semibold">{money(owedAfter)}</dd>
+                </div>
+              </dl>
+              {cargo < payFirst ? (
+                <p className="tnum text-xs font-medium text-destructive">
+                  <Tx values={[money(Math.ceil(payFirst - cargo))]}>{"Not half yet — add {0} more."}</Tx>
+                </p>
+              ) : null}
+              <CreditTermsNote />
+            </div>
+          ) : null;
+
   return (
     <form
       action={action}
@@ -303,7 +370,9 @@ export function MergePaymentForm({
       ) : null}
 
       {/* LEFT: the job. Which cargo is this customer paying for. */}
-      <section className="overflow-hidden rounded-xl border bg-card shadow-soft">
+      {/* Clipped, not overflow-hidden: a hidden box is its own scroller and the
+          bar inside it could then never hold to the bottom of the screen. */}
+      <section className="min-w-0 overflow-clip rounded-xl border bg-card shadow-soft">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3">
           <div>
             <h2 className="font-semibold"><Tx>Which cargo are they paying for?</Tx></h2>
@@ -425,8 +494,14 @@ export function MergePaymentForm({
           </ul>
         ) : null}
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-secondary/20 px-5 py-3">
-          <div>
+        <footer
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-3 border-t bg-secondary/20 px-5 py-3",
+            ticked.length > 0 &&
+              "max-xl:sticky max-xl:bottom-0 max-xl:z-20 max-xl:flex-nowrap max-xl:bg-background max-xl:py-2.5 max-lg:bottom-[calc(3.5rem+env(safe-area-inset-bottom))]"
+          )}
+        >
+          <div className="min-w-0">
             <p className="text-xs text-muted-foreground">{picked.size} <Tx>selected</Tx></p>
             <p className="tnum text-lg font-bold">{money(allocated)}</p>
             {storageTotal > 0.005 ? (
@@ -440,23 +515,22 @@ export function MergePaymentForm({
               </p>
             ) : null}
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setPart((v) => !v);
-              setTyped(part ? null : typed);
-            }}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors",
-              part
-                ? "border-brand/40 bg-brand/10 text-brand"
-                : "bg-card hover:bg-secondary"
-            )}
-          >
-            <SlidersHorizontal className="size-3.5" />
-            {part ? <Tx>{"Pay them in full"}</Tx> : <Tx>{"They are paying part of a bill"}</Tx>}
-          </button>
+          {/* Below the two columns the money form is under the whole list. The
+              bar stays in reach while the cargo is ticked, and one press goes
+              to the form, where credit and the rest are at the top. */}
+          {ticked.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => moneyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-brand-foreground xl:hidden"
+            >
+              <Banknote className="size-4 shrink-0" />
+              <Tx>Record payment</Tx>
+            </button>
+          ) : null}
+          <div className="contents max-xl:hidden">{partToggle}</div>
         </footer>
+        <div className="border-t px-5 py-3 xl:hidden">{partToggle}</div>
 
         {canChangeBill && storageTicked.length > 0 ? (
           <RemoveStorage
@@ -495,7 +569,7 @@ export function MergePaymentForm({
 
       {/* RIGHT: the money, pre-filled from what was ticked. Sticky so a long
           cargo list does not scroll the button away. */}
-      <div className="space-y-4 xl:sticky xl:top-4">
+      <div ref={moneyRef} className="min-w-0 scroll-mt-24 space-y-4 xl:sticky xl:top-4">
         <section className="space-y-4 rounded-xl border bg-card p-5 shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-semibold">
@@ -539,7 +613,7 @@ export function MergePaymentForm({
           ) : null}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="min-w-0 space-y-1.5">
+            <div className="min-w-0 space-y-1.5 max-xl:[order:-3]">
               <Label htmlFor="cargoShown"><Tx>Cargo charge (</Tx>{pay})</Label>
               <Input
                 id="cargoShown"
@@ -557,8 +631,9 @@ export function MergePaymentForm({
               ) : null}
             </div>
 
+            <div className="grid grid-cols-2 gap-3 sm:contents">
             <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="transport"><Tx>Transport they added</Tx></Label>
+              <Label htmlFor="transport" className="max-sm:text-xs"><Tx>Transport they added</Tx></Label>
               <Input
                 id="transport"
                 name="transport"
@@ -572,7 +647,7 @@ export function MergePaymentForm({
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="transportAccountId"><Tx>Transport settled from</Tx></Label>
+              <Label htmlFor="transportAccountId" className="max-sm:text-xs"><Tx>Transport settled from</Tx></Label>
               {/* Greyed until there is a fare — a disabled field is not sent,
                   so nothing is asked for when there is nothing to pay. */}
               <NativeSelect
@@ -594,8 +669,12 @@ export function MergePaymentForm({
                 ))}
               </NativeSelect>
             </div>
+            </div>
 
-            <div className="min-w-0 space-y-1.5">
+            {/* Under the amount it changes, where a phone still shows both. */}
+            <div className="empty:hidden max-xl:[order:-2] sm:col-span-2 xl:hidden">{creditPanel}</div>
+
+            <div className="min-w-0 space-y-1.5 max-xl:[order:-1]">
               <Label htmlFor="accountId"><Tx>Where did it land?</Tx></Label>
               <NativeSelect
                 id="accountId"
@@ -620,7 +699,7 @@ export function MergePaymentForm({
                 credit from here, all of them on one reason, without opening
                 each consignment in turn. */}
             {!only && held.length > 0 && payFirst > 0 ? (
-              <div className="sm:col-span-2">
+              <div className={cn("max-xl:[order:-4] sm:col-span-2", creditArmed && "hidden")}>
                 <button
                   type="button"
                   onClick={usePayFirst}
@@ -631,7 +710,7 @@ export function MergePaymentForm({
                 </button>
               </div>
             ) : !only && held.length > 0 && canClear ? (
-              <div className="sm:col-span-2">
+              <div className="max-xl:[order:-4] sm:col-span-2">
                 <MergedCreditButton
                   cargo={ticked.map((b) => ({ cargoId: b.cargoId, reference: b.cargo }))}
                   customer={customerName}
@@ -640,7 +719,7 @@ export function MergePaymentForm({
               </div>
             ) : null}
             {only ? (
-              <div className="space-y-2 sm:col-span-2">
+              <div className="space-y-2 max-xl:[order:-4] sm:col-span-2">
                 <div className="flex flex-wrap gap-2">
                   <a
                     href={`/app/finance/invoices/${only.invoiceId}`}
@@ -664,7 +743,7 @@ export function MergePaymentForm({
                     <button
                       type="button"
                       onClick={usePayFirst}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
+                      className={cn("inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors hover:bg-secondary max-xl:order-first", creditArmed && "hidden")}
                     >
                       <CalendarClock className="size-4" />
                       {canClear ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
@@ -785,52 +864,8 @@ export function MergePaymentForm({
           {/* Shown only once the desk asks for it. The same form becomes the
               payment that earns the release: the half is filled in, more can
               be typed over it, and the figures follow what is typed. */}
-          {creditArmed && held.length > 0 && allocated > 0 ? (
-            <div className="space-y-2 rounded-lg border border-warning/40 bg-warning/[0.06] px-3 py-2.5">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-semibold">
-                  {canClear ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
-                </p>
-                {/* Changing one's mind is one press: the amount goes back to
-                    everything the ticked bills owe and the release is dropped. */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCreditArmed(false);
-                    setTyped(null);
-                  }}
-                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <X className="size-3.5" />
-                  <Tx>Cancel credit</Tx>
-                </button>
-              </div>
-              {crediting ? <input type="hidden" name="releaseOnCredit" value="1" /> : null}
-              <dl className="tnum space-y-1 text-sm">
-                {/* Two figures, each said once: what is handed over today — the
-                    amount in the box above — and what is left for the ten days.
-                    The minimum is named only when the amount falls short of it. */}
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt>
-                    <Tx>Pay today</Tx>
-                  </dt>
-                  <dd className={cn("font-bold", cargo >= payFirst ? "text-success" : "text-destructive")}>{money(cargo)}</dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
-                  <dt>
-                    <Tx values={[String(CREDIT_TERMS.days)]}>{"Balance in {0} days"}</Tx>
-                  </dt>
-                  <dd className="font-semibold">{money(owedAfter)}</dd>
-                </div>
-              </dl>
-              {cargo < payFirst ? (
-                <p className="tnum text-xs font-medium text-destructive">
-                  <Tx values={[money(Math.ceil(payFirst - cargo))]}>{"Not half yet — add {0} more."}</Tx>
-                </p>
-              ) : null}
-              <CreditTermsNote />
-            </div>
-          ) : null}
+          {crediting ? <input type="hidden" name="releaseOnCredit" value="1" /> : null}
+          <div className="contents max-xl:hidden">{creditPanel}</div>
 
           <FormMessage error={state.error} ok={state.ok} />
         </section>

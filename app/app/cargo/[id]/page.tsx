@@ -892,7 +892,11 @@ export default async function CargoDetailPage({
 
         </div>
 
-        <div className="space-y-6">
+        {/* On a phone the two columns become one, and this one's cards are laid
+            straight into it so each can take its own place: what is done with
+            the cargo goes above what is known about it. Before there is a bill
+            there is nothing to do here, and the facts stay on top. */}
+        <div className="max-lg:contents lg:space-y-6">
           {/*
             THE MONEY FIRST.
 
@@ -908,6 +912,7 @@ export default async function CargoDetailPage({
               storage clock running until the cargo is collected. The Dar
               warehouse checking it in does not start or move the clock. */}
           {billHere && storage.configured && cargo.clearedAt && can(user.role, "finance.view") ? (
+            <div className="min-w-0 max-lg:[order:-1]">
             <StorageCard
               invoiceId={billHere.id}
               currency={storage.currency}
@@ -923,6 +928,7 @@ export default async function CargoDetailPage({
               since={formatDate(cargo.clearedAt)}
               waived={billHere.storageWaivedAt ? billHere.storageWaivedReason ?? "no reason given" : null}
             />
+            </div>
           ) : null}
 
           {/* Paying for several at once is a different act with its own
@@ -931,7 +937,7 @@ export default async function CargoDetailPage({
           {otherUnpaid > 0 && can(user.role, "payment.submit") ? (
             <Link
               href={`/app/finance/payments/new/${cargo.receiverId}`}
-              className="block rounded-xl border border-brand/40 bg-brand/5 p-4 text-sm transition-colors hover:bg-brand/10"
+              className="block rounded-xl border border-brand/40 bg-brand/5 p-4 text-sm transition-colors hover:bg-brand/10 max-lg:[order:-2]"
             >
               <span className="font-medium">
                 {cargo.receiver.fullName} <Tx>has</Tx> {otherUnpaid} <Tx>{otherUnpaid === 1 ? "other unpaid consignment" : "other unpaid consignments"}</Tx>
@@ -943,6 +949,7 @@ export default async function CargoDetailPage({
           ) : null}
 
           {can(user.role, "finance.view") ? (
+            <div className={cn("min-w-0", billHere && "max-lg:[order:-3]")}>
             <CargoActions
               cargoId={cargo.id}
               cargoReference={cargo.reference}
@@ -1052,6 +1059,7 @@ export default async function CargoDetailPage({
                   : null
               }
             />
+            </div>
           ) : null}
 
           {canNotify ? (

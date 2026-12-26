@@ -195,10 +195,11 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
   const eligible = props.accounts.filter((a) => a.currency === currency);
   const fareAccounts = eligible.filter((a) => a.kind !== "BANK");
 
-  const owedBoth =
-    bill.outstandingTzs !== null
-      ? `USD ${bill.outstanding.toFixed(2)} · TZS ${bill.outstandingTzs.toLocaleString("en-US")}`
-      : fmt(bill.outstanding, "USD");
+  /* The shillings are what is counted out at the desk, so they lead; the
+     dollars of the bill sit under them. Side by side they broke in the middle
+     of a figure on a phone. */
+  const owedLead = bill.outstandingTzs !== null ? fmt(bill.outstandingTzs, "TZS") : fmt(bill.outstanding, "USD");
+  const owedUnder = bill.outstandingTzs !== null ? fmt(bill.outstanding, "USD") : null;
 
   const settles =
     rate && cargo > 0
@@ -221,6 +222,45 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
       ) : null}
     </>
   ) : null;
+
+  /* Said once and shown in one of two places: beside Confirm on a computer, at
+     the top of the form on a phone, where the end of the form is a scroll away. */
+  const creditButton =
+    onCredit || (props.pickupNote && props.pickupNote.status !== "CANCELLED") ? null : payFirst > 0 ? (
+                /* Half is not in yet: the button turns the form above into the
+                   payment for it instead of opening a box that could only say
+                   "pay first". */
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOnCredit(true);
+                    setTyped(String(payFirst));
+                  }}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
+                >
+                  <CalendarClock className="size-4" />
+                  {props.canDecide ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
+                </button>
+              ) : props.canDecide ? (
+                <CreditButton
+                  cargoId={props.cargoId}
+                  cargoReference={props.cargoReference}
+                  customer={props.customerName}
+                  invoiceNumber={bill.number}
+                  amountLabel={bill.outstandingTzs !== null ? fmt(bill.outstandingTzs, "TZS") : fmt(bill.outstanding, "USD")}
+                  onCredit={false}
+                />
+              ) : (
+                <AskCreditButton
+                  invoiceId={bill.id}
+                  invoiceNumber={bill.number}
+                  cargoReference={props.cargoReference}
+                  customer={props.customerName}
+                  owedLabel={bill.outstandingTzs !== null ? fmt(bill.outstandingTzs, "TZS") : fmt(bill.outstanding, "USD")}
+                />
+              );
+
+  const quick = "inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors hover:bg-secondary";
 
   const dialogs = (
     <>
@@ -249,11 +289,14 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
     <div className="border-l-2 border-brand px-4 py-3.5">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 text-left font-medium">
         <Wallet className={props.settled ? "size-4 text-success" : "size-5 text-brand"} />
-        <span className={props.settled ? "text-sm" : "text-base"}>
+        <span className={props.settled ? "text-sm" : "whitespace-nowrap text-base"}>
           {props.settled ? <Tx>{"Settled in full"}</Tx> : <Tx>{"Record payment"}</Tx>}
         </span>
         {!props.settled ? (
-          <span className="tnum ml-auto text-right font-mono text-sm text-brand">{owedBoth}</span>
+          <span className="tnum ml-auto whitespace-nowrap text-right text-brand">
+            <span className="block text-base font-bold leading-tight">{owedLead}</span>
+            {owedUnder ? <span className="block text-xs text-muted-foreground">{owedUnder}</span> : null}
+          </span>
         ) : null}
       </button>
 
@@ -298,7 +341,7 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
             ) : null}
           </div>
         ) : (
-          <form action={action} className="mt-4 space-y-3">
+          <form action={action} className="mt-4 flex flex-col gap-3">
             <input type="hidden" name="customerId" value={props.customerId} />
             <input type="hidden" name="invoiceIds" value={bill.id} />
             <input type="hidden" name="currency" value={currency} />
@@ -306,7 +349,32 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
             <input type="hidden" name="idempotencyKey" value={key} />
             {releasing && halfIn ? <input type="hidden" name="releaseOnCredit" value="1" /> : null}
 
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+            {/* ON A PHONE, EVERYTHING THAT CAN BE DONE IS SEEN FIRST. The order
+                classes below follow it: the amount, the credit it may turn
+                into, the account, then the parts most payments leave alone. */}
+            <div className="flex flex-wrap items-center gap-2 lg:hidden">
+              {creditButton}
+              {props.canChangeBill ? (
+                <button type="button" onClick={() => setDialog("discount")} className={quick}>
+                  <Tag className="size-3.5 text-brand" />
+                  {tx("Discount")}
+                </button>
+              ) : null}
+              {props.canChangeBill && bill.cbm ? (
+                <button type="button" onClick={() => setDialog("rate")} className={quick}>
+                  <Scale className="size-3.5 text-brand" />
+                  {tx("Edit price")}
+                </button>
+              ) : null}
+              {props.canChangeRate ? (
+                <button type="button" onClick={() => setDialog("fx")} className={quick}>
+                  <ArrowLeftRight className="size-3.5 text-brand" />
+                  {tx("Change the rate")}
+                </button>
+              ) : null}
+            </div>
+
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 max-lg:order-1">
               <div className="space-y-1.5">
                 <Label className="text-xs">{tx("Cargo charge")}</Label>
                 <Input
@@ -336,7 +404,7 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 max-lg:order-4">
               <div className="space-y-1.5">
                 <Label className="text-xs">{tx("Transport they added")}</Label>
                 <Input
@@ -370,8 +438,8 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
               </div>
             </div>
 
-            <div className="space-y-2.5">
-              {corrections}
+            <div className={cn("space-y-2.5 max-lg:order-5", !props.storageLine && "max-lg:hidden")}>
+              <div className="space-y-2.5 empty:hidden max-lg:hidden">{corrections}</div>
               {props.storageLine ? (
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Ban className="size-3.5" />
@@ -381,18 +449,18 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
             </div>
 
             {settles ? (
-              <p className="tnum rounded-md border bg-secondary/30 px-3 py-2 text-xs text-muted-foreground">{<Tx>{settles}</Tx>}</p>
+              <p className="tnum rounded-md border bg-secondary/30 px-3 py-2 text-xs text-muted-foreground max-lg:order-1">{<Tx>{settles}</Tx>}</p>
             ) : null}
 
             {props.canChangeRate ? (
-              <button type="button" onClick={() => setDialog("fx")} className="flex items-center gap-1.5 text-xs text-brand hover:underline">
+              <button type="button" onClick={() => setDialog("fx")} className="hidden items-center lg:flex gap-1.5 text-xs text-brand hover:underline">
                 <ArrowLeftRight className="size-3.5" />
                 {tx("Change the rate")}
               </button>
             ) : null}
 
             {onCredit ? (
-              <div className="space-y-2 rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2.5">
+              <div className="space-y-2 rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2.5 max-lg:order-2">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-semibold text-warning">
                     {props.canDecide ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
@@ -431,6 +499,7 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
               </div>
             ) : null}
 
+            <div className="empty:hidden max-lg:order-2">
             {over ? (
               <p className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-sm font-semibold">
                 <Tx>Overpaid</Tx> {fmt(cargo - owed, currency)}
@@ -458,9 +527,10 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
                 billNumber={bill.number}
               />
             ) : null}
+            </div>
 
             {eligible.length > 0 ? (
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 max-lg:order-3">
                 <Label className="text-xs">{tx("Landed in")}</Label>
                 <NativeSelect name="accountId" required value={accountId} onChange={(e) => setAccountId(e.target.value)} className="h-10">
                   <option value="" disabled>
@@ -474,12 +544,12 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
                 </NativeSelect>
               </div>
             ) : (
-              <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+              <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning max-lg:order-3">
                 <Tx>No open account can hold</Tx> {currency}<Tx>. Switch the money above, or open an account for it first.</Tx>
               </p>
             )}
 
-            <label className="flex cursor-pointer items-center gap-2 rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-xs">
+            <label className="flex cursor-pointer items-center gap-2 rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-xs max-lg:order-6">
               <Paperclip className="size-3.5 text-warning" />
               <span className="font-medium text-warning">{tx("Proof")}</span>
               <input
@@ -492,53 +562,24 @@ function PaymentPanel(props: Props & { bill: CargoBill; settled: boolean }) {
 
             {/* No date to type: the payment is dated the moment it is
                 recorded, and every later change keeps its own time. */}
-            <FormMessage error={state.error} ok={state.ok} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="empty:hidden max-lg:order-7">
+              <FormMessage error={state.error} ok={state.ok} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 max-lg:order-8">
               <SubmitButton
                 size="sm"
                 pendingLabel={tx("Recording…")}
                 disabled={cargo <= 0 || (releasing && !halfIn)}
-                className={releasing ? "bg-warning text-white hover:bg-warning/90" : undefined}
+                className={cn("max-lg:h-11 max-lg:w-full", releasing && "bg-warning text-white hover:bg-warning/90")}
               >
                 {releasing ? (
                   props.canDecide ? <Tx>{"Record & release on credit"}</Tx> : <Tx>{"Submit & ask for credit"}</Tx>
                 ) : props.canDecide ? <Tx>{"Confirm payment"}</Tx> : <Tx>{"Submit to Finance"}</Tx>}
               </SubmitButton>
-              {onCredit || (props.pickupNote && props.pickupNote.status !== "CANCELLED") ? null : payFirst > 0 ? (
-                /* Half is not in yet: the button turns the form above into the
-                   payment for it instead of opening a box that could only say
-                   "pay first". */
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOnCredit(true);
-                    setTyped(String(payFirst));
-                  }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors hover:bg-secondary"
-                >
-                  <CalendarClock className="size-4" />
-                  {props.canDecide ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
-                </button>
-              ) : props.canDecide ? (
-                <CreditButton
-                  cargoId={props.cargoId}
-                  cargoReference={props.cargoReference}
-                  customer={props.customerName}
-                  invoiceNumber={bill.number}
-                  amountLabel={bill.outstandingTzs !== null ? fmt(bill.outstandingTzs, "TZS") : fmt(bill.outstanding, "USD")}
-                  onCredit={false}
-                />
-              ) : (
-                <AskCreditButton
-                  invoiceId={bill.id}
-                  invoiceNumber={bill.number}
-                  cargoReference={props.cargoReference}
-                  customer={props.customerName}
-                  owedLabel={bill.outstandingTzs !== null ? fmt(bill.outstandingTzs, "TZS") : fmt(bill.outstanding, "USD")}
-                />
-              )}
+              {/* On a phone it stands at the top of the form instead. */}
+              <div className="contents max-lg:hidden">{creditButton}</div>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground max-lg:order-9">
               {props.canDecide
                 ? <Tx>{"It counts against the bill straight away, and the receipt is issued."}</Tx>
                 : <Tx>{"Nothing is settled until Finance verifies it. No money moves on this screen."}</Tx>}
