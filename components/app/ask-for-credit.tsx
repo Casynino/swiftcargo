@@ -2,15 +2,15 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { CalendarClock, Clock, Search, X } from "lucide-react";
+import { CalendarClock, Search, X } from "lucide-react";
 
 import { useEscape } from "@/components/app/use-escape";
 import { CreditDialog } from "@/components/app/bill-dialogs";
+import { CreditTermsNote } from "@/components/app/credit-terms-note";
 import { FormMessage } from "@/components/app/form-message";
 import { SubmitButton } from "@/components/app/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import {
   creditCandidates,
   requestCredit,
@@ -20,7 +20,6 @@ import {
 import { Tx } from "@/components/app/tx";
 import { useT } from "@/components/app/locale-provider";
 
-const TERMS = [7, 14, 30, 60] as const;
 
 /**
  * "THIS CUSTOMER WANTS TO TAKE THE CARGO NOW AND PAY LATER."
@@ -229,8 +228,8 @@ export function AskForCredit({ canApprove }: { canApprove: boolean }) {
 
 /**
  * The ask. Commits nothing: no note is written and the cargo does not move.
- * The terms are chosen here so Finance answers a specific question — may this
- * customer have 30 days on this bill — rather than inventing one.
+ * The terms are the company's and are shown, not chosen, so Finance answers
+ * one question — may this customer take the goods on this bill.
  */
 function CreditRequestForm({
   bill,
@@ -264,23 +263,11 @@ function CreditRequestForm({
           </span>
         ) : null}
       </p>
-      <label className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Clock className="size-4" />
-        <Tx>Terms</Tx>
-        <NativeSelect name="creditDays" defaultValue="14" className="h-9 w-40">
-          {TERMS.map((d) => (
-            <option key={d} value={d}>
-              <Tx>{`${d} days`}</Tx>
-            </option>
-          ))}
-        </NativeSelect>
-      </label>
+      <CreditTermsNote className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-foreground" />
       <Input
         name="creditReason"
-        required
-        minLength={3}
         autoFocus
-        placeholder={say("Why are they asking? Finance reads this.")}
+        placeholder={say("A note for Finance (optional)")}
         className="h-9"
       />
       <FormMessage error={state.error} />
@@ -315,7 +302,6 @@ export function ReleaseRequest({
   customer,
   invoiceNumber,
   amountLabel,
-  days,
   reason,
 }: {
   cargoId: string;
@@ -323,7 +309,6 @@ export function ReleaseRequest({
   customer: string;
   invoiceNumber: string;
   amountLabel: string;
-  days: number;
   reason: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -345,7 +330,6 @@ export function ReleaseRequest({
           customer={customer}
           invoiceNumber={invoiceNumber}
           amountLabel={amountLabel}
-          defaultDays={(TERMS as readonly number[]).includes(days) ? days : 14}
           defaultReason={reason}
           onClose={() => setOpen(false)}
         />

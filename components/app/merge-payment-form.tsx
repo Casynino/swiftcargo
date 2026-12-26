@@ -11,6 +11,7 @@ import {
 import { waiveStorage } from "@/lib/actions/invoices";
 import { AskCreditButton } from "@/components/app/ask-for-credit";
 import { CreditButton, DiscountDialog, ExchangeRateDialog, MergedCreditButton, RateDialog } from "@/components/app/bill-dialogs";
+import { CreditTermsNote } from "@/components/app/credit-terms-note";
 import { FormMessage } from "@/components/app/form-message";
 import { MergedNotifyButton } from "@/components/app/merged-notify-button";
 import { ShortfallNotice } from "@/components/app/shortfall-notice";
@@ -18,6 +19,7 @@ import { SubmitButton } from "@/components/app/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { CREDIT_TERMS } from "@/lib/credit-rule";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +29,9 @@ export type MergeBill = {
   invoiceId: string;
   number: string;
   cargoId: string;
+  /** A pickup note is already out for this cargo — there is nothing left to
+   * release, only money to take. */
+  released: boolean;
   /** The bill in dollars, as written. */
   total: number;
   cargo: string;
@@ -166,6 +171,24 @@ export function MergePaymentForm({
     setClearArmed(false);
   }, [cargo, pay, picked]);
   const over = gap > (pay === "TZS" ? 0 : 0.001);
+
+  /* PART NOW, THE GOODS NOW, THE REST IN TEN DAYS.
+
+     Offered only on a part payment, and only once this payment brings what has
+     been paid on the ticked bills to at least half of them — counted across
+     all of them together. The figures here are for the desk to read; the
+     server counts the half again from verified money before anything leaves. */
+  const billedInPay = ticked.reduce((s, b) => s + inPay(b, b.total), 0);
+  const owedAfter = Math.max(allocated - cargo, 0);
+  const paidAfter = billedInPay - owedAfter;
+  const halfInPay = (billedInPay * CREDIT_TERMS.minPaidPercent) / 100;
+  const held = ticked.filter((b) => !b.released);
+  const partPayment = held.length > 0 && cargo > 0 && gap < -(pay === "TZS" ? 0 : 0.001);
+  const halfReached = partPayment && paidAfter >= halfInPay;
+  const [creditArmed, setCreditArmed] = useState(false);
+  useEffect(() => {
+    setCreditArmed(false);
+  }, [cargo, pay, picked]);
 
   /* One rate across every bill is worth saying as a figure; several are said
      as a rule, so nobody reads one number as the rate for all of them. */
@@ -571,7 +594,7 @@ export function MergePaymentForm({
             {/* Several ticked and Finance at the desk: the goods can go on
                 credit from here, all of them on one reason, without opening
                 each consignment in turn. */}
-            {!only && ticked.length > 1 && canClear ? (
+            {!only && held.length > 0 && canClear ? (
               <div className="sm:col-span-2">
                 <MergedCreditButton
                   cargo={ticked.map((b) => ({ cargoId: b.cargoId, reference: b.cargo }))}
@@ -605,9 +628,9 @@ export function MergePaymentForm({
                       customer={customerName}
                       invoiceNumber={only.number}
                       amountLabel={only.outstandingTzs !== null ? `TZS ${only.outstandingTzs.toLocaleString("en-US")}` : `USD ${only.outstanding.toFixed(2)}`}
-                      onCredit={false}
+                      onCredit={only.released}
                     />
-                  ) : (
+                  ) : only.released ? null : (
                     <AskCreditButton
                       invoiceId={only.invoiceId}
                       invoiceNumber={only.number}
@@ -705,6 +728,42 @@ export function MergePaymentForm({
               onArmedChange={setClearArmed}
               billNumber={ticked[ticked.length - 1]?.number}
             />
+          ) : null}
+
+          {partPayment ? (
+            <div
+              className={cn(
+                "space-y-1.5 rounded-lg border px-3 py-2.5",
+                halfReached ? "border-warning/40 bg-warning/[0.06]" : "bg-secondary/40"
+              )}
+            >
+              <label className={cn("flex items-start gap-2.5 text-sm", halfReached ? "cursor-pointer" : "text-muted-foreground")}>
+                <input
+                  type="checkbox"
+                  name="releaseOnCredit"
+                  value="1"
+                  checked={creditArmed && halfReached}
+                  disabled={!halfReached}
+                  onChange={(e) => setCreditArmed(e.target.checked)}
+                  className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--warning))]"
+                />
+                <span className="min-w-0">
+                  <span className="font-semibold">
+                    {canClear ? <Tx>Release the cargo on credit</Tx> : <Tx>Ask Finance to release the cargo on credit</Tx>}
+                  </span>
+                  {halfReached ? (
+                    <span className="tnum block text-xs text-muted-foreground">
+                      <Tx values={[money(owedAfter), String(CREDIT_TERMS.days)]}>{"{0} stays owed, due within {1} days."}</Tx>
+                    </span>
+                  ) : (
+                    <span className="tnum block text-xs">
+                      <Tx values={[money(Math.ceil(halfInPay - paidAfter))]}>{"Half must be paid first — {0} more."}</Tx>
+                    </span>
+                  )}
+                </span>
+              </label>
+              {halfReached ? <CreditTermsNote /> : null}
+            </div>
           ) : null}
 
           <FormMessage error={state.error} ok={state.ok} />

@@ -66,6 +66,8 @@ type Rbac = typeof import("@/lib/rbac");
 type PriceActions = typeof import("@/lib/actions/price-list");
 type PaymentActions = typeof import("@/lib/actions/payments");
 type InvoiceActions = typeof import("@/lib/actions/invoices");
+type NoteActions = typeof import("@/lib/actions/pickup-notes");
+type LateCharge = typeof import("@/lib/late-charge");
 let confirmLib: Confirm;
 let listLib: List;
 let balanceLib: Balance;
@@ -74,6 +76,8 @@ let rbac: Rbac;
 let priceActions: PriceActions;
 let invoiceActions: InvoiceActions;
 let paymentActions: PaymentActions;
+let noteActions: NoteActions;
+let lateLib: LateCharge;
 
 before(async () => {
   rbac = await import("@/lib/rbac");
@@ -109,6 +113,8 @@ before(async () => {
   priceActions = await import("@/lib/actions/price-list");
   paymentActions = await import("@/lib/actions/payments");
   invoiceActions = await import("@/lib/actions/invoices");
+  noteActions = await import("@/lib/actions/pickup-notes");
+  lateLib = await import("@/lib/late-charge");
 });
 
 async function authorizeAs(permission: string) {
@@ -1139,6 +1145,123 @@ describe("a price changed from the collection list", () => {
       assert.ok(trail.some((c) => c.field === "billableCbm" && c.newValue === "1.5"));
     } finally {
       signedIn = null;
+      await unseed(cargo.id, customer.id);
+    }
+  });
+});
+
+describe("goods released on credit", () => {
+  test("half first, ten days for the rest, then a tenth of what is unpaid each week", async () => {
+    const me = await actor(prisma);
+    const { cargo, customer } = await landed(prisma, "CRD", { confirmed: true });
+    let noteId: string | null = null;
+    try {
+      const rate = await prisma.exchangeRate.findFirstOrThrow({
+        where: { fromCurrency: "USD", toCurrency: "TZS", active: true },
+        orderBy: { effectiveFrom: "desc" },
+      });
+      const invoice = await issuedBill(cargo.id, customer.id, me.id, rate);
+      const invoiceId = invoice.id;
+      signedIn = { id: me.id, name: me.name ?? "Finance", role: "FINANCE" };
+
+      const release = () =>
+        noteActions.issuePickupNote({}, form({ cargoId: cargo.id, onCredit: "1" }));
+      const pay = (amount: string, key: string) =>
+        paymentActions.recordPayment(
+          {},
+          form({ invoiceId, amount, currency: "TZS", method: "CASH", idempotencyKey: `crd-${key}-${invoiceId}` })
+        );
+
+      /* TZS 36,450 billed: half is 18,225. */
+      const unpaid = await release();
+      assert.match(unpaid.error ?? "", /half of the bill/, "nothing paid, nothing leaves");
+
+      assert.ok((await pay("18000", "a")).ok);
+      const short = await release();
+      assert.match(short.error ?? "", /225/, "225 shillings short of half is still short");
+      assert.equal(await prisma.pickupNote.count({ where: { cargoId: cargo.id } }), 0);
+
+      assert.ok((await pay("225", "b")).ok);
+      const released = await release();
+      assert.ok(released.ok, released.error);
+      noteId = released.id ?? null;
+
+      const note = await prisma.pickupNote.findUniqueOrThrow({ where: { cargoId: cargo.id } });
+      assert.equal(note.onCredit, true);
+      assert.equal(note.creditLatePercent?.toString(), "10", "the late terms are pinned on the note");
+      assert.ok(note.creditDueAt);
+      const days = (note.creditDueAt.getTime() - note.issuedAt.getTime()) / 86_400_000;
+      assert.ok(Math.abs(days - 10) < 0.01, "due ten days after the release, whatever the form said");
+      assert.equal((await owing(invoiceId)).outstandingTzs?.toString(), "18225", "and the rest is still owed");
+
+      const due = note.creditDueAt;
+      const at = (n: number) => new Date(due.getTime() + n * 86_400_000);
+      const lines = () =>
+        prisma.invoiceItem.findMany({
+          where: { invoiceId, category: "Late charge" },
+          orderBy: { createdAt: "asc" },
+        });
+      const run = (n: number) => lateLib.accrueLateCharges({ cargoIds: [cargo.id], now: at(n) });
+
+      /* On the due day itself nothing is added. */
+      await run(0);
+      assert.equal((await lines()).length, 0);
+
+      /* A release made before the rule carries no percent and is never charged. */
+      await prisma.pickupNote.update({ where: { id: note.id }, data: { creditLatePercent: null } });
+      await run(3);
+      assert.equal((await lines()).length, 0, "an old release is left as it was agreed");
+      await prisma.pickupNote.update({ where: { id: note.id }, data: { creditLatePercent: 10 } });
+
+      /* Day eleven: a tenth of what the bill owes that day. */
+      const before = await owing(invoiceId);
+      await run(1);
+      const [first] = await lines();
+      assert.ok(first, "the first charge lands the day after the due day");
+      assert.equal(
+        first.amount.toString(),
+        before.outstanding.mul(10).div(100).toDecimalPlaces(2).toString(),
+        "ten percent of the unpaid amount"
+      );
+      const afterFirst = await owing(invoiceId);
+      assert.equal(
+        afterFirst.total.toString(),
+        before.total.add(first.amount).toString(),
+        "and the bill's total rises by exactly that"
+      );
+      assert.ok(afterFirst.outstandingTzs?.greaterThan(18225), "the customer owes more in shillings");
+
+      /* The same night run twice, and the rest of that week, add nothing. */
+      await run(1);
+      await run(7);
+      assert.equal((await lines()).length, 1);
+
+      /* A week on: a tenth of a figure that already holds the first charge. */
+      await run(8);
+      const two = await lines();
+      assert.equal(two.length, 2);
+      assert.equal(
+        two[1].amount.toString(),
+        afterFirst.outstanding.mul(10).div(100).toDecimalPlaces(2).toString(),
+        "the second week is charged on the first"
+      );
+      assert.ok(two[1].amount.greaterThan(two[0].amount), "so it is the larger of the two");
+      assert.equal(
+        await prisma.fieldChange.count({ where: { entity: "Invoice", entityId: invoiceId, field: "lateCharge" } }),
+        2,
+        "each charge leaves its own line in the history"
+      );
+
+      /* Paid in full, late charges and all: nothing more is ever added. */
+      const rest = (await owing(invoiceId)).outstandingTzs!;
+      assert.ok((await pay(rest.toString(), "c")).ok);
+      assert.equal((await owing(invoiceId)).settled, true);
+      await run(15);
+      await run(40);
+      assert.equal((await lines()).length, 2, "a settled bill takes no further charge");
+    } finally {
+      signedIn = null;
+      if (noteId) await prisma.auditLog.deleteMany({ where: { entityId: noteId } });
       await unseed(cargo.id, customer.id);
     }
   });

@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 
+import { requestCredit } from "@/lib/actions/credit";
+import { releaseSeveralOnCredit } from "@/lib/actions/pickup-notes";
 import { recordAudit } from "@/lib/audit";
 import { nextPaymentReference } from "@/lib/ids";
 import { outstandingOf } from "@/lib/invoice-balance";
@@ -310,6 +312,18 @@ export async function recordCombinedPayment(
   revalidatePath("/app/finance/collections", "layout");
   revalidatePath("/app/finance/payments/new", "layout");
 
+  /*
+    PART PAID, AND THE GOODS GO NOW.
+
+    The desk ticked "release on credit" beside a part payment. Nothing is
+    decided here: Finance's tick goes to the same release a press on the
+    button makes, which counts the half from verified money and refuses when
+    it is not in; from Support or the manager it is the same question to
+    Finance that the Ask button sends, riding with the payment it depends on.
+  */
+  const wantsCredit = formData.get("releaseOnCredit") === "1";
+  const creditCargoIds = [...new Set(invoices.map((i) => i.cargoId))];
+
   if (confirmsOwn) {
     const rows = await prisma.payment.findMany({
       where: { reference: { in: references } },
@@ -326,14 +340,33 @@ export async function recordCombinedPayment(
     if (failed.length > 0) {
       return { error: `Recorded, but not confirmed — ${failed.join("; ")}` };
     }
-    return {
-      ok: `Payment recorded${shared ? ` across ${slices.length} bills as ${shared}` : ` as ${references[0]}`}. ${receipts.join(" ")}`.trim(),
-    };
+    const recorded = `Payment recorded${shared ? ` across ${slices.length} bills as ${shared}` : ` as ${references[0]}`}. ${receipts.join(" ")}`.trim();
+    if (wantsCredit) {
+      const release = new FormData();
+      for (const id of creditCargoIds) release.append("cargoId", id);
+      const released = await releaseSeveralOnCredit({}, release);
+      if (released.error) {
+        return { error: `${recorded} Not released on credit — ${released.error}` };
+      }
+      return { ok: `${recorded} Released on credit: ${released.ok ?? ""}`.trim() };
+    }
+    return { ok: recorded };
+  }
+  let asked = "";
+  if (wantsCredit) {
+    let sent = 0;
+    for (const invoice of invoices) {
+      const ask = new FormData();
+      ask.set("invoiceId", invoice.id);
+      const result = await requestCredit({}, ask);
+      if (result.ok) sent += 1;
+    }
+    asked = sent > 0 ? " Finance has been asked to release the cargo on credit." : "";
   }
 
   return {
     ok: shared
-      ? `Recorded across ${slices.length} bills as ${shared}. It is waiting in Verify payments.`
-      : `Recorded as ${references[0]}. It is waiting in Verify payments.`,
+      ? `Recorded across ${slices.length} bills as ${shared}. It is waiting in Verify payments.${asked}`
+      : `Recorded as ${references[0]}. It is waiting in Verify payments.${asked}`,
   };
 }

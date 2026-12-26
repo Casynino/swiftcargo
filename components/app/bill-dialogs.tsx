@@ -19,6 +19,7 @@ import {
   repriceInvoice,
 } from "@/lib/actions/invoices";
 import { issuePickupNote, releaseSeveralOnCredit } from "@/lib/actions/pickup-notes";
+import { CreditTermsNote } from "@/components/app/credit-terms-note";
 import { FormMessage } from "@/components/app/form-message";
 import { SubmitButton } from "@/components/app/submit-button";
 import { Input } from "@/components/ui/input";
@@ -509,14 +510,13 @@ export function PaymentIcon({ invoiceId }: { invoiceId: string }) {
   );
 }
 
-const TERMS = [7, 14, 30, 60] as const;
-
 /**
  * RELEASE ON CREDIT.
  *
- * The customer asks to take the cargo now and pay later. Granting it writes the
- * pickup note marked "on credit", in the name of whoever pressed it, with the
- * terms and the reason — the bill stays owed until they pay.
+ * The customer has paid at least half and asks to take the cargo now. Granting
+ * it writes the pickup note marked "on credit", in the name of whoever pressed
+ * it — the bill stays owed until they pay. The terms are the company's and are
+ * not chosen here; the server counts the half and refuses when it is not in.
  */
 export function CreditDialog({
   cargoId,
@@ -524,7 +524,6 @@ export function CreditDialog({
   customer,
   invoiceNumber,
   amountLabel,
-  defaultDays = 14,
   defaultReason,
   onClose,
 }: {
@@ -533,8 +532,7 @@ export function CreditDialog({
   customer: string;
   invoiceNumber: string;
   amountLabel: string;
-  /** The terms and reason Support asked for, when this answers a request. */
-  defaultDays?: number;
+  /** The note Support sent up, when this answers a request. */
   defaultReason?: string;
   onClose: () => void;
 }) {
@@ -551,19 +549,9 @@ export function CreditDialog({
           <span>{customer}</span>
           <span className="tnum text-xs text-muted-foreground">{invoiceNumber}</span>
         </p>
-        <p className="text-sm font-semibold"><Tx>Release on credit ·</Tx> {amountLabel}</p>
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock className="size-4" />
-          {tx("Terms")}
-          <NativeSelect name="creditDays" defaultValue={String(defaultDays)} className="h-9 w-40">
-            {TERMS.map((d) => (
-              <option key={d} value={d}>
-                <Tx>{`${d} days`}</Tx>
-              </option>
-            ))}
-          </NativeSelect>
-        </label>
-        <Input name="creditReason" required minLength={3} autoFocus defaultValue={defaultReason} placeholder={tx("Why are they asking? Finance reads this.")} className="h-9" />
+        <p className="text-sm font-semibold"><Tx>Release on credit ·</Tx> {amountLabel} <Tx>still owed</Tx></p>
+        <CreditTermsNote className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-foreground" />
+        <Input name="creditReason" autoFocus defaultValue={defaultReason} placeholder={tx("A note for the record (optional)")} className="h-9" />
         <FormMessage error={state.error} />
         <div className="flex items-center gap-3">
           <SubmitButton size="sm" pendingLabel="Releasing…" className="bg-warning text-white hover:bg-warning/90">
@@ -574,7 +562,7 @@ export function CreditDialog({
           </button>
         </div>
         <p className="text-xs text-muted-foreground">
-          {tx("Granted the moment you press it, in your name, with the due date counted from today. The pickup note is written and the bill stays owed until the customer pays — it is a sale, not a payment.")}
+          {tx("Granted the moment you press it, in your name, with the ten days counted from today. The pickup note is written and the bill stays owed until the customer pays — it is a sale, not a payment.")}
         </p>
       </form>
     </Shell>
@@ -646,7 +634,8 @@ export function CreditButton(props: CreditProps) {
  * RELEASE SEVERAL ON CREDIT, FROM THE MERGE SCREEN.
  *
  * The same decision as CreditButton, taken once for every ticked consignment:
- * one reason, one set of terms, and a pickup note of its own for each.
+ * the half is counted across all of them together, and each gets a pickup
+ * note of its own.
  */
 export function MergedCreditButton({
   cargo,
@@ -690,19 +679,9 @@ export function MergedCreditButton({
                 {cargo.map((c) => c.reference).join(" · ")}
               </p>
             </div>
-            <p className="text-sm font-semibold"><Tx>Release on credit ·</Tx> {amountLabel}</p>
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Clock className="size-4" />
-              {tx("Terms")}
-              <NativeSelect name="creditDays" defaultValue="14" className="h-9 w-40">
-                {TERMS.map((d) => (
-                  <option key={d} value={d}>
-                    <Tx>{`${d} days`}</Tx>
-                  </option>
-                ))}
-              </NativeSelect>
-            </label>
-            <Input name="creditReason" required minLength={3} autoFocus placeholder={tx("Why are they asking? Finance reads this.")} className="h-9" />
+            <p className="text-sm font-semibold"><Tx>Release on credit ·</Tx> {amountLabel} <Tx>still owed</Tx></p>
+            <CreditTermsNote className="rounded-md border border-warning/40 bg-warning/[0.06] px-3 py-2 text-foreground" />
+            <Input name="creditReason" autoFocus placeholder={tx("A note for the record (optional)")} className="h-9" />
             <FormMessage error={state.error} />
             <div className="flex items-center gap-3">
               <SubmitButton size="sm" pendingLabel="Releasing…" className="bg-warning text-white hover:bg-warning/90">

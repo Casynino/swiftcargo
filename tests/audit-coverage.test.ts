@@ -106,7 +106,7 @@ const NO_TRAIL_NEEDED: Record<string, string> = {
   "boxes.ts:scanBoxForRelease": "every scan, whatever it found, is a ScanEvent row with the box, the person and the result",
   "cargo.ts:issueDeliveryNote": "the note is the record, and it is numbered",
   "claims.ts:verifyClaims": "delegates to the payment actions, which audit",
-  "pickup-notes.ts:releaseSeveralOnCredit": "calls issuePickupNote once per consignment, which writes the pickupNote.issue AuditLog row with the credit terms and reason",
+  "pickup-notes.ts:releaseSeveralOnCredit": "hands each consignment to the same private issuer issuePickupNote uses, which writes the pickupNote.issue AuditLog row with the credit terms and reason",
   "credit.ts:creditCandidates": "a read",
   "customers.ts:searchCustomers": "a read",
   "customers.ts:customerByPhone": "a read",

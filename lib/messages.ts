@@ -32,6 +32,7 @@ export type ContactKind =
   | "payment.reminder"
   | "cargo.ready"
   | "storage.expired"
+  | "credit.reminder"
   | "general";
 
 export const CONTACT_KIND_LABELS: Record<ContactKind, string> = {
@@ -45,6 +46,7 @@ export const CONTACT_KIND_LABELS: Record<ContactKind, string> = {
   "payment.reminder": "Payment reminder",
   "cargo.ready": "Ready for pickup",
   "storage.expired": "Free storage ended",
+  "credit.reminder": "Credit reminder",
   general: "Something else",
 };
 
@@ -563,6 +565,84 @@ export function composeMessage(
         { details: !!ref, storage: false }
       );
   }
+}
+
+/**
+ * THE LETTER TO A CUSTOMER WHO TOOK THE GOODS ON CREDIT.
+ *
+ * Sent the day the goods go, and again whenever the desk chases the balance.
+ * The same shape as every other letter — company, greeting, one sentence, the
+ * details as bullets, the link last — but the details are the money, because
+ * the cargo has already left and the only thing still open is what is owed.
+ *
+ * The sentence follows the calendar: before the due day it is a reminder, on
+ * it a last day, after it a late notice that says what has been added. The
+ * late terms are quoted only when the note carries them; a release made before
+ * the rule existed is never told about a charge it was not given.
+ */
+export function composeCreditReminder(credit: {
+  customerName: string;
+  reference: string;
+  description?: string | null;
+  /** "TZS 500,000" — what has landed so far. */
+  paidLabel: string;
+  /** "TZS 500,000" — what the bills still owe today, late charges included. */
+  owedLabel: string;
+  dueAt: Date | null;
+  daysLate: number;
+  daysToDue: number | null;
+  /** The weekly percent pinned on the note; null on a release with no late terms. */
+  latePercent: number | null;
+  /** "TZS 50,000" — late charges already on the bill, when there are any. */
+  lateAddedLabel?: string | null;
+  /** The day the next charge lands, once the due day has passed. */
+  nextChargeAt?: Date | null;
+  trackUrl?: string;
+}): string {
+  const name = credit.customerName.split(" ")[0] ?? credit.customerName;
+  const track = credit.trackUrl ?? trackUrl();
+  const link = `${track}/${credit.reference}?${SHARE_TAG}&k=${trackKey(credit.reference)}`;
+  const due = day(credit.dueAt);
+
+  const sentence =
+    credit.daysLate > 0
+      ? `Muda wa kulipa salio la mzigo wako uliouchukua kwa mkopo umepita` +
+        (due ? ` tangu ${due}` : "") +
+        `. Tafadhali kamilisha malipo haraka iwezekanavyo.`
+      : credit.daysToDue === 0
+        ? `Tunakukumbusha kuwa leo ndiyo siku ya mwisho ya kulipa salio la mzigo wako uliouchukua kwa mkopo.`
+        : `Tunakukumbusha kuhusu salio la mzigo wako uliouchukua kwa mkopo.` +
+          (due ? ` Tafadhali kamilisha malipo kabla ya au ifikapo ${due}.` : "");
+
+  const lines: string[] = ["*MAELEZO YA MALIPO*", `• Tracking: ${credit.reference}`];
+  if (credit.description) lines.push(`• Bidhaa: ${credit.description}`);
+  lines.push(`• Umeshalipa: ${credit.paidLabel}`);
+  if (credit.lateAddedLabel) {
+    lines.push(`• Ada ya kuchelewa iliyoongezwa: ${credit.lateAddedLabel}`);
+  }
+  lines.push(`• *Salio la kulipa: ${credit.owedLabel}*`);
+  if (due) lines.push(`• Siku ya mwisho ya kulipa: ${due}`);
+  lines.push(
+    `• Status: ${credit.daysLate > 0 ? `Umechelewa siku ${credit.daysLate}` : "Mzigo umetolewa kwa mkopo"}`
+  );
+
+  const next = day(credit.nextChargeAt);
+  const terms = credit.latePercent
+    ? `\n\n*MUHIMU:* ` +
+      (credit.daysLate > 0
+        ? `Asilimia ${credit.latePercent} ya salio lisilolipwa huongezwa kwenye bili kila wiki hadi malipo yakamilike.` +
+          (next ? ` Ongezeko lijalo ni ${next}.` : "")
+        : `Baada ya ${due ?? "siku ya mwisho"}, asilimia ${credit.latePercent} ya salio lisilolipwa itaongezwa kwenye bili kila wiki hadi malipo yakamilike.`)
+    : "";
+
+  return (
+    `*${COMPANY.name.toUpperCase()}*\n\n` +
+    `Habari ${name}!\n\n` +
+    `${sentence}\n\n` +
+    lines.join("\n") +
+    terms +
+    `\n\n*Angalia invoice na njia za malipo:*\n${link}`
+  );
 }
 
 /**

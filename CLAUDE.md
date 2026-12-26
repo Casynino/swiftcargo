@@ -177,6 +177,20 @@ gives (`lib/customer-activation.ts`: 15 minutes, once, five guesses, only a
 hash kept). An unknown number registers as new. There is no SMS or email
 provider yet; when one is added it replaces the person reading the code out.
 
+**Goods go on credit on one set of terms, and nobody picks them.** By the
+owner's decision (26 December 2026) a release before the bill is settled needs
+at least half of it verified as paid — counted across every bill handed in
+together, so on a merged payment it is half of the ticked total — and the rest
+is due ten days after the release. From the eleventh day a tenth of what is
+still unpaid goes onto the bill as its own "Late charge" line, and another
+every seventh day, each worked out on a figure that already holds the last
+(`lib/credit-terms.ts`, `lib/late-charge.ts`, run with the nightly storage
+job). The percent is pinned on the pickup note (`creditLatePercent`); a note
+without one was released before the rule and is never charged. Finance releases
+— from the bill, or with a tick beside a part payment; Support and the manager
+send the same tick or the Ask button up to Finance. The Credit page sends the
+customer the reminder on WhatsApp, with the balance, the due day and the terms.
+
 **Release is computed, not asserted.** No permission grants "this may go" —
 `release.execute` is only the authority to act on the answer. A warehouse never
 releases on a screenshot, a phone call or a customer's word.

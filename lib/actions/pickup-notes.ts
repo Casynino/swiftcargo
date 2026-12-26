@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { recordAudit } from "@/lib/audit";
+import { CREDIT_TERMS, creditDueFrom, paidShare } from "@/lib/credit-terms";
+import { formatCurrency } from "@/lib/currency";
 import { owedAcross } from "@/lib/invoice-balance";
 import { writePickupNote } from "@/lib/pickup-note";
 import { prisma } from "@/lib/prisma";
@@ -23,6 +25,11 @@ export type ActionState = { error?: string; ok?: string; id?: string };
  * still owes money, and no permission grants an exception — that is the whole
  * point of the note existing.
  *
+ * The one way out is a release on credit, and that is computed too: at least
+ * half of the bill verified as paid (lib/credit-terms.ts), the rest due ten
+ * days on, and the weekly late charge pinned on the note. Nobody picks the
+ * terms and nobody can type their way past the half.
+ *
  * The amount on it is a snapshot. A note in somebody's hand has to stay
  * truthful about what was settled on the day it was written, even if the
  * invoice is adjusted afterwards.
@@ -32,24 +39,38 @@ export async function issuePickupNote(
   formData: FormData
 ): Promise<ActionState> {
   const actor = await authorize("payment.verify");
+  return issueFor(actor, {
+    cargoId: String(formData.get("cargoId") ?? ""),
+    onCredit: String(formData.get("onCredit") ?? "") === "1",
+    note: String(formData.get("creditReason") ?? "").trim(),
+    halfCounted: false,
+  });
+}
 
-  const cargoId = String(formData.get("cargoId") ?? "");
+type Issuer = Awaited<ReturnType<typeof authorize>>;
+
+/*
+  One consignment's note, for a caller that has already been authorised.
+
+  Not exported: an exported function in this file is an endpoint, and
+  `halfCounted` is a promise only releaseSeveralOnCredit may make — it has
+  counted the half across every ticked consignment together, which one
+  consignment looked at alone could fail.
+*/
+async function issueFor(
+  actor: Issuer,
+  input: { cargoId: string; onCredit: boolean; note: string; halfCounted: boolean }
+): Promise<ActionState> {
+  const { cargoId, onCredit } = input;
   /*
     LETTING IT GO BEFORE THE MONEY ARRIVES.
 
     The rule is that nothing leaves unpaid. This is the recorded exception: a
-    named person decided, for a stated reason, and the debt stays on the books.
-    It is never silent — the note itself says "released on credit", so the
-    counter and the customer are both looking at the same fact.
+    named person released it, half is already in, and the debt stays on the
+    books. It is never silent — the note itself says "released on credit", so
+    the counter and the customer are both looking at the same fact.
   */
-  const onCredit = String(formData.get("onCredit") ?? "") === "1";
-  const creditReason = String(formData.get("creditReason") ?? "").trim();
-  /* Terms in days, counted from the release. Blank on an ordinary note. */
-  const creditDays = Number(formData.get("creditDays") ?? 0);
-  const creditDueAt =
-    onCredit && Number.isInteger(creditDays) && creditDays > 0 && creditDays <= 180
-      ? new Date(Date.now() + creditDays * 86_400_000)
-      : null;
+  const creditDueAt = onCredit ? creditDueFrom() : null;
   const cargo = await prisma.cargo.findFirst({
     where: { id: cargoId, deletedAt: null },
     include: {
@@ -86,9 +107,15 @@ export async function issuePickupNote(
       error: `Still owing ${owed.primary}${owed.equivalent ? ` (${owed.equivalent})` : ""}. A pickup note cannot be written until it is settled — or released on credit, with a reason.`,
     };
   }
-  if (owed.owes && creditReason.length < 3) {
-    return { error: "Say why it is going out before it is paid for." };
+  const share = paidShare(live);
+  if (owed.owes && !input.halfCounted && !share.enough) {
+    return {
+      error: `${cargo.reference} can go on credit once half of the bill is paid — ${formatCurrency(share.shortBy, share.currency)} more is needed.`,
+    };
   }
+  const creditReason =
+    input.note ||
+    `Paid ${formatCurrency(share.paid, share.currency)} of ${formatCurrency(share.total, share.currency)}; the rest within ${CREDIT_TERMS.days} days`;
 
   let written: Awaited<ReturnType<typeof writePickupNote>>;
   try {
@@ -106,7 +133,9 @@ export async function issuePickupNote(
         cargo,
         live,
         actorId: actor.id,
-        credit: owed.owes ? { reason: creditReason, dueAt: creditDueAt } : null,
+        credit: owed.owes
+          ? { reason: creditReason, dueAt: creditDueAt, latePercent: CREDIT_TERMS.latePercent }
+          : null,
       });
     });
   } catch (error) {
@@ -131,7 +160,8 @@ export async function issuePickupNote(
       onCredit: owing.greaterThan(0),
       owing: owing.toFixed(2),
       currency: live[0]?.currency ?? null,
-      creditDueAt: creditDueAt?.toISOString() ?? null,
+      creditDueAt: owing.greaterThan(0) ? (creditDueAt?.toISOString() ?? null) : null,
+      latePercentWeekly: owing.greaterThan(0) ? CREDIT_TERMS.latePercent : null,
       reason: owing.greaterThan(0) ? creditReason : null,
     },
   });
@@ -152,37 +182,49 @@ export async function issuePickupNote(
  * ask. Without this the desk had to leave it and release each consignment from
  * its own page with the same reason typed five times.
  *
- * Nothing about the release is loosened: each consignment goes through
- * issuePickupNote exactly as a single one does — its own checks, its own note
- * marked "on credit", its own audit line — and one that cannot go (already
- * collected, nothing billed) is named and left while the rest are released.
+ * The half is counted across all of them together, by the owner's decision:
+ * a customer who has paid half of everything ticked takes everything ticked,
+ * whichever bills the money happened to land on. Everything else is as a
+ * single release — each consignment its own note marked "on credit", its own
+ * audit line — and one that cannot go (already collected, nothing billed) is
+ * named and left while the rest are released.
  */
 export async function releaseSeveralOnCredit(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
-  await authorize("payment.verify");
+  const actor = await authorize("payment.verify");
 
   const cargoIds = [
     ...new Set(formData.getAll("cargoId").map((v) => String(v)).filter(Boolean)),
   ].slice(0, 100);
   if (cargoIds.length === 0) return { error: "Tick the cargo first." };
 
-  const creditReason = String(formData.get("creditReason") ?? "").trim();
-  if (creditReason.length < 3) {
-    return { error: "Say why it is going out before it is paid for." };
+  const bills = await prisma.invoice.findMany({
+    where: {
+      cargoId: { in: cargoIds },
+      cargo: { deletedAt: null },
+      status: { notIn: ["DRAFT", "CANCELLED"] },
+    },
+    include: { payments: true },
+  });
+  const share = paidShare(bills);
+  if (!share.enough) {
+    return {
+      error:
+        bills.length === 0
+          ? "Nothing has been billed on that cargo yet."
+          : `These can go on credit once half of the ${formatCurrency(share.total, share.currency)} is paid — ${formatCurrency(share.shortBy, share.currency)} more is needed.`,
+    };
   }
-  const creditDays = String(formData.get("creditDays") ?? "");
+  const note =
+    String(formData.get("creditReason") ?? "").trim() ||
+    `Paid ${formatCurrency(share.paid, share.currency)} of ${formatCurrency(share.total, share.currency)} across ${cargoIds.length} consignment(s); the rest within ${CREDIT_TERMS.days} days`;
 
   const released: string[] = [];
   const refused: string[] = [];
   for (const cargoId of cargoIds) {
-    const one = new FormData();
-    one.set("cargoId", cargoId);
-    one.set("onCredit", "1");
-    one.set("creditReason", creditReason);
-    one.set("creditDays", creditDays);
-    const result = await issuePickupNote({}, one);
+    const result = await issueFor(actor, { cargoId, onCredit: true, note, halfCounted: true });
     if (result.error) refused.push(result.error);
     else if (result.ok) released.push(result.ok);
   }

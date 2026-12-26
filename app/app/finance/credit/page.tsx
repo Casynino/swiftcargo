@@ -5,6 +5,8 @@ import { Search } from "lucide-react";
 
 import { AskForCredit, ReleaseRequest } from "@/components/app/ask-for-credit";
 import { PaymentIcon } from "@/components/app/bill-dialogs";
+import { CreditTermsNote } from "@/components/app/credit-terms-note";
+import { WhatsAppButton } from "@/components/app/whatsapp-button";
 import { EmptyState } from "@/components/app/empty-state";
 import { FinanceTabs } from "@/components/app/finance-tabs";
 import { PageHeader } from "@/components/app/page-header";
@@ -21,6 +23,7 @@ import {
 import { formatCurrency } from "@/lib/currency";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
+import { composeCreditReminder, whatsappNumber } from "@/lib/messages";
 import { prisma } from "@/lib/prisma";
 import { can } from "@/lib/rbac";
 import { requirePermission } from "@/lib/session";
@@ -217,7 +220,6 @@ export default async function CreditPage({
                   customer={r.customerName}
                   invoiceNumber={r.invoiceNumber}
                   amountLabel={r.cargoOwedLabel}
-                  days={r.days}
                   reason={r.reason}
                 />
               </li>
@@ -265,6 +267,8 @@ export default async function CreditPage({
           </span>
         ) : null}
       </p>
+
+      <CreditTermsNote />
 
       <form className="flex gap-2 rounded-xl border bg-card p-3">
         {filter ? <input type="hidden" name="state" value={filter} /> : null}
@@ -386,12 +390,43 @@ export default async function CreditPage({
                     </Link>
                     {r.reason ? ` · “${r.reason}”` : ""}
                     {r.issuedBy ? ` · ${t(locale, "let go by")} ${r.issuedBy}` : ""}
+                    {r.lateAddedTzs.greaterThan(0) ? (
+                      <span className="font-medium text-destructive">
+                        {" · "}
+                        {t(locale, "late charge added")} {tzs(r.lateAddedTzs)}
+                      </span>
+                    ) : null}
                   </p>
                   <span className="flex shrink-0 items-center gap-2">
                     <span className={cn(r.state === "OVERDUE" && "font-semibold text-destructive")}>
                       {t(locale, dueLabel(r))}
                     </span>
                     {r.dueAt ? <span className="tnum">{formatDate(r.dueAt)}</span> : null}
+                    {/* The reminder is the desk's to send: WhatsApp opens with
+                        the balance, the due day and the late terms already
+                        written, and the press is logged against the cargo. */}
+                    {canAsk && r.owes ? (
+                      <WhatsAppButton
+                        cargoId={r.cargoId}
+                        phone={whatsappNumber(r.phone)}
+                        kind="credit.reminder"
+                        label="Remind on WhatsApp"
+                        iconOnly
+                        message={composeCreditReminder({
+                          customerName: r.customerName,
+                          reference: r.cargoReference,
+                          description: r.goods,
+                          paidLabel: tzs(r.collectedTzs),
+                          owedLabel: r.owedLabel,
+                          dueAt: r.dueAt,
+                          daysLate: r.daysLate,
+                          daysToDue: r.daysToDue,
+                          latePercent: r.latePercent,
+                          lateAddedLabel: r.lateAddedTzs.greaterThan(0) ? tzs(r.lateAddedTzs) : null,
+                          nextChargeAt: r.nextChargeAt,
+                        })}
+                      />
+                    ) : null}
                     {canAsk && r.owes && r.collectInvoiceId ? (
                       <PaymentIcon invoiceId={r.collectInvoiceId} />
                     ) : null}

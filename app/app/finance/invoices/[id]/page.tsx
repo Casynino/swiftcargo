@@ -40,6 +40,7 @@ import { can } from "@/lib/rbac";
 import { requirePermission } from "@/lib/session";
 import { storageStart } from "@/lib/storage-clock";
 
+import { fill } from "@/lib/i18n";
 import { primeLocale, T } from "@/lib/server-t";
 import { Tx } from "@/components/app/tx";
 export async function generateMetadata({
@@ -205,6 +206,9 @@ export default async function InvoicePage({
             <span className="font-medium text-warning">{T("Released on credit")}</span>
             {onCredit.creditDueAt ? ` · due ${formatDate(onCredit.creditDueAt)}` : ""}
             {onCredit.creditReason ? ` · ${onCredit.creditReason}` : ""}
+            {onCredit.creditLatePercent
+              ? ` · ${fill(T("then {0}% of the unpaid amount is added every week"), Number(onCredit.creditLatePercent))}`
+              : ""}
           </p>
         ) : (
           <div className="print:hidden">

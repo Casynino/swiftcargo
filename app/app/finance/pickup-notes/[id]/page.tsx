@@ -269,6 +269,9 @@ export default async function PickupNotePage({
             <p className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-900">
               <strong>Released on credit.</strong> {note.creditReason ?? ""}
               {note.creditDueAt ? ` Balance due by ${formatDateTime(note.creditDueAt)}.` : ""} The customer still owes the balance.
+              {note.creditLatePercent
+                ? ` After the due date ${Number(note.creditLatePercent)}% of the unpaid amount is added to the bill every week until it is paid · Baada ya tarehe hiyo, asilimia ${Number(note.creditLatePercent)} ya salio huongezwa kila wiki hadi malipo yakamilike.`
+                : ""}
             </p>
           ) : null}
 

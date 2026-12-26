@@ -47,7 +47,7 @@ export type PickupNotePdf = {
   settled: string;
   settledTzs: string;
   stamp: { text: string; sw: string; tone: "green" | "amber" | "grey" | "red" };
-  onCredit: { reason: string | null; dueAt: string | null } | null;
+  onCredit: { reason: string | null; dueAt: string | null; latePercent?: number | null } | null;
   boxes: { sequence: number; label: string; collected: boolean }[];
   issuedBy: string | null;
 };
@@ -186,7 +186,13 @@ export function renderPickupNotePdf(input: PickupNotePdf): Uint8Array {
   y += 20;
 
   if (input.onCredit) {
-    panel(s, s.margin, y, width, 11, { fill: [255, 251, 235], border: [252, 211, 77], radius: 2 });
+    /* The late terms are part of what was agreed at the counter, so they are
+       on the paper the customer walks away with — a second line, when the
+       note carries them. */
+    const late = input.onCredit.latePercent
+      ? `After that ${input.onCredit.latePercent}% of the unpaid amount is added every week until it is paid · Baada ya hapo asilimia ${input.onCredit.latePercent} ya salio huongezwa kila wiki.`
+      : null;
+    panel(s, s.margin, y, width, late ? 15 : 11, { fill: [255, 251, 235], border: [252, 211, 77], radius: 2 });
     text(s, "Released on credit.", s.margin + 4, y + 5, { size: 7.5, bold: true, color: [146, 64, 14] });
     text(
       s,
@@ -197,7 +203,10 @@ export function renderPickupNotePdf(input: PickupNotePdf): Uint8Array {
       y + 8.8,
       { size: 7, color: [146, 64, 14], maxWidth: width - 8 }
     );
-    y += 16;
+    if (late) {
+      text(s, late, s.margin + 4, y + 12.4, { size: 6.6, color: [146, 64, 14], maxWidth: width - 8 });
+    }
+    y += late ? 20 : 16;
   }
 
   /* ------------------------------------------------------ box by box */

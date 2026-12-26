@@ -55,7 +55,7 @@ export function pdfLine(item: LineLike, currency: string) {
     credit: Number(item.amount) < 0,
     /** A storage fee is a notice, not another piece of cargo — printed
      * smaller than a goods line and in red rather than bold black. */
-    storage: item.category === "Storage",
+    storage: item.category === "Storage" || item.category === "Late charge",
   };
 }
 

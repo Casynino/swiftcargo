@@ -59,6 +59,7 @@ export default async function MergePaymentForCustomer({
                 packages: { where: { deletedAt: null }, select: { cargoType: true } },
                 darReceiving: { select: { receivedAt: true } },
                 clearedAt: true,
+                pickupNote: { select: { status: true } },
                 containerLines: {
                   take: 1,
                   orderBy: { createdAt: "desc" },
@@ -110,6 +111,7 @@ export default async function MergePaymentForCustomer({
       invoiceId: invoice.id,
       number: invoice.number,
       cargoId: invoice.cargoId,
+      released: invoice.cargo.pickupNote ? invoice.cargo.pickupNote.status !== "CANCELLED" : false,
       total: Number(invoice.total),
       cargo: invoice.cargo.reference,
       description,

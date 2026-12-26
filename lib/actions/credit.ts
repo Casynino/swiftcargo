@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { recordAudit } from "@/lib/audit";
+import { CREDIT_TERMS } from "@/lib/credit-terms";
 import { formatCurrency } from "@/lib/currency";
 import { balanceOf, owedAcross } from "@/lib/invoice-balance";
 import { notifyStaff, staffInDepartment } from "@/lib/notify";
@@ -33,7 +34,6 @@ export type CreditCandidate = {
   alreadyAsked: boolean;
 };
 
-const TERMS = [7, 14, 30, 60];
 const OPEN = ["ISSUED", "PARTIALLY_PAID", "OVERDUE"] as const;
 
 /**
@@ -177,10 +177,11 @@ export async function requestCredit(
   const actor = await authorize("payment.submit");
 
   const invoiceId = String(formData.get("invoiceId") ?? "");
-  const days = Number(formData.get("creditDays") ?? 0);
-  const reason = String(formData.get("creditReason") ?? "").trim();
-
-  if (!TERMS.includes(days)) return { error: "Pick the terms they are asking for." };
+  /* The terms are the company's, not the desk's: half paid, then these days. */
+  const days = CREDIT_TERMS.days;
+  const reason =
+    String(formData.get("creditReason") ?? "").trim() ||
+    `Pays at least ${CREDIT_TERMS.minPaidPercent}% now, the rest within ${days} days`;
 
   const invoice = await prisma.invoice.findUnique({
     where: { id: invoiceId },

@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@prisma/client";
 
+import { formatDate } from "@/lib/format";
 import { generateQrToken, nextPickupNoteNumber } from "@/lib/ids";
 import { balanceOf, outstandingOf, owedAcross } from "@/lib/invoice-balance";
 import { announceIfReady } from "@/lib/clearance";
@@ -29,7 +30,7 @@ export async function writePickupNote(
     cargo: { id: string; reference: string; receiverId: string };
     live: LiveInvoice[];
     actorId: string;
-    credit: { reason: string; dueAt: Date | null } | null;
+    credit: { reason: string; dueAt: Date | null; latePercent?: number | null } | null;
   }
 ) {
   const { cargo, live } = input;
@@ -64,6 +65,10 @@ export async function writePickupNote(
     onCredit,
     creditReason: onCredit ? (input.credit?.reason ?? null) : null,
     creditDueAt: onCredit ? (input.credit?.dueAt ?? null) : null,
+    creditLatePercent:
+      onCredit && input.credit?.latePercent != null
+        ? new Prisma.Decimal(input.credit.latePercent)
+        : null,
     issuedById: input.actorId,
   };
 
@@ -103,7 +108,13 @@ export async function writePickupNote(
         kind: "pickup.issued",
         title: `Pickup note ${noteNumber} issued for ${cargo.reference}`,
         body: onCredit
-          ? `Released on credit; ${owed.primary} is still owing. We will tell you as soon as it has arrived and cleared in Dar and is ready to collect.`
+          ? `Released on credit; ${owed.primary} is still owing${
+              input.credit?.dueAt ? `, due by ${formatDate(input.credit.dueAt)}` : ""
+            }${
+              input.credit?.latePercent
+                ? `. After that ${input.credit.latePercent}% of the unpaid amount is added every week until it is paid`
+                : ""
+            }. We will tell you as soon as it has arrived and cleared in Dar and is ready to collect.`
           : "Payment complete. We will tell you as soon as it has arrived and cleared in Dar and is ready to collect.",
         href: `/portal/cargo/${encodeURIComponent(cargo.reference)}`,
       },

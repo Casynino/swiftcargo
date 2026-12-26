@@ -2849,6 +2849,11 @@ model PickupNote {
   creditReason String?
   /// When the customer agreed to have paid by, on a credit release.
   creditDueAt  DateTime?
+  /// The late charge agreed at release: this percent of what is still unpaid,
+  /// added each week past the due date. Pinned here so a later change to the
+  /// rule never reaches a release already made. Null on a note written before
+  /// the rule existed — those are never charged.
+  creditLatePercent Decimal? @db.Decimal(5, 2)
 
   issuedById String?
   issuedBy   User?    @relation("PickupNoteIssuedBy", fields: [issuedById], references: [id], onDelete: SetNull)

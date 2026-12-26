@@ -2,6 +2,8 @@ import "server-only";
 
 import { Prisma } from "@prisma/client";
 
+import { lateChargesDue, nextLateChargeAt } from "@/lib/credit-terms";
+import { usdToTzs } from "@/lib/currency";
 import { balanceOf, owedAcross } from "@/lib/invoice-balance";
 import { prisma } from "@/lib/prisma";
 
@@ -31,6 +33,7 @@ export type CreditRow = {
   phone: string;
   cargoId: string;
   cargoReference: string;
+  goods: string | null;
   container: string | null;
   invoices: { id: string; number: string }[];
   /** The bill on the cargo still owing first, for Record Payment. */
@@ -51,6 +54,15 @@ export type CreditRow = {
   owedUnconvertedUsd: Prisma.Decimal;
   owedLabel: string;
   owes: boolean;
+  /** The weekly late percent pinned on the note. Null on a release made before
+   * the rule, which is never charged and never told about a charge. */
+  latePercent: number | null;
+  /** Late charges already on the bills, in shillings. */
+  lateAddedTzs: Prisma.Decimal;
+  /** Weeks of late charge the bills carry. */
+  lateWeeks: number;
+  /** The day the next charge lands, once it is late and still owing. */
+  nextChargeAt: Date | null;
 };
 
 /**
@@ -71,6 +83,7 @@ export async function creditBook() {
         select: {
           id: true,
           reference: true,
+          description: true,
           containerLines: {
             take: 1,
             orderBy: { createdAt: "desc" },
@@ -79,7 +92,10 @@ export async function creditBook() {
           invoices: {
             where: { status: { notIn: ["DRAFT", "CANCELLED"] } },
             orderBy: { issuedAt: "asc" },
-            include: { payments: true },
+            include: {
+              payments: true,
+              items: { where: { category: "Late charge" }, select: { amount: true } },
+            },
           },
         },
       },
@@ -94,7 +110,16 @@ export async function creditBook() {
     let sold = new Prisma.Decimal(0);
     let collected = new Prisma.Decimal(0);
     let collectInvoiceId: string | null = null;
+    let lateAdded = new Prisma.Decimal(0);
+    let lateWeeks = 0;
     for (const invoice of live) {
+      const late = invoice.items.reduce((n, i) => n.add(i.amount), new Prisma.Decimal(0));
+      if (late.greaterThan(0)) {
+        lateAdded = lateAdded.add(
+          invoice.currency === "TZS" || !invoice.fxRate ? late : usdToTzs(late, invoice.fxRate)
+        );
+        lateWeeks = Math.max(lateWeeks, invoice.items.length);
+      }
       const b = balanceOf(invoice);
       if (b.totalTzs && b.paidTzs) {
         sold = sold.add(b.totalTzs);
@@ -122,6 +147,7 @@ export async function creditBook() {
       phone: note.customer.phone,
       cargoId: note.cargo.id,
       cargoReference: note.cargo.reference,
+      goods: note.cargo.description,
       container: note.cargo.containerLines[0]?.container.reference ?? null,
       invoices: live.map((i) => ({ id: i.id, number: i.number })),
       collectInvoiceId,
@@ -140,6 +166,13 @@ export async function creditBook() {
       owedUnconvertedUsd: owed.unconverted,
       owedLabel: owed.primary,
       owes: owed.owes,
+      latePercent: note.creditLatePercent ? Number(note.creditLatePercent) : null,
+      lateAddedTzs: lateAdded,
+      lateWeeks,
+      nextChargeAt:
+        owed.owes && note.creditLatePercent && note.creditDueAt && lateChargesDue(note.creditDueAt, new Date(now)) > 0
+          ? nextLateChargeAt(note.creditDueAt, new Date(now))
+          : null,
     };
   });
 

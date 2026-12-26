@@ -113,6 +113,7 @@ export async function GET(
       ? {
           reason: note.creditReason,
           dueAt: note.creditDueAt ? formatDateTime(note.creditDueAt) : null,
+          latePercent: note.creditLatePercent ? Number(note.creditLatePercent) : null,
         }
       : null,
     boxes: boxes.map((box) => ({
