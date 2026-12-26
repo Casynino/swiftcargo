@@ -592,16 +592,19 @@ function BillPanel({
   }
   const confirmed = bill.status !== "DRAFT";
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
-      <p className="flex items-center gap-2 text-sm font-medium">
-        <FileText className="size-4 text-brand" />
-        {tx("The bill (invoice)")}
-      </p>
-      <DocLinks
-        pdf={confirmed ? `/app/finance/invoices/${bill.id}/pdf` : null}
-        open={`/app/finance/invoices/${bill.id}`}
-        openLabel={tx("Open")}
-      />
+    <div className="px-4 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex min-w-0 items-center gap-2 text-sm font-medium">
+          <FileText className="size-4 shrink-0 text-brand" />
+          <span className="truncate">{tx("The bill (invoice)")}</span>
+        </p>
+        <DocLinks
+          pdf={confirmed ? `/app/finance/invoices/${bill.id}/pdf` : null}
+          open={`/app/finance/invoices/${bill.id}`}
+          openLabel={tx("Open")}
+        />
+      </div>
+      <p className="tnum mt-1 text-xs text-muted-foreground">{bill.number}</p>
     </div>
   );
 }
@@ -617,7 +620,7 @@ function DocLinks({ pdf, open, openLabel }: { pdf: string | null; open: string; 
   const link =
     "inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors hover:bg-secondary";
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex shrink-0 items-center gap-1.5">
       {pdf ? (
         <a href={pdf} download className={link}>
           <Download className="size-3.5 text-brand" />
@@ -639,10 +642,12 @@ function PickupPanel(props: Props & { settled: boolean }) {
   if (note && note.status !== "CANCELLED") {
     return (
       <div className="px-4 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <p className="flex items-center gap-2 text-sm font-medium">
-            <QrCode className="size-4 text-success" />
-            <Tx>Pickup note</Tx> {note.number}
+        {/* The number sits on the line below: with it in the title the two
+            links no longer fit beside it on a phone and drop underneath. */}
+        <div className="flex items-center justify-between gap-3">
+          <p className="flex min-w-0 items-center gap-2 text-sm font-medium">
+            <QrCode className="size-4 shrink-0 text-success" />
+            <span className="truncate"><Tx>Pickup note</Tx></span>
           </p>
           <DocLinks
             pdf={`/app/finance/pickup-notes/${note.id}/pdf`}
@@ -651,6 +656,8 @@ function PickupPanel(props: Props & { settled: boolean }) {
           />
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
+          <span className="tnum">{note.number}</span>
+          {" · "}
           {note.status === "USED"
             ? <Tx>{"Used — cargo collected."}</Tx>
             : note.onCredit
