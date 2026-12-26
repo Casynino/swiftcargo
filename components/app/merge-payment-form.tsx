@@ -186,13 +186,13 @@ export function MergePaymentForm({
   const partPayment = held.length > 0 && cargo > 0 && gap < -(pay === "TZS" ? 0 : 0.001);
   const halfReached = partPayment && paidAfter >= halfInPay;
   const [creditArmed, setCreditArmed] = useState(false);
-  /* Filling in the half is asking for the release in the same press, so the
-     tick must survive the change of amount that would otherwise clear it. */
-  const armNext = useRef(false);
+  /* Asked for with the Release on credit button and kept while the amount is
+     typed over — a customer may pay more than the half. Ticking other bills
+     or changing the money changes the figure it was asked on, so those take
+     it back. */
   useEffect(() => {
-    setCreditArmed(armNext.current);
-    armNext.current = false;
-  }, [cargo, pay, picked]);
+    setCreditArmed(false);
+  }, [pay, picked]);
   /* What must be handed over now for the goods to go: half of the ticked
      bills, less whatever has already landed on them. Rounded up — a figure
      rounded down would leave the customer a shilling short of the half. */
@@ -200,12 +200,9 @@ export function MergePaymentForm({
   const payFirstRaw = Math.max(halfInPay - paidBefore, 0);
   const payFirst = pay === "TZS" ? Math.ceil(payFirstRaw) : Math.ceil(payFirstRaw * 100) / 100;
   const usePayFirst = () => {
-    if (cargo === payFirst) {
-      setCreditArmed(true);
-      return;
-    }
-    armNext.current = true;
-    setTyped(String(payFirst));
+    setCreditArmed(true);
+    /* A part payment already typed that reaches the half is kept as typed. */
+    if (!halfReached) setTyped(String(payFirst));
   };
 
   /* One rate across every bill is worth saying as a figure; several are said
@@ -770,7 +767,7 @@ export function MergePaymentForm({
               balance the customer has ten days for, and the panel below says
               so. Offering to clear it beside the release would write off the
               very amount being lent. */}
-          {ticked.length > 0 && cargo > 0 && gap < -(pay === "TZS" ? 0 : 0.001) && !crediting ? (
+          {ticked.length > 0 && cargo > 0 && gap < -(pay === "TZS" ? 0 : 0.001) && !creditArmed ? (
             <ShortfallNotice
               gapTzs={pay === "TZS" ? -gap : lastRate ? Math.round(-gap * lastRate) : 0}
               gapUsd={pay === "USD" ? -gap : lastRate ? Math.round((-gap / lastRate) * 100) / 100 : null}
@@ -782,80 +779,54 @@ export function MergePaymentForm({
             />
           ) : null}
 
-          {/* What a release on credit costs today, shown the moment cargo is
-              ticked — the same way the full amount is — so the desk can read
-              the figure to the customer before anything is typed. */}
-          {held.length > 0 && allocated > 0 ? (
-            <div
-              className={cn(
-                "space-y-2 rounded-lg border px-3 py-2.5",
-                halfReached || payFirst <= 0 ? "border-warning/40 bg-warning/[0.06]" : "bg-secondary/40"
-              )}
-            >
+          {/* Shown only once the desk asks for it. The same form becomes the
+              payment that earns the release: the half is filled in, more can
+              be typed over it, and the figures follow what is typed. */}
+          {creditArmed && held.length > 0 && allocated > 0 ? (
+            <div className="space-y-2 rounded-lg border border-warning/40 bg-warning/[0.06] px-3 py-2.5">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-semibold">
                   {canClear ? <Tx>Release on credit</Tx> : <Tx>Ask for credit</Tx>}
                 </p>
                 {/* Changing one's mind is one press: the amount goes back to
                     everything the ticked bills owe and the release is dropped. */}
-                {creditArmed ? (
-                  <button
-                    type="button"
-                    onClick={() => setTyped(null)}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <X className="size-3.5" />
-                    <Tx>Cancel credit</Tx>
-                  </button>
-                ) : null}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreditArmed(false);
+                    setTyped(null);
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                  <Tx>Cancel credit</Tx>
+                </button>
               </div>
+              {crediting ? <input type="hidden" name="releaseOnCredit" value="1" /> : null}
               <dl className="tnum space-y-1 text-sm">
                 <div className="flex items-baseline justify-between gap-3">
                   <dt>
                     <Tx>Pay today</Tx>
                   </dt>
-                  <dd className="text-base font-bold">{money(payFirst)}</dd>
+                  <dd className="font-bold">{money(payFirst)}</dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt>
+                    <Tx>Paying now</Tx>
+                  </dt>
+                  <dd className={cn("font-bold", cargo >= payFirst ? "text-success" : "text-destructive")}>{money(cargo)}</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 border-t pt-1 text-muted-foreground">
                   <dt>
                     <Tx values={[String(CREDIT_TERMS.days)]}>{"Balance in {0} days"}</Tx>
                   </dt>
-                  <dd className="font-semibold">{money(Math.max(allocated - payFirst, 0))}</dd>
+                  <dd className="font-semibold">{money(owedAfter)}</dd>
                 </div>
               </dl>
-              {/* The figure is filled in by the Release on credit button above;
-                  a second button here under another name did the same thing. */}
-              {payFirst > 0 ? null : (
-                <p className="text-xs text-muted-foreground">
-                  <Tx>Half is already paid. The cargo can be released on credit now.</Tx>
+              {cargo < payFirst ? (
+                <p className="tnum text-xs font-medium text-destructive">
+                  <Tx values={[money(Math.ceil(payFirst - cargo))]}>{"Not half yet — add {0} more."}</Tx>
                 </p>
-              )}
-              {partPayment ? (
-                <label className={cn("flex items-start gap-2.5 border-t pt-2 text-sm", halfReached ? "cursor-pointer" : "text-muted-foreground")}>
-                  <input
-                    type="checkbox"
-                    name="releaseOnCredit"
-                    value="1"
-                    checked={creditArmed && halfReached}
-                    disabled={!halfReached}
-                    onChange={(e) => setCreditArmed(e.target.checked)}
-                    className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--warning))]"
-                  />
-                  <span className="min-w-0">
-                    <span className="font-semibold">
-                      {canClear ? <Tx>Release the cargo on credit</Tx> : <Tx>Ask Finance to release the cargo on credit</Tx>}
-                    </span>
-                    {halfReached ? (
-                      <span className="tnum block text-xs text-muted-foreground">
-                        <Tx values={[money(owedAfter), String(CREDIT_TERMS.days)]}>{"Balance {0}, due within {1} days."}</Tx>
-                      </span>
-                    ) : (
-                      <span className="tnum block text-xs">
-                        <Tx values={[money(Math.ceil(halfInPay - paidAfter))]}>{"Not half yet — add {0} more."}</Tx>
-                      </span>
-                    )}
-                  </span>
-                </label>
               ) : null}
               <CreditTermsNote />
             </div>
@@ -866,7 +837,7 @@ export function MergePaymentForm({
 
         <SubmitButton
           className="h-11 w-full"
-          disabled={ticked.length === 0 || cargo <= 0}
+          disabled={ticked.length === 0 || cargo <= 0 || (creditArmed && partPayment && !halfReached)}
         >
           <Banknote className="mr-2 size-4" />
           {<Tx>{label}</Tx>}
