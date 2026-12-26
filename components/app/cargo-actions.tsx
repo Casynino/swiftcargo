@@ -637,6 +637,13 @@ function PickupPanel(props: Props & { settled: boolean }) {
               : <Tx>{"Active — the customer can collect."}</Tx>}
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">
+          {/* Saved straight to the phone, as the bill above is: the desk
+              sends it on without opening the note first. */}
+          <Button asChild size="sm" className="px-2.5">
+            <a href={`/app/finance/pickup-notes/${note.id}/pdf`} download>
+              {tx("Download")}
+            </a>
+          </Button>
           <Button asChild size="sm" variant="outline">
             <Link href={`/app/finance/pickup-notes/${note.id}`}>
               <Printer />
